@@ -1,4 +1,4 @@
-name: Build EduAI Class 10 Full APK (With Offline Llama Engine)
+name: Build EduAI Class 10 Lite 64-bit APK (With Offline Llama Engine)
 
 on:
   push:
@@ -164,8 +164,8 @@ jobs:
             gradle assembleDebug --no-daemon
           fi
 
-      - name: Upload EduAI-Class-10-Full-APK
+      - name: Upload EduAI-Class-10-Lite-64bit-APK
         uses: actions/upload-artifact@v4
         with:
-          name: EduAI-Class-10-Full-APK
-          path: "**/build/outputs/apk/debug/*.apk"
+          name: EduAI-Class-10-Lite-64bit-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
