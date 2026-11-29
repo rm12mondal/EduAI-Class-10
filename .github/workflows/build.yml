@@ -52,12 +52,21 @@ jobs:
             -DLLAMA_CURL=OFF \
             -DLLAMA_BUILD_TESTS=OFF \
             -DLLAMA_BUILD_EXAMPLES=OFF \
-            -DCMAKE_BUILD_TYPE=Release
-          cmake --build /tmp/llama_build --config Release -j$(nproc)
+            -DLLAMA_BUILD_TOOLS=OFF \
+            -DLLAMA_BUILD_SERVER=OFF \
+            -DLLAMA_BUILD_COMMON=OFF \
+            -DGGML_OPENMP=OFF \
+            -DGGML_BACKEND_DL=OFF \
+            -DGGML_CPU_ALL_VARIANTS=OFF \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_FLAGS_RELEASE="-O3 -DNDEBUG -g0" \
+            -DCMAKE_CXX_FLAGS_RELEASE="-O3 -DNDEBUG -g0"
+          cmake --build /tmp/llama_build --target llama --config Release -j$(nproc)
 
+          rm -rf "$APP_DIR/app/src/main/jniLibs"
           JNILIBS_DIR="$APP_DIR/app/src/main/jniLibs/arm64-v8a"
           mkdir -p "$JNILIBS_DIR"
-          find /tmp/llama_build -name "*.so" -exec cp {} "$JNILIBS_DIR/" \;
+          find /tmp/llama_build \( -name "libllama.so" -o -name "libggml*.so" \) -exec cp -f {} "$JNILIBS_DIR/" \;
 
           cat <<EOF > /tmp/llama_jni.cpp
           #include <jni.h>
@@ -134,14 +143,22 @@ jobs:
 
           CLANG_BIN=$(ls $NDK_DIR/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android*-clang++ | sort -V | tail -n 1)
           $CLANG_BIN \
-            -shared -fPIC -O3 \
+            -shared -fPIC -O3 -DNDEBUG -g0 \
             -I/tmp/llama.cpp/include \
             -I/tmp/llama.cpp/ggml/include \
             /tmp/llama_jni.cpp \
             -L"$JNILIBS_DIR" \
             -lllama -lggml -llog -landroid \
             -Wl,-rpath,'$ORIGIN' \
+            -Wl,--strip-all \
             -o "$JNILIBS_DIR/libllama_jni.so"
+
+          STRIP_BIN="$NDK_DIR/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip"
+          if [ -x "$STRIP_BIN" ]; then
+            "$STRIP_BIN" --strip-unneeded "$JNILIBS_DIR"/*.so
+          fi
+          echo "Stripped arm64-v8a native libraries:"
+          ls -lh "$JNILIBS_DIR"
 
       - name: Generate debug.keystore & Build APK with Native Llama Engine
         run: |
@@ -163,6 +180,7 @@ jobs:
           else
             gradle assembleDebug --no-daemon
           fi
+          ls -lh app/build/outputs/apk/debug/app-debug.apk
 
       - name: Upload EduAI-Class-10-Lite-64bit-APK
         uses: actions/upload-artifact@v4

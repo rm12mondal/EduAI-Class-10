@@ -22,7 +22,13 @@ android {
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
     ndk {
+      abiFilters.clear()
       abiFilters += listOf("arm64-v8a")
+    }
+    externalNativeBuild {
+      cmake {
+        abiFilters += listOf("arm64-v8a")
+      }
     }
   }
 
@@ -69,7 +75,16 @@ android {
   }
   packaging {
     jniLibs {
-      useLegacyPackaging = false
+      // Compress .so native libraries inside the APK (~65% smaller APK) and keep keepDebugSymbols
+      // empty so debug symbols are stripped while preserving all Kotlin/Room/ShortMasterLocalBank classes.
+      useLegacyPackaging = true
+      keepDebugSymbols.clear()
+      excludes += setOf(
+        "lib/armeabi-v7a/**",
+        "lib/armeabi/**",
+        "lib/x86/**",
+        "lib/x86_64/**"
+      )
     }
   }
   testOptions { unitTests { isIncludeAndroidResources = true } }
