@@ -11,6 +11,7 @@ object PlanActionType {
     const val TOPPER_CAPSULE = "TOPPER_CAPSULE"
     const val RAPID_FIRE = "RAPID_FIRE"
     const val MAP_BOARD = "MAP_BOARD"
+    const val AUTO_REVISION = "AUTO_REVISION"
 }
 
 data class DailyPlannerUiState(

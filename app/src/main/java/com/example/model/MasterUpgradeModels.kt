@@ -1,5 +1,6 @@
 package com.example.model
 
+import android.graphics.Bitmap
 import com.example.data.local.BrahmastramProgressEntity
 import com.example.data.local.SpacedRevisionEntity
 import com.example.data.pdf.SavedPdfItem
@@ -309,3 +310,61 @@ data class MathSolverUiState(
     val isOpen: Boolean = false,
     val module: MathSolverModule = MathSolverModule.SPHERE
 )
+
+// ==================== 20. Feynman Mode ("AI-কে পড়া বোঝাও") ====================
+
+data class FeynmanEvaluationResult(
+    val clarityPercent: Int,
+    val verdictBn: String,
+    val strongPointsBn: List<String>,
+    val missingBoardPointsBn: List<String>,
+    val fullMarksTipBn: String,
+    val evaluatorSource: String
+)
+
+data class FeynmanUiState(
+    val isOpen: Boolean = false,
+    val subject: WbbseSubject = WbbseSubject.PHYSICAL_SCIENCE,
+    val chapterName: String = "",
+    val topicTitle: String = "",
+    val referenceSummary: String = "",
+    val studentExplanation: String = "",
+    val isEvaluating: Boolean = false,
+    val result: FeynmanEvaluationResult? = null,
+    val errorMessage: String? = null
+)
+
+// ==================== 21. Board Examiner Mode ("লিখিত খাতা চেকার") ====================
+
+data class BoardRubricCriterion(
+    val labelBn: String,
+    val awarded: Double,
+    val max: Double,
+    val noteBn: String
+)
+
+data class BoardExaminerResult(
+    val obtainedMarks: Double,
+    val maxMarks: Int,
+    val gradeBadgeBn: String,
+    val verdictBn: String,
+    val rubricBreakdown: List<BoardRubricCriterion>,
+    val strengthsBn: List<String>,
+    val deductionsBn: List<String>,
+    val fullMarksTipsBn: List<String>,
+    val evaluatorSource: String
+)
+
+data class BoardExaminerUiState(
+    val isOpen: Boolean = false,
+    val subject: WbbseSubject = WbbseSubject.PHYSICAL_SCIENCE,
+    val questionOrTopic: String = "",
+    val maxMarks: Int = 5,
+    val photoPath: String? = null,
+    val previewBitmap: Bitmap? = null,
+    val studentTypedNotes: String = "",
+    val isGrading: Boolean = false,
+    val result: BoardExaminerResult? = null,
+    val errorMessage: String? = null
+)
+

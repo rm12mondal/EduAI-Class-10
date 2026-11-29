@@ -2,47 +2,79 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Shantiniketan Notebook & Academic Ink Palette
-val AcademicIndigo = Color(0xFF1B365D)
-val AcademicIndigoLight = Color(0xFF335280)
-val AcademicIndigoContainer = Color(0xFFD8E4F5)
-val OnAcademicIndigoContainer = Color(0xFF0E213D)
+// =========================================================================
+// Psychological Color Palette (Force-Applied Across Every Screen)
+// =========================================================================
+val DeepNavyBackground = Color(0xFF0F172A)      // Every screen background
+val DarkSlateCard = Color(0xFF1E293B)           // Cards & elevated panels
+val DarkSlateElevated = Color(0xFF273449)       // Secondary surfaces / chips
+val DarkSlateContainerLow = Color(0xFF162032)   // Subtle recessed strips
+val DarkSlateBorder = Color(0xFF334155)         // Crisp card borders
+val DarkSlateOutline = Color(0xFF475569)        // Input & divider outlines
 
-val TerracottaAccent = Color(0xFFC85A32)
-val TerracottaContainer = Color(0xFFFFDDD2)
-val OnTerracottaContainer = Color(0xFF431607)
+val OffWhiteText = Color(0xFFF8FAFC)            // Primary text on dark navy/slate
+val MutedSlateText = Color(0xFFCBD5E1)          // High-contrast secondary text
 
-val SageOffline = Color(0xFF237A57)
-val SageOfflineContainer = Color(0xFFD6F5E7)
-val OnSageOfflineContainer = Color(0xFF0A3825)
+val RoyalBlueStudy = Color(0xFF3B82F6)          // Study / Chat buttons
+val RoyalBlueContainer = Color(0xFF1E3A5F)
+val OnRoyalBlueContainer = Color(0xFFEFF6FF)
 
-val OnlineCobalt = Color(0xFF2457D6)
-val OnlineCobaltContainer = Color(0xFFDBE7FF)
-val OnOnlineCobaltContainer = Color(0xFF0B256B)
+val WarmAmberQuiz = Color(0xFFF59E0B)           // Quizzes / Routine / Streaks
+val WarmAmberContainer = Color(0xFF452C07)
+val OnWarmAmberContainer = Color(0xFFFEF3C7)
 
-val WarmIvoryBackground = Color(0xFFFAF7F2)
-val WarmParchmentSurface = Color(0xFFFFFFFF)
-val WarmSurfaceVariant = Color(0xFFF0EAE0)
-val WarmOutline = Color(0xFFD4CBBF)
-val SlateInk = Color(0xFF18202C)
-val MutedInk = Color(0xFF566070)
+val CoralRedVvi = Color(0xFFEF4444)             // Brahmastra / VVI Sure-Shot tags
+val CoralRedContainer = Color(0xFF451A1A)
+val OnCoralRedContainer = Color(0xFFFEE2E2)
 
-// Dark Theme Study Desk Palette
-val MidnightBackground = Color(0xFF0F1622)
-val MidnightSurface = Color(0xFF172030)
-val MidnightSurfaceVariant = Color(0xFF222E42)
-val MidnightOutline = Color(0xFF394861)
-val IndigoSoftLight = Color(0xFFA8C7FA)
-val TerracottaSoftLight = Color(0xFFFFB59D)
-val SageSoftLight = Color(0xFF81DFB5)
-val IvoryText = Color(0xFFF3EFE8)
-val MutedIvoryText = Color(0xFFB5C0D0)
+val EmeraldGreenProgress = Color(0xFF10B981)    // Map Pointing / Progress bars
+val EmeraldGreenContainer = Color(0xFF0D3B2E)
+val OnEmeraldGreenContainer = Color(0xFFD1FAE5)
 
-// 7 WBBSE Subject Accent Colors
-val SubjectBengaliColor = Color(0xFFC85A32)      // Terracotta Red-Orange
-val SubjectEnglishColor = Color(0xFF2457D6)      // Classic Royal Blue
-val SubjectMathColor = Color(0xFF1B365D)         // Deep Academic Indigo
-val SubjectPhysicalSciColor = Color(0xFF0E7490)  // Laboratory Teal
-val SubjectLifeSciColor = Color(0xFF237A57)      // Botanical Sage
-val SubjectHistoryColor = Color(0xFF9A5B13)      // Archive Amber-Bronze
-val SubjectGeographyColor = Color(0xFF6D4C9E)    // Cartographic Violet
+// =========================================================================
+// Harmonized Shared Semantic Aliases (Preserves Compatibility Across All UI)
+// =========================================================================
+val AcademicIndigo = RoyalBlueStudy
+val AcademicIndigoLight = Color(0xFF60A5FA)
+val AcademicIndigoContainer = RoyalBlueContainer
+val OnAcademicIndigoContainer = OnRoyalBlueContainer
+
+val TerracottaAccent = WarmAmberQuiz
+val TerracottaContainer = WarmAmberContainer
+val OnTerracottaContainer = OnWarmAmberContainer
+
+val SageOffline = EmeraldGreenProgress
+val SageOfflineContainer = EmeraldGreenContainer
+val OnSageOfflineContainer = OnEmeraldGreenContainer
+
+val OnlineCobalt = RoyalBlueStudy
+val OnlineCobaltContainer = RoyalBlueContainer
+val OnOnlineCobaltContainer = OnRoyalBlueContainer
+
+val WarmIvoryBackground = DeepNavyBackground
+val WarmParchmentSurface = DarkSlateCard
+val WarmSurfaceVariant = DarkSlateElevated
+val WarmOutline = DarkSlateOutline
+val SlateInk = OffWhiteText
+val MutedInk = MutedSlateText
+
+val MidnightBackground = DeepNavyBackground
+val MidnightSurface = DarkSlateCard
+val MidnightSurfaceVariant = DarkSlateElevated
+val MidnightOutline = DarkSlateOutline
+val IndigoSoftLight = Color(0xFF60A5FA)
+val TerracottaSoftLight = WarmAmberQuiz
+val SageSoftLight = EmeraldGreenProgress
+val IvoryText = OffWhiteText
+val MutedIvoryText = MutedSlateText
+
+// =========================================================================
+// 7 WBBSE Subject Accent Colors (High-Contrast on Dark Slate #1E293B)
+// =========================================================================
+val SubjectBengaliColor = CoralRedVvi           // Coral Red (#EF4444)
+val SubjectEnglishColor = RoyalBlueStudy        // Royal Blue (#3B82F6)
+val SubjectMathColor = Color(0xFF60A5FA)        // Bright Academic Royal Blue
+val SubjectPhysicalSciColor = Color(0xFF38BDF8) // Laboratory Sky-Cyan
+val SubjectLifeSciColor = EmeraldGreenProgress  // Emerald Green (#10B981)
+val SubjectHistoryColor = WarmAmberQuiz         // Warm Amber (#F59E0B)
+val SubjectGeographyColor = Color(0xFF34D399)   // Cartographic Emerald

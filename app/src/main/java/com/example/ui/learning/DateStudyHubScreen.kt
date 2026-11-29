@@ -65,6 +65,9 @@ import com.example.model.InferenceMode
 import com.example.model.SectionChatUiState
 import com.example.model.WbbseSubject
 import com.example.ui.chat.SectionChatPanel
+import com.example.ui.common.PixelArtSubjectIcon
+import com.example.ui.common.PixelArtToolIcon
+import com.example.ui.common.PixelToolIcon
 import com.example.ui.theme.OnlineCobalt
 import com.example.ui.theme.SageOffline
 import kotlinx.coroutines.delay
@@ -296,6 +299,13 @@ fun DateStudyHubScreen(
                 ) {
                     items(DateStudyMode.entries, key = { it.id }) { mode ->
                         val selected = state.selectedMode == mode
+                        val modePixelIcon = when (mode) {
+                            DateStudyMode.SMART_LEARNING -> PixelToolIcon.SMART_LEARNING
+                            DateStudyMode.FAST_LEARNING -> PixelToolIcon.FAST_LEARNING
+                            DateStudyMode.SYLLABUS_PLAN -> PixelToolIcon.DAILY_ROUTINE
+                            DateStudyMode.BRAHMASTRAM -> PixelToolIcon.BRAHMASTRAM_VVI
+                            DateStudyMode.MOCK_EXAM -> PixelToolIcon.EXAMS_QUIZ
+                        }
                         Surface(
                             onClick = { onSelectMode(mode) },
                             shape = RoundedCornerShape(12.dp),
@@ -306,14 +316,24 @@ fun DateStudyHubScreen(
                             ),
                             modifier = Modifier.testTag("date_study_mode_${mode.id}")
                         ) {
-                            Text(
-                                text = mode.labelBn,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
-                                color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
-                            )
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                PixelArtToolIcon(
+                                    tool = modePixelIcon,
+                                    contentDescription = null,
+                                    size = 16.dp
+                                )
+                                Text(
+                                    text = mode.labelBn,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
+                                    color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1
+                                )
+                            }
                         }
                     }
                 }
@@ -338,13 +358,23 @@ fun DateStudyHubScreen(
                             ),
                             modifier = Modifier.testTag("date_study_subject_all")
                         ) {
-                            Text(
-                                text = "সব বিষয়",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = if (isAll) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp)
-                            )
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
+                                PixelArtToolIcon(
+                                    tool = PixelToolIcon.DATE_STUDY_START,
+                                    contentDescription = null,
+                                    size = 15.dp
+                                )
+                                Text(
+                                    text = "সব বিষয়",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (isAll) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                                )
+                            }
                         }
                     }
 
@@ -353,21 +383,31 @@ fun DateStudyHubScreen(
                         Surface(
                             onClick = { onSelectSubject(subject) },
                             shape = RoundedCornerShape(999.dp),
-                            color = if (selected) activeAccent.copy(alpha = 0.18f)
+                            color = if (selected) subject.accentColor.copy(alpha = 0.24f)
                             else MaterialTheme.colorScheme.surfaceContainerLow,
                             border = BorderStroke(
                                 1.dp,
-                                if (selected) activeAccent else MaterialTheme.colorScheme.outlineVariant
+                                if (selected) subject.accentColor else MaterialTheme.colorScheme.outlineVariant
                             ),
                             modifier = Modifier.testTag("date_study_subject_${subject.id}")
                         ) {
-                            Text(
-                                text = subject.bengaliName,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
-                                color = if (selected) activeAccent else MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp)
-                            )
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
+                                PixelArtSubjectIcon(
+                                    subject = subject,
+                                    contentDescription = null,
+                                    size = 15.dp
+                                )
+                                Text(
+                                    text = subject.bengaliName,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
+                                    color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface
+                                )
+                            }
                         }
                     }
                 }

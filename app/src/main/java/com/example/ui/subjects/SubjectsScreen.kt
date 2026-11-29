@@ -69,9 +69,18 @@ import com.example.model.MapBoardDomain
 import com.example.model.MathSolverModule
 import com.example.model.WbbseSubject
 import com.example.model.WritingLanguage
+import com.example.ui.common.PixelArtSubjectIcon
+import com.example.ui.common.PixelArtToolIcon
+import com.example.ui.common.PixelToolIcon
+import com.example.ui.theme.CoralRedVvi
+import com.example.ui.theme.DarkSlateElevated
+import com.example.ui.theme.EmeraldGreenProgress
+import com.example.ui.theme.OffWhiteText
 import com.example.ui.theme.OnlineCobalt
+import com.example.ui.theme.RoyalBlueStudy
 import com.example.ui.theme.SageOffline
 import com.example.ui.theme.TerracottaAccent
+import com.example.ui.theme.WarmAmberQuiz
 import com.example.ui.theme.highContrastAccent
 import com.example.ui.theme.isDarkSurfaceTheme
 import com.example.ui.theme.splitFormulaLines
@@ -97,6 +106,8 @@ fun SubjectsScreen(
     onOpenAiViva: (WbbseSubject) -> Unit,
     onOpenConfusionCleaner: (WbbseSubject) -> Unit,
     onOpenPocketBook: (WbbseSubject) -> Unit,
+    onOpenFeynmanForNote: (MasterDataEntity) -> Unit = {},
+    onOpenBoardExaminerForSubject: (WbbseSubject) -> Unit = {},
     onExportPdf: (String, String, String, String) -> Unit,
     onToggleBookmark: (MasterDataEntity) -> Unit,
     onAddCustomNote: (WbbseSubject, String, String, String, String) -> Unit,
@@ -132,6 +143,8 @@ fun SubjectsScreen(
             onOpenAiViva = { onOpenAiViva(selectedSubject) },
             onOpenConfusionCleaner = { onOpenConfusionCleaner(selectedSubject) },
             onOpenPocketBook = { onOpenPocketBook(selectedSubject) },
+            onOpenFeynmanForNote = onOpenFeynmanForNote,
+            onOpenBoardExaminer = { onOpenBoardExaminerForSubject(selectedSubject) },
             onExportPdf = onExportPdf,
             onToggleBookmark = onToggleBookmark,
             onDeleteCustomNote = onDeleteCustomNote,
@@ -157,6 +170,7 @@ fun SubjectsScreen(
             onAskTutorFromNote = onAskTutorFromNote,
             onOpenSmartLearningForSubject = onOpenSmartLearningForSubject,
             onOpenSmartLearningForNote = onOpenSmartLearningForNote,
+            onOpenFeynmanForNote = onOpenFeynmanForNote,
             onExportPdf = onExportPdf,
             onToggleBookmark = onToggleBookmark,
             modifier = modifier
@@ -173,6 +187,7 @@ private fun SubjectsOverviewList(
     onAskTutorFromNote: (MasterDataEntity) -> Unit,
     onOpenSmartLearningForSubject: (WbbseSubject?) -> Unit,
     onOpenSmartLearningForNote: (MasterDataEntity) -> Unit,
+    onOpenFeynmanForNote: (MasterDataEntity) -> Unit = {},
     onExportPdf: (String, String, String, String) -> Unit,
     onToggleBookmark: (MasterDataEntity) -> Unit,
     modifier: Modifier = Modifier
@@ -252,16 +267,16 @@ private fun SubjectsOverviewList(
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             Surface(
-                                color = OnlineCobalt,
+                                color = DarkSlateElevated,
+                                border = BorderStroke(1.dp, RoyalBlueStudy.copy(alpha = 0.65f)),
                                 shape = RoundedCornerShape(14.dp),
-                                modifier = Modifier.size(46.dp)
+                                modifier = Modifier.size(48.dp)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.School,
+                                    PixelArtToolIcon(
+                                        tool = PixelToolIcon.SMART_LEARNING,
                                         contentDescription = "Smart Learning",
-                                        tint = Color.White,
-                                        modifier = Modifier.size(26.dp)
+                                        size = 30.dp
                                     )
                                 }
                             }
@@ -315,6 +330,7 @@ private fun SubjectsOverviewList(
                         subjectBadge = subj.bengaliName,
                         onAskTutor = { onAskTutorFromNote(note) },
                         onOpenSmartLearning = { onOpenSmartLearningForNote(note) },
+                        onOpenFeynman = { onOpenFeynmanForNote(note) },
                         onExportPdf = {
                             onExportPdf(
                                 "${subj.bengaliName}_${note.topicTitle}",
@@ -404,16 +420,15 @@ private fun SubjectOverviewCard(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(54.dp)
+                        .size(56.dp)
                         .clip(RoundedCornerShape(16.dp))
-                        .background(subject.accentColor.copy(alpha = if (isDark) 0.34f else 0.14f)),
+                        .background(subject.accentColor.copy(alpha = 0.22f)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        imageVector = subject.icon,
+                    PixelArtSubjectIcon(
+                        subject = subject,
                         contentDescription = subject.englishName,
-                        tint = if (isDark) Color.White else subject.accentColor,
-                        modifier = Modifier.size(28.dp)
+                        size = 36.dp
                     )
                 }
 
@@ -514,6 +529,8 @@ private fun SubjectDetailView(
     onOpenAiViva: () -> Unit,
     onOpenConfusionCleaner: () -> Unit,
     onOpenPocketBook: () -> Unit,
+    onOpenFeynmanForNote: (MasterDataEntity) -> Unit = {},
+    onOpenBoardExaminer: () -> Unit = {},
     onExportPdf: (String, String, String, String) -> Unit,
     onToggleBookmark: (MasterDataEntity) -> Unit,
     onDeleteCustomNote: (Long) -> Unit,
@@ -610,6 +627,12 @@ private fun SubjectDetailView(
                         )
                     }
                     Spacer(modifier = Modifier.width(4.dp))
+                    PixelArtSubjectIcon(
+                        subject = subject,
+                        contentDescription = subject.englishName,
+                        size = 32.dp
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = "${subject.bengaliName} (${subject.englishName})",
@@ -661,25 +684,30 @@ private fun SubjectDetailView(
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             Surface(
-                                color = subject.accentColor,
+                                color = DarkSlateElevated,
+                                border = BorderStroke(1.dp, RoyalBlueStudy.copy(alpha = 0.65f)),
                                 shape = RoundedCornerShape(12.dp),
-                                modifier = Modifier.size(42.dp)
+                                modifier = Modifier.size(44.dp)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
-                                    Icon(Icons.Rounded.School, contentDescription = null, tint = Color.White)
+                                    PixelArtToolIcon(
+                                        tool = PixelToolIcon.SMART_LEARNING,
+                                        contentDescription = null,
+                                        size = 28.dp
+                                    )
                                 }
                             }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = "${subject.bengaliName} — স্মার্ট লার্নিং AI টিউটর",
                                     style = MaterialTheme.typography.titleSmall,
-                                    color = if (isDark) Color.White else subject.accentColor,
+                                    color = OffWhiteText,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
                                     text = "যেকোনো অধ্যায় সহজ বাংলায় গল্পের মতো বোঝো, বইয়ের ছবি দাও বা ২ডি ডায়াগ্রাম তৈরি করো।",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = if (isDark) Color.White.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
@@ -692,14 +720,11 @@ private fun SubjectDetailView(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        val rapidFireColor = highContrastAccent(TerracottaAccent)
-                        val audioRevColor = highContrastAccent(Color(0xFF0E7490))
-
                         FilledTonalButton(
                             onClick = onOpenRapidFire,
                             colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = TerracottaAccent.copy(alpha = if (isDark) 0.24f else 0.14f),
-                                contentColor = rapidFireColor
+                                containerColor = WarmAmberQuiz.copy(alpha = 0.22f),
+                                contentColor = WarmAmberQuiz
                             ),
                             shape = RoundedCornerShape(14.dp),
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
@@ -708,7 +733,7 @@ private fun SubjectDetailView(
                                 .minimumInteractiveComponentSize()
                                 .testTag("subject_rapid_fire_btn_${subject.id}")
                         ) {
-                            Icon(Icons.Rounded.Bolt, contentDescription = null, modifier = Modifier.size(18.dp))
+                            PixelArtToolIcon(tool = PixelToolIcon.RAPID_FIRE, contentDescription = null, size = 20.dp)
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = "র্যাপিড ফায়ার MCQ",
@@ -722,8 +747,8 @@ private fun SubjectDetailView(
                         FilledTonalButton(
                             onClick = onOpenAudioRevisionForSubject,
                             colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = Color(0xFF0E7490).copy(alpha = if (isDark) 0.24f else 0.14f),
-                                contentColor = audioRevColor
+                                containerColor = RoyalBlueStudy.copy(alpha = 0.22f),
+                                contentColor = RoyalBlueStudy
                             ),
                             shape = RoundedCornerShape(14.dp),
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
@@ -732,7 +757,7 @@ private fun SubjectDetailView(
                                 .minimumInteractiveComponentSize()
                                 .testTag("subject_audio_revision_btn_${subject.id}")
                         ) {
-                            Icon(Icons.Rounded.Headphones, contentDescription = null, modifier = Modifier.size(18.dp))
+                            PixelArtToolIcon(tool = PixelToolIcon.AUDIO_PODCAST, contentDescription = null, size = 20.dp)
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = "অডিও রিভিশন",
@@ -751,15 +776,11 @@ private fun SubjectDetailView(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        val vivaColor = highContrastAccent(OnlineCobalt)
-                        val confusionColor = highContrastAccent(Color(0xFF6A1B9A))
-                        val pocketColor = highContrastAccent(SageOffline)
-
                         FilledTonalButton(
                             onClick = onOpenAiViva,
                             colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = OnlineCobalt.copy(alpha = if (isDark) 0.24f else 0.13f),
-                                contentColor = vivaColor
+                                containerColor = RoyalBlueStudy.copy(alpha = 0.22f),
+                                contentColor = RoyalBlueStudy
                             ),
                             shape = RoundedCornerShape(14.dp),
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
@@ -768,7 +789,7 @@ private fun SubjectDetailView(
                                 .minimumInteractiveComponentSize()
                                 .testTag("subject_ai_viva_btn_${subject.id}")
                         ) {
-                            Icon(Icons.Rounded.RecordVoiceOver, contentDescription = null, modifier = Modifier.size(16.dp))
+                            PixelArtToolIcon(tool = PixelToolIcon.AI_VIVA, contentDescription = null, size = 18.dp)
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = "AI Viva",
@@ -782,8 +803,8 @@ private fun SubjectDetailView(
                         FilledTonalButton(
                             onClick = onOpenConfusionCleaner,
                             colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = Color(0xFF6A1B9A).copy(alpha = if (isDark) 0.24f else 0.12f),
-                                contentColor = confusionColor
+                                containerColor = WarmAmberQuiz.copy(alpha = 0.22f),
+                                contentColor = WarmAmberQuiz
                             ),
                             shape = RoundedCornerShape(14.dp),
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
@@ -792,7 +813,7 @@ private fun SubjectDetailView(
                                 .minimumInteractiveComponentSize()
                                 .testTag("subject_confusion_cleaner_btn_${subject.id}")
                         ) {
-                            Icon(Icons.Rounded.CompareArrows, contentDescription = null, modifier = Modifier.size(16.dp))
+                            PixelArtToolIcon(tool = PixelToolIcon.CONFUSION_CLEANER, contentDescription = null, size = 18.dp)
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = "পার্থক্য ছক",
@@ -806,8 +827,8 @@ private fun SubjectDetailView(
                         FilledTonalButton(
                             onClick = onOpenPocketBook,
                             colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = SageOffline.copy(alpha = if (isDark) 0.24f else 0.14f),
-                                contentColor = pocketColor
+                                containerColor = EmeraldGreenProgress.copy(alpha = 0.22f),
+                                contentColor = EmeraldGreenProgress
                             ),
                             shape = RoundedCornerShape(14.dp),
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
@@ -816,7 +837,7 @@ private fun SubjectDetailView(
                                 .minimumInteractiveComponentSize()
                                 .testTag("subject_pocket_book_btn_${subject.id}")
                         ) {
-                            Icon(Icons.Rounded.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
+                            PixelArtToolIcon(tool = PixelToolIcon.POCKET_BOOK, contentDescription = null, size = 18.dp)
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = "পকেট বুক",
@@ -836,9 +857,9 @@ private fun SubjectDetailView(
                             onClick = onOpenDiagramLab,
                             shape = RoundedCornerShape(18.dp),
                             colors = CardDefaults.cardColors(
-                                containerColor = Color(0xFF1565C0).copy(alpha = if (isDark) 0.24f else 0.12f)
+                                containerColor = RoyalBlueStudy.copy(alpha = 0.20f)
                             ),
-                            border = BorderStroke(1.2.dp, Color(0xFF1565C0).copy(alpha = 0.55f)),
+                            border = BorderStroke(1.2.dp, RoyalBlueStudy.copy(alpha = 0.60f)),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("subject_diagram_lab_btn_${subject.id}")
@@ -849,12 +870,13 @@ private fun SubjectDetailView(
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
                                 Surface(
-                                    color = Color(0xFF1565C0),
+                                    color = DarkSlateElevated,
+                                    border = BorderStroke(1.dp, RoyalBlueStudy.copy(alpha = 0.6f)),
                                     shape = RoundedCornerShape(12.dp),
-                                    modifier = Modifier.size(42.dp)
+                                    modifier = Modifier.size(44.dp)
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
-                                        Icon(Icons.Rounded.Biotech, contentDescription = null, tint = Color.White)
+                                        PixelArtToolIcon(tool = PixelToolIcon.DIAGRAM_LAB, contentDescription = null, size = 28.dp)
                                     }
                                 }
                                 Column(modifier = Modifier.weight(1f)) {
@@ -886,9 +908,9 @@ private fun SubjectDetailView(
                             onClick = { onOpenMathSolver(MathSolverModule.SPHERE) },
                             shape = RoundedCornerShape(18.dp),
                             colors = CardDefaults.cardColors(
-                                containerColor = Color(0xFFE65100).copy(alpha = if (isDark) 0.24f else 0.12f)
+                                containerColor = RoyalBlueStudy.copy(alpha = 0.20f)
                             ),
-                            border = BorderStroke(1.2.dp, Color(0xFFE65100).copy(alpha = 0.55f)),
+                            border = BorderStroke(1.2.dp, RoyalBlueStudy.copy(alpha = 0.60f)),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("subject_math_solver_btn")
@@ -899,25 +921,26 @@ private fun SubjectDetailView(
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
                                 Surface(
-                                    color = Color(0xFFE65100),
+                                    color = DarkSlateElevated,
+                                    border = BorderStroke(1.dp, RoyalBlueStudy.copy(alpha = 0.6f)),
                                     shape = RoundedCornerShape(12.dp),
-                                    modifier = Modifier.size(42.dp)
+                                    modifier = Modifier.size(44.dp)
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
-                                        Icon(Icons.Rounded.Calculate, contentDescription = null, tint = Color.White)
+                                        PixelArtToolIcon(tool = PixelToolIcon.MATH_SOLVER, contentDescription = null, size = 28.dp)
                                     }
                                 }
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = "স্মার্ট ম্যাথ ও পরিমিতি সলভার (১০০% অফলাইন)",
                                         style = MaterialTheme.typography.titleSmall,
-                                        color = if (isDark) Color(0xFFFFCC80) else Color(0xFFBF360C),
+                                        color = OffWhiteText,
                                         fontWeight = FontWeight.Bold
                                     )
                                     Text(
                                         text = "সরল/চক্রবৃদ্ধি সুদ, শ্রীধর আচার্য, গোলক, চোঙ ও শঙ্কুর ৩ডি চিত্রসহ ধাপে ধাপে সমাধান + PDF।",
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = if (isDark) Color.White.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
@@ -933,9 +956,9 @@ private fun SubjectDetailView(
                                 onClick = { onOpenLanguageLab(LanguageLabMode.BENGALI_GRAMMAR_LAB) },
                                 shape = RoundedCornerShape(18.dp),
                                 colors = CardDefaults.cardColors(
-                                    containerColor = Color(0xFFAD1457).copy(alpha = if (isDark) 0.24f else 0.11f)
+                                    containerColor = CoralRedVvi.copy(alpha = 0.18f)
                                 ),
-                                border = BorderStroke(1.2.dp, Color(0xFFAD1457).copy(alpha = 0.55f)),
+                                border = BorderStroke(1.2.dp, CoralRedVvi.copy(alpha = 0.58f)),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .testTag("subject_bengali_grammar_lab_btn")
@@ -946,25 +969,26 @@ private fun SubjectDetailView(
                                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
                                     Surface(
-                                        color = Color(0xFFAD1457),
+                                        color = DarkSlateElevated,
+                                        border = BorderStroke(1.dp, CoralRedVvi.copy(alpha = 0.6f)),
                                         shape = RoundedCornerShape(12.dp),
-                                        modifier = Modifier.size(42.dp)
+                                        modifier = Modifier.size(44.dp)
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
-                                            Icon(Icons.Rounded.Spellcheck, contentDescription = null, tint = Color.White)
+                                            PixelArtToolIcon(tool = PixelToolIcon.GRAMMAR_LAB, contentDescription = null, size = 28.dp)
                                         }
                                     }
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             text = "বাংলা ব্যাকরণ গুরু (Grammar Lab — ১৬ নম্বর)",
                                             style = MaterialTheme.typography.titleSmall,
-                                            color = if (isDark) Color(0xFFF8BBD0) else Color(0xFF880E4F),
+                                            color = OffWhiteText,
                                             fontWeight = FontWeight.Bold
                                         )
                                         Text(
                                             text = "কারক-বিভক্তি, সমাস, বাক্য ও বাচ্য পরিবর্তন — উদাহরণ ও ইন্টারেক্টিভ বিশ্লেষক।",
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = if (isDark) Color.White.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurfaceVariant
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                 }
@@ -974,9 +998,9 @@ private fun SubjectDetailView(
                                 onClick = { onOpenWritingStudio(WritingLanguage.BENGALI) },
                                 shape = RoundedCornerShape(18.dp),
                                 colors = CardDefaults.cardColors(
-                                    containerColor = Color(0xFF6A1B9A).copy(alpha = if (isDark) 0.24f else 0.11f)
+                                    containerColor = WarmAmberQuiz.copy(alpha = 0.18f)
                                 ),
-                                border = BorderStroke(1.2.dp, Color(0xFF6A1B9A).copy(alpha = 0.55f)),
+                                border = BorderStroke(1.2.dp, WarmAmberQuiz.copy(alpha = 0.58f)),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .testTag("subject_bengali_writing_studio_btn")
@@ -987,25 +1011,26 @@ private fun SubjectDetailView(
                                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
                                     Surface(
-                                        color = Color(0xFF6A1B9A),
+                                        color = DarkSlateElevated,
+                                        border = BorderStroke(1.dp, WarmAmberQuiz.copy(alpha = 0.6f)),
                                         shape = RoundedCornerShape(12.dp),
-                                        modifier = Modifier.size(42.dp)
+                                        modifier = Modifier.size(44.dp)
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
-                                            Icon(Icons.Rounded.EditNote, contentDescription = null, tint = Color.White)
+                                            PixelArtToolIcon(tool = PixelToolIcon.WRITING_STUDIO, contentDescription = null, size = 28.dp)
                                         }
                                     }
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             text = "রাইটিং ও রচনা স্টুডিও (প্রবন্ধ, সংলাপ, প্রতিবেদন, বঙ্গানুবাদ)",
                                             style = MaterialTheme.typography.titleSmall,
-                                            color = if (isDark) Color(0xFFE1BEE7) else Color(0xFF4A148C),
+                                            color = OffWhiteText,
                                             fontWeight = FontWeight.Bold
                                         )
                                         Text(
                                             text = "মাধ্যমিক ফরম্যাট অনুযায়ী সম্পূর্ণ বাংলা নির্মিতি তৈরি ও PDF সেভ করো।",
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = if (isDark) Color.White.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurfaceVariant
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                 }
@@ -1022,9 +1047,9 @@ private fun SubjectDetailView(
                                 onClick = { onOpenLanguageLab(LanguageLabMode.ENGLISH_LAB) },
                                 shape = RoundedCornerShape(18.dp),
                                 colors = CardDefaults.cardColors(
-                                    containerColor = Color(0xFF0277BD).copy(alpha = if (isDark) 0.24f else 0.11f)
+                                    containerColor = RoyalBlueStudy.copy(alpha = 0.20f)
                                 ),
-                                border = BorderStroke(1.2.dp, Color(0xFF0277BD).copy(alpha = 0.55f)),
+                                border = BorderStroke(1.2.dp, RoyalBlueStudy.copy(alpha = 0.60f)),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .testTag("subject_english_grammar_lab_btn")
@@ -1035,25 +1060,26 @@ private fun SubjectDetailView(
                                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
                                     Surface(
-                                        color = Color(0xFF0277BD),
+                                        color = DarkSlateElevated,
+                                        border = BorderStroke(1.dp, RoyalBlueStudy.copy(alpha = 0.6f)),
                                         shape = RoundedCornerShape(12.dp),
-                                        modifier = Modifier.size(42.dp)
+                                        modifier = Modifier.size(44.dp)
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
-                                            Icon(Icons.Rounded.Spellcheck, contentDescription = null, tint = Color.White)
+                                            PixelArtToolIcon(tool = PixelToolIcon.GRAMMAR_LAB, contentDescription = null, size = 28.dp)
                                         }
                                     }
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             text = "ইংলিশ সিন, আনসিন ও গ্রামার ল্যাব (৬০ নম্বর)",
                                             style = MaterialTheme.typography.titleSmall,
-                                            color = if (isDark) Color(0xFFB3E5FC) else Color(0xFF01579B),
+                                            color = OffWhiteText,
                                             fontWeight = FontWeight.Bold
                                         )
                                         Text(
                                             text = "Seen/Unseen Passage Solver, Phrasal Verbs, Voice, Narration ও Do as Directed।",
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = if (isDark) Color.White.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurfaceVariant
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                 }
@@ -1063,9 +1089,9 @@ private fun SubjectDetailView(
                                 onClick = { onOpenWritingStudio(WritingLanguage.ENGLISH) },
                                 shape = RoundedCornerShape(18.dp),
                                 colors = CardDefaults.cardColors(
-                                    containerColor = Color(0xFF2E7D32).copy(alpha = if (isDark) 0.24f else 0.11f)
+                                    containerColor = EmeraldGreenProgress.copy(alpha = 0.18f)
                                 ),
-                                border = BorderStroke(1.2.dp, Color(0xFF2E7D32).copy(alpha = 0.55f)),
+                                border = BorderStroke(1.2.dp, EmeraldGreenProgress.copy(alpha = 0.58f)),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .testTag("subject_english_writing_studio_btn")
@@ -1076,25 +1102,26 @@ private fun SubjectDetailView(
                                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
                                     Surface(
-                                        color = Color(0xFF2E7D32),
+                                        color = DarkSlateElevated,
+                                        border = BorderStroke(1.dp, EmeraldGreenProgress.copy(alpha = 0.6f)),
                                         shape = RoundedCornerShape(12.dp),
-                                        modifier = Modifier.size(42.dp)
+                                        modifier = Modifier.size(44.dp)
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
-                                            Icon(Icons.Rounded.EditNote, contentDescription = null, tint = Color.White)
+                                            PixelArtToolIcon(tool = PixelToolIcon.WRITING_STUDIO, contentDescription = null, size = 28.dp)
                                         }
                                     }
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             text = "English Writing Studio (Notice, Report, Letter, Process)",
                                             style = MaterialTheme.typography.titleSmall,
-                                            color = if (isDark) Color(0xFFC8E6C9) else Color(0xFF1B5E20),
+                                            color = OffWhiteText,
                                             fontWeight = FontWeight.Bold
                                         )
                                         Text(
                                             text = "WBBSE Box Notice, Editorial Letter, Report, Biography ও Story — ১ ক্লিকে PDF!",
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = if (isDark) Color.White.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurfaceVariant
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                 }
@@ -1115,9 +1142,9 @@ private fun SubjectDetailView(
                             onClick = { onOpenMapBoard(mapDomain) },
                             shape = RoundedCornerShape(18.dp),
                             colors = CardDefaults.cardColors(
-                                containerColor = Color(0xFF00796B).copy(alpha = if (isDark) 0.24f else 0.13f)
+                                containerColor = EmeraldGreenProgress.copy(alpha = 0.20f)
                             ),
-                            border = BorderStroke(1.2.dp, Color(0xFF00796B).copy(alpha = 0.55f)),
+                            border = BorderStroke(1.2.dp, EmeraldGreenProgress.copy(alpha = 0.65f)),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("subject_map_board_btn_${subject.id}")
@@ -1128,12 +1155,13 @@ private fun SubjectDetailView(
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
                                 Surface(
-                                    color = Color(0xFF00796B),
+                                    color = DarkSlateElevated,
+                                    border = BorderStroke(1.dp, EmeraldGreenProgress.copy(alpha = 0.7f)),
                                     shape = RoundedCornerShape(12.dp),
-                                    modifier = Modifier.size(42.dp)
+                                    modifier = Modifier.size(44.dp)
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
-                                        Icon(Icons.Rounded.Map, contentDescription = null, tint = Color.White)
+                                        PixelArtToolIcon(tool = PixelToolIcon.MAP_POINTING, contentDescription = null, size = 28.dp)
                                     }
                                 }
                                 Column(modifier = Modifier.weight(1f)) {
@@ -1144,15 +1172,58 @@ private fun SubjectDetailView(
                                             "ভূগোল ম্যাপ পয়েন্টিং বোর্ড (১০ নম্বর নিশ্চিত)"
                                         },
                                         style = MaterialTheme.typography.titleSmall,
-                                        color = if (isDark) Color(0xFFB2DFDB) else Color(0xFF00695C),
+                                        color = EmeraldGreenProgress,
                                         fontWeight = FontWeight.Bold
                                     )
                                     Text(
                                         text = "জুম-যোগ্য ভারতের মানচিত্রে ট্যাপ করে প্র্যাকটিস করো, সঠিক অবস্থান ও বোর্ড প্রতীক (▲ 〰 ▓ ★) শেখো।",
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = if (isDark) Color.White.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = OffWhiteText.copy(alpha = 0.88f)
                                     )
                                 }
+                            }
+                        }
+                    }
+                }
+
+                // Topper AI Coach Quick Strip inside Subject Detail: Board Examiner + Feynman
+                item(key = "subject_board_examiner_strip") {
+                    Card(
+                        onClick = onOpenBoardExaminer,
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = WarmAmberQuiz.copy(alpha = 0.16f)),
+                        border = BorderStroke(1.2.dp, WarmAmberQuiz.copy(alpha = 0.60f)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("subject_board_examiner_btn_${subject.id}")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Surface(
+                                color = DarkSlateElevated,
+                                border = BorderStroke(1.dp, WarmAmberQuiz.copy(alpha = 0.65f)),
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.size(40.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    PixelArtToolIcon(tool = PixelToolIcon.BOARD_EXAMINER, contentDescription = null, size = 24.dp)
+                                }
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "${subject.bengaliName} লিখিত খাতা চেকার (Board Examiner)",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = OffWhiteText
+                                )
+                                Text(
+                                    text = "হাতে লেখা উত্তরের ছবি দাও — WBBSE রুব্রিক স্কোর ও পূর্ণ নম্বরের টিপস পাও।",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
                         }
                     }
@@ -1226,6 +1297,7 @@ private fun SubjectDetailView(
                             },
                             onAskTutorFromNote = onAskTutorFromNote,
                             onOpenSmartLearningForNote = onOpenSmartLearningForNote,
+                            onOpenFeynmanForNote = onOpenFeynmanForNote,
                             onOpenAudioRevision = { onOpenAudioRevisionForChapter(group.chapterName) },
                             onExportNotePdf = { note ->
                                 onExportPdf(

@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -50,6 +51,18 @@ import com.example.data.master.WbbseSyllabusGuard
 import com.example.model.ScorePredictorSummary
 import com.example.model.SpacedRevisionUiState
 import com.example.model.WbbseSubject
+import com.example.ui.common.PixelArtToolIcon
+import com.example.ui.common.PixelToolIcon
+import com.example.ui.theme.CoralRedVvi
+import com.example.ui.theme.DarkSlateBorder
+import com.example.ui.theme.DarkSlateCard
+import com.example.ui.theme.DarkSlateElevated
+import com.example.ui.theme.EmeraldGreenProgress
+import com.example.ui.theme.MutedSlateText
+import com.example.ui.theme.OffWhiteText
+import com.example.ui.theme.RoyalBlueStudy
+import com.example.ui.theme.WarmAmberQuiz
+
 
 /**
  * Feature #7: "সম্ভাব্য নম্বর মিটার (Score Predictor /700)"
@@ -69,9 +82,9 @@ fun ScorePredictorCard(
             .fillMaxWidth()
             .testTag("score_predictor_card"),
         shape = RoundedCornerShape(18.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)),
+        border = BorderStroke(1.dp, EmeraldGreenProgress.copy(alpha = 0.45f)),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.34f)
+            containerColor = DarkSlateCard
         )
     ) {
         Column(
@@ -89,13 +102,12 @@ fun ScorePredictorCard(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.AutoGraph,
+                    PixelArtToolIcon(
+                        tool = PixelToolIcon.SCORE_CHART,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(20.dp)
+                        size = 24.dp
                     )
-                    Spacer(modifier = Modifier.width(6.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
                     Column {
                         Text(
                             text = "সম্ভাব্য মাধ্যমিক নম্বর মিটার",
@@ -105,17 +117,17 @@ fun ScorePredictorCard(
                         Text(
                             text = summary.gradeLabelBn,
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary
+                            color = EmeraldGreenProgress
                         )
                     }
                 }
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.primary
+                    color = EmeraldGreenProgress
                 ) {
                     Text(
                         text = "${summary.predictedTotalOutOf700} / 700",
-                        color = MaterialTheme.colorScheme.onPrimary,
+                        color = Color(0xFF052E16),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.ExtraBold,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
@@ -125,10 +137,11 @@ fun ScorePredictorCard(
 
             LinearProgressIndicator(
                 progress = { (summary.predictedTotalOutOf700 / 700f).coerceIn(0f, 1f) },
+                color = EmeraldGreenProgress,
+                trackColor = DarkSlateElevated,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(7.dp),
-                trackColor = MaterialTheme.colorScheme.surfaceVariant
+                    .height(7.dp)
             )
 
             // 2 Weakest Subjects Highlight Strip
@@ -141,14 +154,14 @@ fun ScorePredictorCard(
                     Icon(
                         imageVector = Icons.Rounded.WarningAmber,
                         contentDescription = null,
-                        tint = Color(0xFFD84315),
+                        tint = CoralRedVvi,
                         modifier = Modifier.size(16.dp)
                     )
                     Text(
                         text = "ফোকাস দরকার:",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFFD84315)
+                        color = CoralRedVvi
                     )
                     summary.twoWeakestSubjects.forEach { weak ->
                         AssistChip(
@@ -224,8 +237,8 @@ fun ScorePredictorCard(
 }
 
 /**
- * Feature #9: "আজকের রিভিশন ক্যাপসুল (Spaced Repetition Auto Card on Home)"
- * Surfaces topics & mistakes due at 3-day, 7-day, and 21-day intervals stored in Room DB.
+ * Feature #9 + Seamless Spaced Repetition (Auto-Revision):
+ * Surfaces silently tracked wrong quiz/map answers & studied topics due at 1-day, 3-day, and 7-day intervals.
  */
 @Composable
 fun TodayRevisionCapsuleCard(
@@ -240,10 +253,8 @@ fun TodayRevisionCapsuleCard(
             .fillMaxWidth()
             .testTag("today_revision_capsule_card"),
         shape = RoundedCornerShape(18.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.30f)),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.36f)
-        )
+        border = BorderStroke(1.2.dp, EmeraldGreenProgress.copy(alpha = 0.55f)),
+        colors = CardDefaults.cardColors(containerColor = DarkSlateCard)
     ) {
         Column(
             modifier = Modifier
@@ -256,34 +267,43 @@ fun TodayRevisionCapsuleCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Rounded.HistoryEdu,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.tertiary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                    Surface(
+                        color = DarkSlateElevated,
+                        border = BorderStroke(1.dp, EmeraldGreenProgress.copy(alpha = 0.65f)),
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.size(36.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            PixelArtToolIcon(
+                                tool = PixelToolIcon.AUTO_REVISION,
+                                contentDescription = "Auto Revision",
+                                size = 22.dp
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
                     Column {
                         Text(
-                            text = "আজকের রিভিশন ক্যাপসুল",
+                            text = "অটো-রিভিশন ক্যাপসুল (Spaced Repetition)",
                             style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            color = OffWhiteText
                         )
                         Text(
-                            text = "৩-দিন • ৭-দিন • ২১-দিন স্পেসড রিপিটিশন",
+                            text = "১-দিন • ৩-দিন • ৭-দিন • ভুল কুইজ ও ম্যাপ স্বয়ংক্রিয় ট্র্যাক",
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MutedSlateText
                         )
                     }
                 }
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.tertiary
+                    color = if (state.dueNowItems.isNotEmpty()) WarmAmberQuiz else EmeraldGreenProgress
                 ) {
                     Text(
                         text = if (state.dueNowItems.isNotEmpty()) "${state.dueNowItems.size}টি বাকি" else "সব সম্পন্ন ✓",
-                        color = MaterialTheme.colorScheme.onTertiary,
+                        color = Color(0xFF0F172A),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -293,20 +313,27 @@ fun TodayRevisionCapsuleCard(
 
             if (state.dueNowItems.isEmpty()) {
                 Text(
-                    text = "✅ আজকের সব রিভিশন সম্পন্ন! পরবর্তী শিডিউলে ${state.upcomingCount}টি টপিক আছে।",
+                    text = "✅ আজকের সব ১/৩/৭-দিন রিভিশন সম্পন্ন! পরবর্তী শিডিউলে ${state.upcomingCount}টি টপিক আছে।",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = EmeraldGreenProgress
                 )
             } else {
                 state.dueNowItems.take(3).forEach { item ->
                     val stageBadge = when (item.masteryStage) {
-                        0 -> "৩-দিন ধাপ"
-                        1 -> "৭-দিন ধাপ"
-                        else -> "২১-দিন ধাপ"
+                        0 -> "১-দিন ধাপ"
+                        1 -> "৩-দিন ধাপ"
+                        else -> "৭-দিন ধাপ"
+                    }
+                    val (sourceLabel, sourceColor) = when (item.sourceType) {
+                        "MAP_WRONG" -> "🗺️ ম্যাপ ভুল" to EmeraldGreenProgress
+                        "QUIZ_WRONG" -> "⚡ কুইজ ভুল" to WarmAmberQuiz
+                        "MISTAKE" -> "🔴 ভুল সংশোধন" to CoralRedVvi
+                        else -> "📘 রিভিশন" to RoyalBlueStudy
                     }
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f)
+                        color = DarkSlateElevated,
+                        border = BorderStroke(1.dp, DarkSlateBorder)
                     ) {
                         Row(
                             modifier = Modifier
@@ -317,22 +344,23 @@ fun TodayRevisionCapsuleCard(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "${if (item.sourceType == "MISTAKE") "🔴 ভুল সংশোধন" else "📘 রিভিশন"} • $stageBadge",
+                                    text = "$sourceLabel • $stageBadge",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = if (item.sourceType == "MISTAKE") Color(0xFFC62828) else MaterialTheme.colorScheme.primary,
+                                    color = sourceColor,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
                                     text = item.topicTitle,
                                     style = MaterialTheme.typography.bodySmall,
                                     fontWeight = FontWeight.SemiBold,
+                                    color = OffWhiteText,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     text = item.keySummary,
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    color = MutedSlateText,
                                     maxLines = 2,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -341,9 +369,14 @@ fun TodayRevisionCapsuleCard(
                                 onClick = { onMarkReviewed(item) },
                                 modifier = Modifier.testTag("revision_done_${item.id}")
                             ) {
-                                Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Icon(
+                                    Icons.Rounded.CheckCircle,
+                                    contentDescription = "Mark revision done",
+                                    tint = EmeraldGreenProgress,
+                                    modifier = Modifier.size(16.dp)
+                                )
                                 Spacer(modifier = Modifier.width(3.dp))
-                                Text("পড়া শেষ", fontSize = 11.sp)
+                                Text("পড়া শেষ", fontSize = 11.sp, color = EmeraldGreenProgress, fontWeight = FontWeight.Bold)
                             }
                         }
                     }

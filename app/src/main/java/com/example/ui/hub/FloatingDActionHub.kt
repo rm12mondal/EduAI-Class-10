@@ -105,9 +105,15 @@ import com.example.data.speech.SpeechRecognitionUiState
 import com.example.data.speech.VoiceInputLanguage
 import com.example.ui.branding.BrandedAppLogoAvatar
 import com.example.ui.branding.LocalAppBranding
+import com.example.ui.common.PixelArtToolIcon
+import com.example.ui.common.PixelToolIcon
+import com.example.ui.theme.CoralRedVvi
+import com.example.ui.theme.EmeraldGreenProgress
 import com.example.ui.theme.OnlineCobalt
+import com.example.ui.theme.RoyalBlueStudy
 import com.example.ui.theme.SageOffline
 import com.example.ui.theme.TerracottaAccent
+import com.example.ui.theme.WarmAmberQuiz
 import kotlin.math.roundToInt
 
 /**
@@ -692,16 +698,15 @@ private fun DHubPopupMenuCard(
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(38.dp)
-                                .clip(CircleShape)
-                                .background(Color.White.copy(alpha = 0.20f)),
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Color.White.copy(alpha = 0.16f)),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(
-                                imageVector = Icons.Rounded.PlayArrow,
+                            PixelArtToolIcon(
+                                tool = PixelToolIcon.DATE_STUDY_START,
                                 contentDescription = "Start Date Study",
-                                tint = Color.White,
-                                modifier = Modifier.size(24.dp)
+                                size = 26.dp
                             )
                         }
                         Column(modifier = Modifier.weight(1f)) {
@@ -773,11 +778,10 @@ private fun DHubPopupMenuCard(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Icon(
-                                    imageVector = if (speechState.isListening) Icons.Rounded.GraphicEq else Icons.Rounded.Mic,
+                                PixelArtToolIcon(
+                                    tool = PixelToolIcon.VOICE_MIC,
                                     contentDescription = null,
-                                    tint = if (speechState.isListening) Color(0xFFDC2626) else OnlineCobalt,
-                                    modifier = Modifier.size(20.dp)
+                                    size = 24.dp
                                 )
                                 Column {
                                     Text(
@@ -882,11 +886,10 @@ private fun DHubPopupMenuCard(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Rounded.MenuBook,
+                        PixelArtToolIcon(
+                            tool = PixelToolIcon.POCKET_BOOK,
                             contentDescription = null,
-                            tint = if (exactTextbookMode) Color(0xFFD97706) else MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(21.dp)
+                            size = 24.dp
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
@@ -929,11 +932,10 @@ private fun DHubPopupMenuCard(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Rounded.AccountTree,
+                        PixelArtToolIcon(
+                            tool = PixelToolIcon.MIND_MAP,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.secondary,
-                            modifier = Modifier.size(21.dp)
+                            size = 24.dp
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
@@ -994,11 +996,10 @@ private fun DHubPopupMenuCard(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 modifier = Modifier.weight(1f)
                             ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Headphones,
+                                PixelArtToolIcon(
+                                    tool = PixelToolIcon.AUDIO_PODCAST,
                                     contentDescription = null,
-                                    tint = SageOffline,
-                                    modifier = Modifier.size(20.dp)
+                                    size = 24.dp
                                 )
                                 Column {
                                     Text(
@@ -1113,8 +1114,8 @@ private fun DHubPopupMenuCard(
                 )
 
                 DHubShortcutRow(
-                    icon = Icons.Rounded.RocketLaunch,
-                    tint = Color(0xFF0E7490),
+                    pixelIcon = PixelToolIcon.FAST_LEARNING,
+                    tint = RoyalBlueStudy,
                     title = "🚀 ফাস্ট লার্নিং (Fast Learning)",
                     subtitle = "VVI ওয়েটেজ সিলেবাস, পরীক্ষার বছর, সেলফ-রিপোর্ট ও চ্যাট",
                     tag = "d_hub_shortcut_fast_learning",
@@ -1122,8 +1123,8 @@ private fun DHubPopupMenuCard(
                 )
 
                 DHubShortcutRow(
-                    icon = Icons.Rounded.Psychology,
-                    tint = Color(0xFF6D28D9),
+                    pixelIcon = PixelToolIcon.STEP_BY_STEP,
+                    tint = WarmAmberQuiz,
                     title = "🧠 ধাপে ধাপে শিখি ও মনে রাখার টেকনিক",
                     subtitle = "Step-by-Step অঙ্ক (A/B) ও ছড়া-গল্পে মেমোরি ট্রিক",
                     tag = "d_hub_shortcut_step_by_step_memory",
@@ -1131,8 +1132,8 @@ private fun DHubPopupMenuCard(
                 )
 
                 DHubShortcutRow(
-                    icon = Icons.Rounded.PermMedia,
-                    tint = Color(0xFF0F766E),
+                    pixelIcon = PixelToolIcon.MEDIA_VAULT,
+                    tint = EmeraldGreenProgress,
                     title = "📚 সাবজেক্ট অনুযায়ী ছবি ও PDF",
                     subtitle = "সব চ্যাটের ছবি, ডায়াগ্রাম ও PDF ভল্ট ও স্টোরেজ ক্লিনার",
                     tag = "d_hub_shortcut_media_vault",
@@ -1140,8 +1141,8 @@ private fun DHubPopupMenuCard(
                 )
 
                 DHubShortcutRow(
-                    icon = Icons.Rounded.Key,
-                    tint = Color(0xFF065F46),
+                    pixelIcon = PixelToolIcon.RECOVERY_KEY,
+                    tint = WarmAmberQuiz,
                     title = "🔑 রিকভারি কী ও ব্যাকআপ",
                     subtitle = "Secret Key দিয়ে ফোন ও Google Drive-এ .edukey ব্যাকআপ",
                     tag = "d_hub_shortcut_recovery_backup",
@@ -1149,8 +1150,8 @@ private fun DHubPopupMenuCard(
                 )
 
                 DHubShortcutRow(
-                    icon = Icons.Rounded.AutoAwesome,
-                    tint = OnlineCobalt,
+                    pixelIcon = PixelToolIcon.SMART_LEARNING,
+                    tint = RoyalBlueStudy,
                     title = "স্মার্ট লার্নিং ও ৭টি বিষয়",
                     subtitle = "AI টিউটর ও ১০৩ অধ্যায়ের সম্পূর্ণ সিলেবাস",
                     tag = "d_hub_shortcut_smart_learning",
@@ -1158,8 +1159,8 @@ private fun DHubPopupMenuCard(
                 )
 
                 DHubShortcutRow(
-                    icon = Icons.Rounded.Bolt,
-                    tint = Color(0xFFD97706),
+                    pixelIcon = PixelToolIcon.BRAHMASTRAM_VVI,
+                    tint = CoralRedVvi,
                     title = "ব্রহ্মাস্ত্রম ও পরীক্ষা",
                     subtitle = "নিশ্চিত সাজেশন নোটস ও টাইমড বোর্ড মক টেস্ট",
                     tag = "d_hub_shortcut_brahmastram",
@@ -1167,8 +1168,8 @@ private fun DHubPopupMenuCard(
                 )
 
                 DHubShortcutRow(
-                    icon = Icons.Rounded.Translate,
-                    tint = Color(0xFF7C3AED),
+                    pixelIcon = PixelToolIcon.GRAMMAR_LAB,
+                    tint = RoyalBlueStudy,
                     title = "ব্যাকরণ ও গ্রামার ল্যাব",
                     subtitle = "বাংলা কারক-সমাস-বাচ্য ও English Grammar",
                     tag = "d_hub_shortcut_grammar_lab",
@@ -1176,8 +1177,8 @@ private fun DHubPopupMenuCard(
                 )
 
                 DHubShortcutRow(
-                    icon = Icons.Rounded.PictureAsPdf,
-                    tint = Color(0xFFC62828),
+                    pixelIcon = PixelToolIcon.PDF_DOCUMENT,
+                    tint = CoralRedVvi,
                     title = "PDF সেভ করুন",
                     subtitle = "চ্যাট ও নোটস অফলাইনে কাস্টম নামে PDF বানাও",
                     tag = "d_hub_shortcut_pdf_export",
@@ -1185,8 +1186,8 @@ private fun DHubPopupMenuCard(
                 )
 
                 DHubShortcutRow(
-                    icon = Icons.Rounded.Settings,
-                    tint = SageOffline,
+                    pixelIcon = PixelToolIcon.MODEL_HUB_SETTINGS,
+                    tint = EmeraldGreenProgress,
                     title = "অফলাইন মডেল ও সেটিংস",
                     subtitle = "GGUF Llama মডেল, ভয়েস ও প্রোগ্রেস ব্যাকআপ",
                     tag = "d_hub_shortcut_settings",
@@ -1199,7 +1200,7 @@ private fun DHubPopupMenuCard(
 
 @Composable
 private fun DHubShortcutRow(
-    icon: ImageVector,
+    pixelIcon: PixelToolIcon,
     tint: Color,
     title: String,
     subtitle: String,
@@ -1210,7 +1211,7 @@ private fun DHubShortcutRow(
         onClick = onClick,
         shape = RoundedCornerShape(14.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)),
+        border = BorderStroke(1.dp, tint.copy(alpha = 0.35f)),
         modifier = Modifier
             .fillMaxWidth()
             .minimumInteractiveComponentSize()
@@ -1225,15 +1226,15 @@ private fun DHubShortcutRow(
         ) {
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = tint.copy(alpha = 0.14f),
-                modifier = Modifier.size(34.dp)
+                color = tint.copy(alpha = 0.16f),
+                border = BorderStroke(1.dp, tint.copy(alpha = 0.35f)),
+                modifier = Modifier.size(38.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = icon,
+                    PixelArtToolIcon(
+                        tool = pixelIcon,
                         contentDescription = null,
-                        tint = tint,
-                        modifier = Modifier.size(19.dp)
+                        size = 24.dp
                     )
                 }
             }

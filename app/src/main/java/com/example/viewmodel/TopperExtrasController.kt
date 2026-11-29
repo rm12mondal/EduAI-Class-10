@@ -18,6 +18,7 @@ import com.example.model.GgufModelStatus
 import com.example.model.InferenceMode
 import com.example.model.MapBoardDomain
 import com.example.model.MapBoardUiState
+import com.example.model.MapPointingLocation
 import com.example.model.RapidFireAnswerRecord
 import com.example.model.RapidFireQuestion
 import com.example.model.RapidFireResult
@@ -101,6 +102,10 @@ class TopperExtrasController(
         scope.launch {
             val today = todayStamp
             val existing = studyRepository.getDailyPlanTasks(today)
+            val now = System.currentTimeMillis()
+            val dueRevisions = studyRepository.getAllRevisionsSnapshot()
+                .filter { it.masteryStage < 3 && it.nextReviewAtMs <= now }
+
             if (existing.isEmpty()) {
                 val streak = studyRepository.getStudyStreak()
                 val hours = streak.selectedDailyHours.takeIf { it in listOf(2, 4, 6) } ?: 4
@@ -108,10 +113,22 @@ class TopperExtrasController(
                     dateStamp = today,
                     targetHours = hours,
                     inferenceMode = InferenceMode.OFFLINE, // fast instant startup; user can regenerate with Online AI anytime
-                    allMasterNotes = masterNotes
+                    allMasterNotes = masterNotes,
+                    dueRevisions = dueRevisions
                 )
                 studyRepository.replaceDailyPlanTasks(today, tasks)
                 _plannerState.update { it.copy(sourceBadge = badge) }
+            } else if (dueRevisions.isNotEmpty()) {
+                // Seamlessly weave up to 2 due 1/3/7-day items into today's already-generated practice plan
+                dueRevisions.take(2).forEach { rev ->
+                    studyRepository.weaveSpacedRevisionIntoTodayPlan(
+                        dateStamp = today,
+                        subjectId = rev.subjectId,
+                        topicTitle = rev.topicTitle,
+                        keySummary = rev.keySummary,
+                        sourceType = rev.sourceType
+                    )
+                }
             }
         }
     }
@@ -130,11 +147,15 @@ class TopperExtrasController(
             studyRepository.saveStudyStreak(currentStreak.copy(selectedDailyHours = safeHours))
 
             val today = todayStamp
+            val now = System.currentTimeMillis()
+            val dueRevisions = studyRepository.getAllRevisionsSnapshot()
+                .filter { it.masteryStage < 3 && it.nextReviewAtMs <= now }
             val (tasks, badge) = plannerService.generateDailyPlan(
                 dateStamp = today,
                 targetHours = safeHours,
                 inferenceMode = getCurrentInferenceMode(),
-                allMasterNotes = masterNotes
+                allMasterNotes = masterNotes,
+                dueRevisions = dueRevisions
             )
             studyRepository.replaceDailyPlanTasks(today, tasks)
             _plannerState.update {
@@ -188,6 +209,27 @@ class TopperExtrasController(
 
     fun closeMapBoard() {
         _mapBoardState.update { it.copy(isOpen = false) }
+    }
+
+    /**
+     * Silently records a wrong map-pointing tap into SQLite 1/3/7-day spaced repetition
+     * and weaves it into today's daily practice.
+     */
+    fun recordWrongMapPointSilently(
+        domain: MapBoardDomain,
+        location: MapPointingLocation
+    ) {
+        val subj = if (domain == MapBoardDomain.HISTORY) WbbseSubject.HISTORY else WbbseSubject.GEOGRAPHY
+        scope.launch {
+            studyRepository.recordWrongAnswerSilently(
+                subjectId = subj.id,
+                chapterName = domain.titleBn,
+                topicTitle = "ম্যাপ: ${location.nameBn}",
+                keySummary = "${location.regionHintBn} • প্রতীক: ${location.symbolType.symbolChar} • ${location.boardTipBn}",
+                sourceType = "MAP_WRONG",
+                todayDateStamp = todayStamp
+            )
+        }
     }
 
     // ==================== 3. Rapid Fire MCQ Speed Booster ====================
@@ -280,6 +322,21 @@ class TopperExtrasController(
                 answeredRecords = it.answeredRecords + record
             )
         }
+
+        // Silently track wrong quiz answers into 1/3/7-day SQLite spaced repetition
+        if (!isCorrect) {
+            val correctAnswerText = q.options.getOrNull(q.correctIndex).orEmpty()
+            scope.launch {
+                studyRepository.recordWrongAnswerSilently(
+                    subjectId = q.subject.id,
+                    chapterName = q.chapterLabel,
+                    topicTitle = q.questionText.take(78),
+                    keySummary = "সঠিক উত্তর: $correctAnswerText • ${q.explanation}",
+                    sourceType = "QUIZ_WRONG",
+                    todayDateStamp = todayStamp
+                )
+            }
+        }
     }
 
     fun advanceRapidFireNext() {
@@ -339,6 +396,17 @@ class TopperExtrasController(
                                     selectedOptionForCurrent = null,
                                     currentStreakCombo = 0,
                                     answeredRecords = it.answeredRecords + timeoutRecord
+                                )
+                            }
+                            val correctAnswerText = q.options.getOrNull(q.correctIndex).orEmpty()
+                            scope.launch {
+                                studyRepository.recordWrongAnswerSilently(
+                                    subjectId = q.subject.id,
+                                    chapterName = q.chapterLabel,
+                                    topicTitle = q.questionText.take(78),
+                                    keySummary = "সময় শেষ হয়েছিল • সঠিক উত্তর: $correctAnswerText",
+                                    sourceType = "QUIZ_WRONG",
+                                    todayDateStamp = todayStamp
                                 )
                             }
                         }

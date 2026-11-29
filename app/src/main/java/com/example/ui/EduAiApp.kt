@@ -77,13 +77,17 @@ import com.example.ui.hub.FloatingDActionHub
 import com.example.ui.hub.VisualMindMapModal
 import com.example.ui.learning.DateStudyHubScreen
 import com.example.ui.learning.DateStudySelectionDialog
+import com.example.ui.common.PixelArtToolIcon
+import com.example.ui.common.PixelToolIcon
 import com.example.ui.learning.FastLearningScreen
 import com.example.ui.learning.SmartLearningScreen
 import com.example.ui.learning.StepByStepMemoryScreen
 import com.example.ui.master.AiVivaOralScreen
+import com.example.ui.master.BoardExaminerScreen
 import com.example.ui.master.BrahmastramScreen
 import com.example.ui.master.ConfusionCleanerScreen
 import com.example.ui.master.DiagramLabellingScreen
+import com.example.ui.master.FeynmanModeScreen
 import com.example.ui.master.LanguageLabScreen
 import com.example.ui.master.MathMensurationSolverScreen
 import com.example.ui.master.PdfExportDialog
@@ -93,6 +97,12 @@ import com.example.ui.master.WritingStudioScreen
 import com.example.ui.model.ModelManagerScreen
 import com.example.ui.security.AppLockScreen
 import com.example.ui.subjects.SubjectsScreen
+import com.example.ui.theme.DarkSlateCard
+import com.example.ui.theme.DeepNavyBackground
+import com.example.ui.theme.MutedSlateText
+import com.example.ui.theme.OffWhiteText
+import com.example.ui.theme.RoyalBlueContainer
+import com.example.ui.theme.RoyalBlueStudy
 import com.example.ui.topper.TopperScreen
 import com.example.ui.vault.SubjectMediaVaultScreen
 import com.example.viewmodel.EduAiUiState
@@ -104,8 +114,7 @@ import kotlinx.coroutines.launch
 private data class NavDestination(
     val tab: AppTab,
     val labelRes: Int,
-    val selectedIcon: ImageVector,
-    val unselectedIcon: ImageVector,
+    val pixelIcon: PixelToolIcon,
     val testTag: String
 )
 
@@ -113,36 +122,31 @@ private val appDestinations = listOf(
     NavDestination(
         tab = AppTab.CHAT,
         labelRes = R.string.nav_chat,
-        selectedIcon = Icons.Rounded.Forum,
-        unselectedIcon = Icons.Outlined.Forum,
+        pixelIcon = PixelToolIcon.CHAT_TUTOR,
         testTag = "nav_tab_chat"
     ),
     NavDestination(
         tab = AppTab.SUBJECTS,
         labelRes = R.string.nav_subjects,
-        selectedIcon = Icons.Rounded.LibraryBooks,
-        unselectedIcon = Icons.Outlined.LibraryBooks,
+        pixelIcon = PixelToolIcon.SUBJECTS_LIBRARY,
         testTag = "nav_tab_subjects"
     ),
     NavDestination(
         tab = AppTab.EXAMS,
         labelRes = R.string.nav_exams,
-        selectedIcon = Icons.Rounded.Quiz,
-        unselectedIcon = Icons.Outlined.Quiz,
+        pixelIcon = PixelToolIcon.EXAMS_QUIZ,
         testTag = "nav_tab_exams"
     ),
     NavDestination(
         tab = AppTab.TOPPER,
         labelRes = R.string.nav_topper,
-        selectedIcon = Icons.Rounded.WorkspacePremium,
-        unselectedIcon = Icons.Outlined.WorkspacePremium,
+        pixelIcon = PixelToolIcon.TOPPER_CROWN,
         testTag = "nav_tab_topper"
     ),
     NavDestination(
         tab = AppTab.MODEL_HUB,
         labelRes = R.string.nav_model,
-        selectedIcon = Icons.Rounded.Memory,
-        unselectedIcon = Icons.Outlined.Memory,
+        pixelIcon = PixelToolIcon.MODEL_HUB_SETTINGS,
         testTag = "nav_tab_model"
     )
 )
@@ -168,6 +172,8 @@ fun EduAiApp(
     val writingStudioState by viewModel.writingStudioState.collectAsStateWithLifecycle()
     val languageLabState by viewModel.languageLabState.collectAsStateWithLifecycle()
     val mathSolverState by viewModel.mathSolverState.collectAsStateWithLifecycle()
+    val feynmanState by viewModel.feynmanState.collectAsStateWithLifecycle()
+    val boardExaminerState by viewModel.boardExaminerState.collectAsStateWithLifecycle()
     val backupStatusMessage by viewModel.backupStatusMessage.collectAsStateWithLifecycle()
     val mindMapTree by viewModel.mindMapTree.collectAsStateWithLifecycle()
     val voiceInjectedText by viewModel.voiceInjectedText.collectAsStateWithLifecycle()
@@ -264,7 +270,9 @@ fun EduAiApp(
         diagramLabState.isOpen ||
         writingStudioState.isOpen ||
         languageLabState.isOpen ||
-        mathSolverState.isOpen
+        mathSolverState.isOpen ||
+        feynmanState.isOpen ||
+        boardExaminerState.isOpen
 
     LaunchedEffect(uiState.errorMessage) {
         val error = uiState.errorMessage
@@ -303,12 +311,15 @@ fun EduAiApp(
         val useNavRail = maxWidth >= 600.dp
 
         Scaffold(
+            containerColor = DeepNavyBackground,
+            contentColor = OffWhiteText,
             contentWindowInsets = WindowInsets.safeDrawing,
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
             bottomBar = {
                 if (!useNavRail && !hasFullScreenOverlay) {
                     NavigationBar(
-                        containerColor = MaterialTheme.colorScheme.surface
+                        containerColor = DarkSlateCard,
+                        contentColor = OffWhiteText
                     ) {
                         appDestinations.forEach { dest ->
                             val selected = uiState.activeTab == dest.tab
@@ -316,9 +327,10 @@ fun EduAiApp(
                                 selected = selected,
                                 onClick = { viewModel.selectTab(dest.tab) },
                                 icon = {
-                                    Icon(
-                                        imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
-                                        contentDescription = stringResource(dest.labelRes)
+                                    PixelArtToolIcon(
+                                        tool = dest.pixelIcon,
+                                        contentDescription = stringResource(dest.labelRes),
+                                        size = if (selected) 26.dp else 22.dp
                                     )
                                 },
                                 label = {
@@ -328,6 +340,11 @@ fun EduAiApp(
                                         overflow = TextOverflow.Ellipsis
                                     )
                                 },
+                                colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
+                                    selectedTextColor = OffWhiteText,
+                                    unselectedTextColor = MutedSlateText,
+                                    indicatorColor = RoyalBlueContainer
+                                ),
                                 modifier = Modifier.testTag(dest.testTag)
                             )
                         }
@@ -423,6 +440,7 @@ fun EduAiApp(
                         domain = mapBoardState.domain,
                         onSwitchDomain = viewModel::switchMapBoardDomain,
                         onBack = viewModel::closeMapBoard,
+                        onWrongMapTap = viewModel::recordWrongMapPointSilently,
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(innerPadding)
@@ -683,6 +701,45 @@ fun EduAiApp(
                     }
                 }
 
+                feynmanState.isOpen -> {
+                    FeynmanModeScreen(
+                        state = feynmanState,
+                        masterNotes = uiState.masterNotes,
+                        inferenceMode = uiState.inferenceMode,
+                        onSelectSubject = viewModel::selectFeynmanSubject,
+                        onSelectPresetTopic = viewModel::selectFeynmanPresetTopic,
+                        onUpdateTopic = viewModel::updateFeynmanTopic,
+                        onUpdateExplanation = viewModel::updateFeynmanExplanation,
+                        onAppendVoiceText = viewModel::appendFeynmanVoiceText,
+                        onEvaluate = viewModel::evaluateFeynmanExplanation,
+                        onSpeakFeedback = viewModel::speakFeynmanResult,
+                        onShowSnackbar = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } },
+                        onClose = viewModel::closeFeynmanMode,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding)
+                    )
+                }
+
+                boardExaminerState.isOpen -> {
+                    BoardExaminerScreen(
+                        state = boardExaminerState,
+                        inferenceMode = uiState.inferenceMode,
+                        onSelectSubject = viewModel::selectBoardExaminerSubject,
+                        onSelectMarks = viewModel::selectBoardExaminerMarks,
+                        onUpdateQuestion = viewModel::updateBoardExaminerQuestion,
+                        onAttachPhotoUri = viewModel::attachBoardExaminerPhotoUri,
+                        onClearPhoto = viewModel::clearBoardExaminerPhoto,
+                        onEvaluateSheet = viewModel::evaluateBoardExaminerSheet,
+                        onSpeakResult = viewModel::speakBoardExaminerResult,
+                        onShowSnackbar = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } },
+                        onClose = viewModel::closeBoardExaminer,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding)
+                    )
+                }
+
                 smartLearningState.isOpen -> {
                     SmartLearningScreen(
                         state = smartLearningState,
@@ -711,6 +768,13 @@ fun EduAiApp(
                         onCloseSmartMemorizer = viewModel::closeSmartLearningMemorizer,
                         onToggleSpeak = viewModel::toggleSpeakMessage,
                         onOpenAudioRevision = viewModel::openAudioRevisionForSmartLearning,
+                        onOpenFeynmanForTopic = {
+                            viewModel.openFeynmanMode(
+                                subject = smartLearningState.selectedSubject ?: WbbseSubject.PHYSICAL_SCIENCE,
+                                chapterName = smartLearningState.selectedChapter.orEmpty(),
+                                topicTitle = smartLearningState.selectedChapter.orEmpty()
+                            )
+                        },
                         onExportPdf = viewModel::requestPdfExport,
                         onShowSnackbar = { msg ->
                             scope.launch { snackbarHostState.showSnackbar(msg) }
@@ -731,7 +795,8 @@ fun EduAiApp(
                     ) {
                         if (useNavRail) {
                             NavigationRail(
-                                containerColor = MaterialTheme.colorScheme.surface
+                                containerColor = DarkSlateCard,
+                                contentColor = OffWhiteText
                             ) {
                                 appDestinations.forEach { dest ->
                                     val selected = uiState.activeTab == dest.tab
@@ -739,9 +804,10 @@ fun EduAiApp(
                                         selected = selected,
                                         onClick = { viewModel.selectTab(dest.tab) },
                                         icon = {
-                                            Icon(
-                                                imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
-                                                contentDescription = stringResource(dest.labelRes)
+                                            PixelArtToolIcon(
+                                                tool = dest.pixelIcon,
+                                                contentDescription = stringResource(dest.labelRes),
+                                                size = if (selected) 26.dp else 22.dp
                                             )
                                         },
                                         label = {
@@ -751,6 +817,11 @@ fun EduAiApp(
                                                 overflow = TextOverflow.Ellipsis
                                             )
                                         },
+                                        colors = androidx.compose.material3.NavigationRailItemDefaults.colors(
+                                            selectedTextColor = OffWhiteText,
+                                            unselectedTextColor = MutedSlateText,
+                                            indicatorColor = RoyalBlueStudy.copy(alpha = 0.25f)
+                                        ),
                                         modifier = Modifier.testTag(dest.testTag)
                                     )
                                 }
@@ -972,6 +1043,9 @@ private fun ActiveScreenHost(
             },
             onOpenPocketBook = { viewModel.openPocketBook() },
             onOpenSavedPdfs = viewModel::openSavedPdfLibrary,
+            onOpenFeynmanMode = { viewModel.openFeynmanMode() },
+            onOpenBoardExaminer = { viewModel.openBoardExaminer() },
+            onGradePendingPhotoAsExaminer = viewModel::openBoardExaminerFromPendingChatPhoto,
             onExportPdf = viewModel::requestPdfExport,
             onShowToast = onShowSnackbar,
             voiceInjectedText = voiceInjectedText,
@@ -998,6 +1072,8 @@ private fun ActiveScreenHost(
             onOpenAiViva = { subj -> viewModel.openAiViva(subj) },
             onOpenConfusionCleaner = viewModel::openConfusionCleaner,
             onOpenPocketBook = { subj -> viewModel.openPocketBook(pocketCategoryForSubject(subj)) },
+            onOpenFeynmanForNote = viewModel::openFeynmanForNote,
+            onOpenBoardExaminerForSubject = { subj -> viewModel.openBoardExaminer(subject = subj) },
             onExportPdf = viewModel::requestPdfExport,
             onToggleBookmark = viewModel::toggleBookmark,
             onAddCustomNote = viewModel::addCustomNote,
@@ -1009,6 +1085,7 @@ private fun ActiveScreenHost(
             onSelectSubject = viewModel::selectExamSubject,
             onSelectFormat = viewModel::selectExamFormat,
             onRecordMcqResult = viewModel::recordMcqResult,
+            onRecordWrongMcqs = viewModel::recordWrongMcqQuestionsSilently,
             onAttachExamPhotoUri = viewModel::attachExamPhotoUri,
             onClearExamPhoto = viewModel::clearPendingExamPhoto,
             onEvaluateSubjective = viewModel::evaluateSubjectiveExam,

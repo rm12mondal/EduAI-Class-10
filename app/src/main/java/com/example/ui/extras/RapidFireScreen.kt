@@ -62,10 +62,14 @@ import com.example.model.RapidFireResult
 import com.example.model.RapidFireTimerMode
 import com.example.model.RapidFireUiState
 import com.example.model.WbbseSubject
+import com.example.ui.common.PixelArtSubjectIcon
+import com.example.ui.common.PixelArtToolIcon
+import com.example.ui.common.PixelToolIcon
 import com.example.ui.theme.MonoFontFamily
 import com.example.ui.theme.OnlineCobalt
 import com.example.ui.theme.SageOffline
 import com.example.ui.theme.TerracottaAccent
+import com.example.ui.theme.WarmAmberQuiz
 import java.util.Locale
 
 /**
@@ -120,6 +124,12 @@ fun RapidFireScreen(
                     ) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
                     }
+                    PixelArtToolIcon(
+                        tool = PixelToolIcon.RAPID_FIRE,
+                        contentDescription = "Rapid Fire",
+                        size = 26.dp
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = "র্যাপিড ফায়ার (Speed Booster)",
@@ -204,7 +214,7 @@ private fun RapidFireSetupView(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Icon(Icons.Rounded.Bolt, contentDescription = null, tint = Color(0xFFFFD54F), modifier = Modifier.size(28.dp))
+                            PixelArtToolIcon(tool = PixelToolIcon.RAPID_FIRE, contentDescription = null, size = 30.dp)
                             Text(
                                 text = "মাধ্যমিক স্পিড বুস্টার চ্যালেঞ্জ",
                                 style = MaterialTheme.typography.titleLarge,
@@ -235,10 +245,13 @@ private fun RapidFireSetupView(
                         FilterChip(
                             selected = state.selectedSubject == null,
                             onClick = { onSelectSubject(null) },
+                            leadingIcon = {
+                                PixelArtToolIcon(tool = PixelToolIcon.RAPID_FIRE, contentDescription = null, size = 16.dp)
+                            },
                             label = { Text("সকল ৭ বিষয় মিক্স") },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = TerracottaAccent.copy(alpha = 0.18f),
-                                selectedLabelColor = TerracottaAccent
+                                selectedContainerColor = WarmAmberQuiz.copy(alpha = 0.24f),
+                                selectedLabelColor = WarmAmberQuiz
                             ),
                             modifier = Modifier.testTag("rf_subject_all")
                         )
@@ -247,10 +260,13 @@ private fun RapidFireSetupView(
                         FilterChip(
                             selected = state.selectedSubject == subj,
                             onClick = { onSelectSubject(subj) },
+                            leadingIcon = {
+                                PixelArtSubjectIcon(subject = subj, contentDescription = null, size = 16.dp)
+                            },
                             label = { Text(subj.bengaliName) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = subj.accentColor.copy(alpha = 0.18f),
-                                selectedLabelColor = subj.accentColor
+                                selectedContainerColor = subj.accentColor.copy(alpha = 0.24f),
+                                selectedLabelColor = Color.White
                             ),
                             modifier = Modifier.testTag("rf_subject_${subj.id}")
                         )

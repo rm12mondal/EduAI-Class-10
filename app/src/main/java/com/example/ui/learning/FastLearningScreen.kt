@@ -72,8 +72,13 @@ import com.example.model.SectionChatUiState
 import com.example.model.SyllabusPlanOption
 import com.example.model.WbbseSubject
 import com.example.ui.chat.SectionChatPanel
+import com.example.ui.common.PixelArtSubjectIcon
+import com.example.ui.common.PixelArtToolIcon
+import com.example.ui.common.PixelToolIcon
+import com.example.ui.theme.EmeraldGreenProgress
 import com.example.ui.theme.MonoFontFamily
 import com.example.ui.theme.OnlineCobalt
+import com.example.ui.theme.RoyalBlueStudy
 import com.example.ui.theme.SageOffline
 import com.example.ui.theme.isDarkSurfaceTheme
 import com.example.ui.theme.splitFormulaLines
@@ -194,6 +199,13 @@ fun FastLearningScreen(
                                 tint = Color.White
                             )
                         }
+
+                        PixelArtToolIcon(
+                            tool = PixelToolIcon.FAST_LEARNING,
+                            contentDescription = "Fast Learning",
+                            size = 26.dp
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
 
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
@@ -588,7 +600,7 @@ private fun FastLearningSyllabusAndReportView(
 
                     LinearProgressIndicator(
                         progress = { (selfReport.syllabusCompletionPercent / 100f).coerceIn(0f, 1f) },
-                        color = Color(0xFF4ADE80),
+                        color = EmeraldGreenProgress,
                         trackColor = Color.White.copy(alpha = 0.20f),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -619,9 +631,16 @@ private fun FastLearningSyllabusAndReportView(
                         FilterChip(
                             selected = state.selectedSubject == null,
                             onClick = { onSelectSubject(null) },
+                            leadingIcon = {
+                                PixelArtToolIcon(
+                                    tool = PixelToolIcon.FAST_LEARNING,
+                                    contentDescription = null,
+                                    size = 18.dp
+                                )
+                            },
                             label = { Text("সব ৭টি বিষয়", fontWeight = FontWeight.SemiBold) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = OnlineCobalt,
+                                selectedContainerColor = RoyalBlueStudy,
                                 selectedLabelColor = Color.White
                             ),
                             modifier = Modifier.testTag("fl_subject_all")
@@ -632,6 +651,13 @@ private fun FastLearningSyllabusAndReportView(
                         FilterChip(
                             selected = selected,
                             onClick = { onSelectSubject(if (selected) null else subj) },
+                            leadingIcon = {
+                                PixelArtSubjectIcon(
+                                    subject = subj,
+                                    contentDescription = null,
+                                    size = 18.dp
+                                )
+                            },
                             label = { Text(subj.bengaliName, fontWeight = FontWeight.SemiBold) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = subj.accentColor,

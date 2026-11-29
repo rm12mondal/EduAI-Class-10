@@ -59,10 +59,17 @@ import com.example.model.DailyPlannerUiState
 import com.example.model.InferenceMode
 import com.example.model.PlanActionType
 import com.example.model.WbbseSubject
+import com.example.ui.common.PixelArtToolIcon
+import com.example.ui.common.PixelToolIcon
+import com.example.ui.theme.DarkSlateCard
+import com.example.ui.theme.DarkSlateElevated
+import com.example.ui.theme.DeepNavyBackground
+import com.example.ui.theme.EmeraldGreenProgress
 import com.example.ui.theme.MonoFontFamily
 import com.example.ui.theme.OnlineCobalt
 import com.example.ui.theme.SageOffline
 import com.example.ui.theme.TerracottaAccent
+import com.example.ui.theme.WarmAmberQuiz
 import kotlin.math.roundToInt
 
 /**
@@ -82,24 +89,24 @@ fun DailyStudyPlannerCard(
 
     Card(
         shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.2.dp, OnlineCobalt.copy(alpha = 0.35f)),
+        colors = CardDefaults.cardColors(containerColor = DarkSlateCard),
+        border = BorderStroke(1.2.dp, WarmAmberQuiz.copy(alpha = 0.50f)),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = modifier
             .fillMaxWidth()
             .testTag("daily_study_planner_card")
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            // Gradient Header with Streak Flame Badge
+            // Warm Amber Routine Header with Pixel Art Calendar & Streak Flame
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(
                         Brush.linearGradient(
                             colors = listOf(
-                                Color(0xFF143154),
-                                Color(0xFF1F4E79),
-                                Color(0xFF0E6251)
+                                DeepNavyBackground,
+                                Color(0xFF452C07),
+                                Color(0xFF78350F)
                             )
                         )
                     )
@@ -117,16 +124,16 @@ fun DailyStudyPlannerCard(
                             modifier = Modifier.weight(1f)
                         ) {
                             Surface(
-                                color = Color.White.copy(alpha = 0.16f),
+                                color = DarkSlateElevated,
+                                border = BorderStroke(1.dp, WarmAmberQuiz.copy(alpha = 0.65f)),
                                 shape = RoundedCornerShape(10.dp),
-                                modifier = Modifier.size(36.dp)
+                                modifier = Modifier.size(38.dp)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.CalendarToday,
+                                    PixelArtToolIcon(
+                                        tool = PixelToolIcon.DAILY_ROUTINE,
                                         contentDescription = "Daily Study Plan",
-                                        tint = Color(0xFFFFD54F),
-                                        modifier = Modifier.size(20.dp)
+                                        size = 24.dp
                                     )
                                 }
                             }
@@ -140,16 +147,16 @@ fun DailyStudyPlannerCard(
                                 Text(
                                     text = state.sourceBadge,
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = Color.White.copy(alpha = 0.82f)
+                                    color = Color.White.copy(alpha = 0.85f)
                                 )
                             }
                         }
 
-                        // Daily Study Streak Badge
+                        // Daily Study Streak Badge (Warm Amber)
                         Surface(
-                            color = Color(0xFFFF6D00).copy(alpha = 0.25f),
+                            color = WarmAmberQuiz.copy(alpha = 0.22f),
                             shape = RoundedCornerShape(999.dp),
-                            border = BorderStroke(1.dp, Color(0xFFFFB74D)),
+                            border = BorderStroke(1.dp, WarmAmberQuiz),
                             modifier = Modifier.testTag("daily_streak_badge")
                         ) {
                             Row(
@@ -157,11 +164,10 @@ fun DailyStudyPlannerCard(
                                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                             ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.LocalFireDepartment,
+                                PixelArtToolIcon(
+                                    tool = PixelToolIcon.STREAK_FLAME,
                                     contentDescription = "Study Streak",
-                                    tint = Color(0xFFFFCA28),
-                                    modifier = Modifier.size(16.dp)
+                                    size = 16.dp
                                 )
                                 Text(
                                     text = "${state.streak.currentStreak} দিন স্ট্রিক",
@@ -173,7 +179,7 @@ fun DailyStudyPlannerCard(
                         }
                     }
 
-                    // Live Daily Progress Bar
+                    // Live Daily Progress Bar (Emerald Green #10B981)
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -189,13 +195,13 @@ fun DailyStudyPlannerCard(
                                 text = "$pct%",
                                 style = MaterialTheme.typography.labelSmall.copy(fontFamily = MonoFontFamily),
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFFFFD54F)
+                                color = EmeraldGreenProgress
                             )
                         }
                         LinearProgressIndicator(
                             progress = { state.progressFraction },
-                            color = Color(0xFF4ADE80),
-                            trackColor = Color.White.copy(alpha = 0.22f),
+                            color = EmeraldGreenProgress,
+                            trackColor = Color.White.copy(alpha = 0.20f),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(7.dp)
@@ -310,24 +316,30 @@ private fun DailyTaskChecklistItem(
     onLaunch: () -> Unit
 ) {
     val subject = WbbseSubject.fromId(task.subjectId) ?: WbbseSubject.PHYSICAL_SCIENCE
+    val isAutoRevision = task.actionType == PlanActionType.AUTO_REVISION
     val actionLabel = when (task.actionType) {
         PlanActionType.SMART_LEARNING -> "স্মার্ট লার্নিং"
         PlanActionType.MAP_BOARD -> "ম্যাপ বোর্ড"
         PlanActionType.RAPID_FIRE -> "র্যাপিড ফায়ার"
         PlanActionType.TOPPER_CAPSULE -> "টপার ক্যাপসুল"
+        PlanActionType.AUTO_REVISION -> "অটো-রিভিশন"
         else -> "অধ্যায় নোট"
     }
 
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = if (task.isCompleted) {
-            SageOffline.copy(alpha = 0.10f)
-        } else {
-            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+        color = when {
+            task.isCompleted -> EmeraldGreenProgress.copy(alpha = 0.12f)
+            isAutoRevision -> EmeraldGreenProgress.copy(alpha = 0.14f)
+            else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
         },
         border = BorderStroke(
-            width = 1.dp,
-            color = if (task.isCompleted) SageOffline.copy(alpha = 0.4f) else MaterialTheme.colorScheme.outlineVariant
+            width = if (isAutoRevision && !task.isCompleted) 1.2.dp else 1.dp,
+            color = when {
+                task.isCompleted -> EmeraldGreenProgress.copy(alpha = 0.45f)
+                isAutoRevision -> EmeraldGreenProgress.copy(alpha = 0.65f)
+                else -> MaterialTheme.colorScheme.outlineVariant
+            }
         ),
         modifier = Modifier
             .fillMaxWidth()

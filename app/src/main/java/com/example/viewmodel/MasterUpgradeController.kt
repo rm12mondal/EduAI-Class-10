@@ -1,6 +1,7 @@
 package com.example.viewmodel
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.net.Uri
 import com.example.data.backup.StudyProgressBackupManager
 import com.example.data.exam.WbbseExamBank
@@ -14,14 +15,18 @@ import com.example.data.local.TopperMistakeEntity
 import com.example.data.master.BrahmastramService
 import com.example.data.master.LanguageMasteryBank
 import com.example.data.master.StrictWbbsePrecisionEngine
+import com.example.data.master.TopperAiCoachService
+import com.example.data.media.NotebookImageHelper
 import com.example.data.pdf.EduPdfManager
 import com.example.data.pdf.SavedPdfItem
 import com.example.data.speech.EduTtsManager
 import com.example.model.AiVivaUiState
+import com.example.model.BoardExaminerUiState
 import com.example.model.BrahmastramStep
 import com.example.model.BrahmastramUiState
 import com.example.model.ConfusionCleanerUiState
 import com.example.model.DiagramLabUiState
+import com.example.model.FeynmanUiState
 import com.example.model.InferenceMode
 import com.example.model.LanguageLabMode
 import com.example.model.LanguageLabUiState
@@ -65,6 +70,7 @@ class MasterUpgradeController(
     private val getVoiceSettings: () -> TtsVoiceSettings
 ) {
     private val brahmastramService = BrahmastramService(ggufModelManager)
+    private val topperAiCoachService = TopperAiCoachService()
     private var brahmastramTimerJob: Job? = null
 
     private val _pdfState = MutableStateFlow(SavedPdfLibraryUiState())
@@ -96,6 +102,12 @@ class MasterUpgradeController(
 
     private val _mathSolverState = MutableStateFlow(MathSolverUiState())
     val mathSolverState: StateFlow<MathSolverUiState> = _mathSolverState.asStateFlow()
+
+    private val _feynmanState = MutableStateFlow(FeynmanUiState())
+    val feynmanState: StateFlow<FeynmanUiState> = _feynmanState.asStateFlow()
+
+    private val _boardExaminerState = MutableStateFlow(BoardExaminerUiState())
+    val boardExaminerState: StateFlow<BoardExaminerUiState> = _boardExaminerState.asStateFlow()
 
     private val _backupStatusMessage = MutableStateFlow<String?>(null)
     val backupStatusMessage: StateFlow<String?> = _backupStatusMessage.asStateFlow()
@@ -846,6 +858,303 @@ class MasterUpgradeController(
 
     fun closeMathSolver() {
         _mathSolverState.update { it.copy(isOpen = false) }
+    }
+
+    // ==================== 20. Feynman Mode ("AI-কে পড়া বোঝাও") ====================
+
+    fun openFeynmanMode(
+        subject: WbbseSubject = WbbseSubject.PHYSICAL_SCIENCE,
+        chapterName: String = "",
+        topicTitle: String = "",
+        referenceSummary: String = ""
+    ) {
+        val resolvedNote = if (topicTitle.isNotBlank() && referenceSummary.isBlank()) {
+            getMasterNotes().firstOrNull {
+                it.subjectId == subject.id &&
+                    (it.topicTitle.equals(topicTitle, ignoreCase = true) || it.chapterName.equals(chapterName, ignoreCase = true))
+            }
+        } else {
+            null
+        }
+        val effectiveRef = referenceSummary.ifBlank {
+            resolvedNote?.let { "${it.content}\n${it.keyFormulaOrFact}" }.orEmpty()
+        }
+        _feynmanState.value = FeynmanUiState(
+            isOpen = true,
+            subject = subject,
+            chapterName = chapterName.ifBlank { resolvedNote?.chapterName.orEmpty() },
+            topicTitle = topicTitle.ifBlank { resolvedNote?.topicTitle.orEmpty() },
+            referenceSummary = effectiveRef
+        )
+    }
+
+    fun closeFeynmanMode() {
+        ttsManager.stop()
+        _feynmanState.update { it.copy(isOpen = false) }
+    }
+
+    fun selectFeynmanSubject(subject: WbbseSubject) {
+        _feynmanState.update {
+            it.copy(
+                subject = subject,
+                result = null,
+                errorMessage = null
+            )
+        }
+    }
+
+    fun selectFeynmanPresetTopic(note: MasterDataEntity) {
+        val subj = WbbseSubject.fromId(note.subjectId) ?: _feynmanState.value.subject
+        _feynmanState.update {
+            it.copy(
+                subject = subj,
+                chapterName = note.chapterName,
+                topicTitle = note.topicTitle,
+                referenceSummary = "${note.content}\n${note.keyFormulaOrFact}",
+                result = null,
+                errorMessage = null
+            )
+        }
+    }
+
+    fun updateFeynmanTopic(topic: String) {
+        _feynmanState.update { it.copy(topicTitle = topic, errorMessage = null) }
+    }
+
+    fun updateFeynmanExplanation(explanation: String) {
+        _feynmanState.update { it.copy(studentExplanation = explanation, errorMessage = null) }
+    }
+
+    fun appendFeynmanVoiceText(spoken: String) {
+        val clean = spoken.trim()
+        if (clean.isBlank()) return
+        _feynmanState.update { cur ->
+            val next = if (cur.studentExplanation.isBlank()) clean else "${cur.studentExplanation} $clean"
+            cur.copy(studentExplanation = next, errorMessage = null)
+        }
+    }
+
+    fun evaluateFeynmanExplanation() {
+        val cur = _feynmanState.value
+        if (cur.isEvaluating) return
+        if (cur.studentExplanation.trim().length < 8) {
+            _feynmanState.update {
+                it.copy(errorMessage = "অনুগ্রহ করে অন্তত ১–২ লাইনে নিজের ভাষায় টপিকটি বুঝিয়ে লেখো বা মুখে বলো।")
+            }
+            return
+        }
+
+        val matchingRef = cur.referenceSummary.ifBlank {
+            val q = cur.topicTitle.trim().lowercase()
+            if (q.isNotBlank()) {
+                getMasterNotes().firstOrNull { note ->
+                    note.subjectId == cur.subject.id &&
+                        (note.topicTitle.lowercase().contains(q) || note.chapterName.lowercase().contains(q))
+                }?.let { "${it.content}\n${it.keyFormulaOrFact}" }.orEmpty()
+            } else ""
+        }
+
+        scope.launch {
+            _feynmanState.update { it.copy(isEvaluating = true, errorMessage = null, result = null) }
+            try {
+                val evaluation = topperAiCoachService.evaluateFeynmanExplanation(
+                    subject = cur.subject,
+                    topicTitle = cur.topicTitle.ifBlank { cur.subject.bengaliName },
+                    studentExplanation = cur.studentExplanation,
+                    referenceSummary = matchingRef,
+                    inferenceMode = getInferenceMode()
+                )
+                _feynmanState.update { it.copy(isEvaluating = false, result = evaluation) }
+
+                // Silently schedule into 1/3/7-day spaced repetition if clarity < 65%
+                val topicLabel = cur.topicTitle.ifBlank { "${cur.subject.bengaliName} ফাইনম্যান টপিক" }
+                if (evaluation.clarityPercent < 65) {
+                    val todayStamp = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+                    studyRepository.recordWrongAnswerSilently(
+                        subjectId = cur.subject.id,
+                        chapterName = cur.chapterName.ifBlank { "ফাইনম্যান রিভিশন" },
+                        topicTitle = topicLabel,
+                        keySummary = evaluation.missingBoardPointsBn.firstOrNull() ?: evaluation.fullMarksTipBn,
+                        sourceType = "MISTAKE",
+                        todayDateStamp = todayStamp
+                    )
+                } else {
+                    studyRepository.scheduleOrTouchSpacedRevision(
+                        subjectId = cur.subject.id,
+                        chapterName = cur.chapterName.ifBlank { "ফাইনম্যান স্টাডি" },
+                        topicTitle = topicLabel,
+                        keySummary = evaluation.fullMarksTipBn,
+                        sourceType = "STUDY",
+                        makeImmediatelyDue = false
+                    )
+                }
+            } catch (e: Exception) {
+                _feynmanState.update {
+                    it.copy(
+                        isEvaluating = false,
+                        errorMessage = "মূল্যায়নে সমস্যা হয়েছে: ${e.localizedMessage ?: "আবার চেষ্টা করো"}"
+                    )
+                }
+            }
+        }
+    }
+
+    fun speakFeynmanResult() {
+        val res = _feynmanState.value.result ?: return
+        val script = buildString {
+            append("তোমার বোঝানোর স্বচ্ছতা ${res.clarityPercent} শতাংশ। ")
+            append("${res.verdictBn} ")
+            if (res.missingBoardPointsBn.isNotEmpty()) {
+                append("বোর্ড পরীক্ষার জন্য বাদ পড়া পয়েন্টগুলো হলো: ")
+                append(res.missingBoardPointsBn.joinToString("। "))
+                append("। ")
+            }
+            append(res.fullMarksTipBn)
+        }
+        ttsManager.toggleSpeak(-701L, script, getVoiceSettings())
+    }
+
+    // ==================== 21. Board Examiner Mode ("লিখিত খাতা চেকার") ====================
+
+    fun openBoardExaminer(
+        subject: WbbseSubject = WbbseSubject.PHYSICAL_SCIENCE,
+        questionOrTopic: String = "",
+        maxMarks: Int = 5,
+        preloadedBitmap: Bitmap? = null
+    ) {
+        _boardExaminerState.value = BoardExaminerUiState(
+            isOpen = true,
+            subject = subject,
+            questionOrTopic = questionOrTopic,
+            maxMarks = maxMarks.coerceIn(2, 10),
+            previewBitmap = preloadedBitmap
+        )
+    }
+
+    fun closeBoardExaminer() {
+        ttsManager.stop()
+        _boardExaminerState.update { it.copy(isOpen = false) }
+    }
+
+    fun selectBoardExaminerSubject(subject: WbbseSubject) {
+        _boardExaminerState.update { it.copy(subject = subject, result = null, errorMessage = null) }
+    }
+
+    fun selectBoardExaminerMarks(marks: Int) {
+        _boardExaminerState.update { it.copy(maxMarks = marks.coerceIn(1, 10), result = null) }
+    }
+
+    fun updateBoardExaminerQuestion(question: String) {
+        _boardExaminerState.update { it.copy(questionOrTopic = question, errorMessage = null) }
+    }
+
+    fun updateBoardExaminerNotes(notes: String) {
+        _boardExaminerState.update { it.copy(studentTypedNotes = notes, errorMessage = null) }
+    }
+
+    fun attachBoardExaminerPhotoUri(uri: Uri) {
+        scope.launch {
+            val bmp = NotebookImageHelper.loadScaledBitmap(appContext, uri)
+            if (bmp != null) {
+                val savedPath = runCatching {
+                    NotebookImageHelper.persistThumbnail(
+                        context = appContext,
+                        bitmap = bmp
+                    )
+                }.getOrNull()
+                _boardExaminerState.update {
+                    it.copy(
+                        photoPath = savedPath,
+                        previewBitmap = bmp,
+                        result = null,
+                        errorMessage = null
+                    )
+                }
+            } else {
+                _boardExaminerState.update {
+                    it.copy(errorMessage = "খাতার ছবি লোড করা যায়নি। আরেকটি পরিষ্কার ছবি নির্বাচন করো।")
+                }
+            }
+        }
+    }
+
+    fun clearBoardExaminerPhoto() {
+        _boardExaminerState.update { it.copy(photoPath = null, previewBitmap = null, result = null) }
+    }
+
+    fun evaluateBoardExaminerSheet() {
+        val cur = _boardExaminerState.value
+        if (cur.isGrading) return
+        val bmp = cur.previewBitmap
+        if (bmp == null) {
+            _boardExaminerState.update {
+                it.copy(errorMessage = "প্রথমে ক্যামেরা বা গ্যালারি থেকে তোমার হাতে লেখা উত্তরপত্রের ছবি আপলোড করো।")
+            }
+            return
+        }
+
+        scope.launch {
+            _boardExaminerState.update { it.copy(isGrading = true, errorMessage = null, result = null) }
+            try {
+                val graded = topperAiCoachService.evaluateBoardExaminerPhoto(
+                    subject = cur.subject,
+                    questionOrTopic = cur.questionOrTopic,
+                    maxMarks = cur.maxMarks,
+                    handwrittenBitmap = bmp,
+                    studentTypedNotes = cur.studentTypedNotes,
+                    inferenceMode = getInferenceMode()
+                )
+                val pct = ((graded.obtainedMarks / graded.maxMarks.toDouble()) * 100.0).roundToInt().coerceIn(0, 100)
+
+                studyRepository.saveExamAttempt(
+                    ExamAttemptEntity(
+                        subjectId = cur.subject.id,
+                        examType = "BOARD_EXAMINER",
+                        questionSummary = cur.questionOrTopic.ifBlank { "${cur.subject.bengaliName} লিখিত খাতা চেক" }.take(72),
+                        scoreObtained = graded.obtainedMarks.toFloat(),
+                        maxMarks = graded.maxMarks.toFloat(),
+                        accuracyPercent = pct,
+                        feedbackSummary = "${graded.gradeBadgeBn} • ${graded.verdictBn}".take(140)
+                    )
+                )
+
+                // Silently schedule missed rubric topics into 1/3/7-day spaced repetition
+                if (pct < 70) {
+                    val todayStamp = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+                    studyRepository.recordWrongAnswerSilently(
+                        subjectId = cur.subject.id,
+                        chapterName = "লিখিত খাতা সংশোধন",
+                        topicTitle = cur.questionOrTopic.ifBlank { "${cur.subject.bengaliName} লিখিত উত্তর" },
+                        keySummary = graded.fullMarksTipsBn.firstOrNull() ?: graded.deductionsBn.firstOrNull().orEmpty(),
+                        sourceType = "MISTAKE",
+                        todayDateStamp = todayStamp
+                    )
+                }
+
+                _boardExaminerState.update { it.copy(isGrading = false, result = graded) }
+            } catch (e: Exception) {
+                _boardExaminerState.update {
+                    it.copy(
+                        isGrading = false,
+                        errorMessage = "খাতা মূল্যায়নে সমস্যা হয়েছে: ${e.localizedMessage ?: "আবার চেষ্টা করো"}"
+                    )
+                }
+            }
+        }
+    }
+
+    fun speakBoardExaminerResult() {
+        val res = _boardExaminerState.value.result ?: return
+        val scoreStr = TopperAiCoachService.formatHalfMark(res.obtainedMarks)
+        val script = buildString {
+            append("বোর্ড এক্সামিনার মূল্যায়ন: তুমি ${res.maxMarks} নম্বরের মধ্যে $scoreStr নম্বর পেয়েছ। ")
+            append("${res.verdictBn} ")
+            if (res.fullMarksTipsBn.isNotEmpty()) {
+                append("পূর্ণ নম্বর পাওয়ার টিপস: ")
+                append(res.fullMarksTipsBn.joinToString("। "))
+            }
+        }
+        ttsManager.toggleSpeak(-702L, script, getVoiceSettings())
     }
 
     fun stopAll() {

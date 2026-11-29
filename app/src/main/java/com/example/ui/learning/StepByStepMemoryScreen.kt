@@ -49,12 +49,17 @@ import com.example.model.SectionChatUiState
 import com.example.model.StepByStepMemoryUiState
 import com.example.model.WbbseSubject
 import com.example.ui.chat.SectionChatPanel
+import com.example.ui.common.PixelArtSubjectIcon
+import com.example.ui.common.PixelArtToolIcon
+import com.example.ui.common.PixelToolIcon
+import com.example.ui.theme.DeepNavyBackground
 import com.example.ui.theme.OnlineCobalt
+import com.example.ui.theme.RoyalBlueStudy
 import com.example.ui.theme.SageOffline
 
-private val StepPurpleDeep = Color(0xFF311B92)
-private val StepPurpleMid = Color(0xFF512DA8)
-private val StepPurpleAccent = Color(0xFF6D28D9)
+private val StepPurpleDeep = DeepNavyBackground
+private val StepPurpleMid = Color(0xFF1E3A8A)
+private val StepPurpleAccent = RoyalBlueStudy
 private val MemoryAmber = Color(0xFFF59E0B)
 private val MemoryAmberDark = Color(0xFFB45309)
 
@@ -145,6 +150,12 @@ fun StepByStepMemoryScreen(
                         )
                     }
 
+                    PixelArtToolIcon(
+                        tool = PixelToolIcon.STEP_BY_STEP,
+                        contentDescription = "Step by Step",
+                        size = 26.dp
+                    )
+
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = "🧠 ধাপে ধাপে শিখি ও মেমোরি ট্রিক",
@@ -217,17 +228,16 @@ fun StepByStepMemoryScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(5.dp)
                             ) {
-                                Icon(
-                                    imageVector = subject.icon,
+                                PixelArtSubjectIcon(
+                                    subject = subject,
                                     contentDescription = null,
-                                    tint = if (selected) subject.accentColor else Color.White,
-                                    modifier = Modifier.size(16.dp)
+                                    size = 18.dp
                                 )
                                 Text(
                                     text = subject.bengaliName,
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (selected) StepPurpleDeep else Color.White,
+                                    color = if (selected) DeepNavyBackground else Color.White,
                                     maxLines = 1
                                 )
                             }

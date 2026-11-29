@@ -66,11 +66,18 @@ import com.example.model.TimingBucket
 import com.example.model.TopperSectionType
 import com.example.model.TopperSubjectTrack
 import com.example.model.WbbseSubject
+import com.example.ui.common.PixelArtToolIcon
+import com.example.ui.common.PixelToolIcon
 import com.example.ui.master.ScorePredictorCard
+import com.example.ui.theme.DarkSlateElevated
+import com.example.ui.theme.DeepNavyBackground
+import com.example.ui.theme.EmeraldGreenProgress
 import com.example.ui.theme.MonoFontFamily
 import com.example.ui.theme.OnlineCobalt
+import com.example.ui.theme.RoyalBlueStudy
 import com.example.ui.theme.SageOffline
 import com.example.ui.theme.TerracottaAccent
+import com.example.ui.theme.WarmAmberQuiz
 import com.example.viewmodel.TopperUiState
 
 /**
@@ -248,16 +255,16 @@ private fun TopperMasteryDashboard(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Surface(
-                                    color = Color(0xFFFFD54F).copy(alpha = 0.22f),
+                                    color = DarkSlateElevated,
+                                    border = BorderStroke(1.dp, WarmAmberQuiz.copy(alpha = 0.65f)),
                                     shape = RoundedCornerShape(12.dp),
-                                    modifier = Modifier.size(40.dp)
+                                    modifier = Modifier.size(42.dp)
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.WorkspacePremium,
+                                        PixelArtToolIcon(
+                                            tool = PixelToolIcon.TOPPER_CROWN,
                                             contentDescription = "TOPPER",
-                                            tint = Color(0xFFFFD54F),
-                                            modifier = Modifier.size(24.dp)
+                                            size = 28.dp
                                         )
                                     }
                                 }
@@ -314,13 +321,13 @@ private fun TopperMasteryDashboard(
                                 Text(
                                     text = "$overallMasteryPct% সম্পন্ন",
                                     style = MaterialTheme.typography.labelSmall.copy(fontFamily = MonoFontFamily),
-                                    color = Color(0xFFFFD54F),
+                                    color = EmeraldGreenProgress,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
                             LinearProgressIndicator(
                                 progress = { (overallMasteryPct / 100f).coerceIn(0f, 1f) },
-                                color = Color(0xFFFFD54F),
+                                color = EmeraldGreenProgress,
                                 trackColor = Color.White.copy(alpha = 0.2f),
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -549,8 +556,8 @@ private fun TopperMasteryDashboard(
                 Card(
                     onClick = { onOpenMapBoard(defaultMapDomain) },
                     shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF00796B).copy(alpha = 0.12f)),
-                    border = BorderStroke(1.dp, Color(0xFF00796B).copy(alpha = 0.42f)),
+                    colors = CardDefaults.cardColors(containerColor = EmeraldGreenProgress.copy(alpha = 0.16f)),
+                    border = BorderStroke(1.dp, EmeraldGreenProgress.copy(alpha = 0.55f)),
                     modifier = Modifier
                         .weight(1f)
                         .testTag("topper_map_board_card")
@@ -563,16 +570,15 @@ private fun TopperMasteryDashboard(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Map,
+                            PixelArtToolIcon(
+                                tool = PixelToolIcon.MAP_POINTING,
                                 contentDescription = null,
-                                tint = Color(0xFF00796B),
-                                modifier = Modifier.size(18.dp)
+                                size = 20.dp
                             )
                             Text(
                                 text = "ম্যাপ বোর্ড (১৪ নম্বর)",
                                 style = MaterialTheme.typography.labelLarge,
-                                color = Color(0xFF00796B),
+                                color = EmeraldGreenProgress,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -591,8 +597,8 @@ private fun TopperMasteryDashboard(
                 Card(
                     onClick = { onOpenRapidFire(topperState.selectedTrack.linkedSubject) },
                     shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = OnlineCobalt.copy(alpha = 0.12f)),
-                    border = BorderStroke(1.dp, OnlineCobalt.copy(alpha = 0.42f)),
+                    colors = CardDefaults.cardColors(containerColor = WarmAmberQuiz.copy(alpha = 0.16f)),
+                    border = BorderStroke(1.dp, WarmAmberQuiz.copy(alpha = 0.55f)),
                     modifier = Modifier
                         .weight(1f)
                         .testTag("topper_rapid_fire_card")
@@ -605,16 +611,15 @@ private fun TopperMasteryDashboard(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Speed,
+                            PixelArtToolIcon(
+                                tool = PixelToolIcon.RAPID_FIRE,
                                 contentDescription = null,
-                                tint = OnlineCobalt,
-                                modifier = Modifier.size(18.dp)
+                                size = 20.dp
                             )
                             Text(
                                 text = "র্যাপিড ফায়ার MCQ",
                                 style = MaterialTheme.typography.labelLarge,
-                                color = OnlineCobalt,
+                                color = WarmAmberQuiz,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis

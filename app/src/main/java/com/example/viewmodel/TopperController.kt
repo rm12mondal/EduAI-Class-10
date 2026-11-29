@@ -388,6 +388,18 @@ class TopperController(
                             )
                         }
                     studyRepository.saveTopperMistakes(newMistakes)
+                    val todayStampForRev = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+                    val linkedSubjId = paper.track.linkedSubject.id
+                    newMistakes.take(5).forEach { mk ->
+                        studyRepository.recordWrongAnswerSilently(
+                            subjectId = linkedSubjId,
+                            chapterName = mk.chapter,
+                            topicTitle = mk.questionText.take(78),
+                            keySummary = mk.modelAnswer.ifBlank { mk.mistakeNote }.take(140),
+                            sourceType = "QUIZ_WRONG",
+                            todayDateStamp = todayStampForRev
+                        )
+                    }
                 }
 
                 // 3. Also log into ExamAttemptEntity so Progress Dashboard reflects Topper performance!

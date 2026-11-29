@@ -4,6 +4,7 @@ import android.util.Log
 import com.example.data.gguf.GgufModelManager
 import com.example.data.local.DailyPlanTaskEntity
 import com.example.data.local.MasterDataEntity
+import com.example.data.local.SpacedRevisionEntity
 import com.example.data.local.TopicImportance
 import com.example.model.GgufModelStatus
 import com.example.model.InferenceMode
@@ -59,7 +60,8 @@ class DailyPlannerService(
         dateStamp: String,
         targetHours: Int,
         inferenceMode: InferenceMode,
-        allMasterNotes: List<MasterDataEntity>
+        allMasterNotes: List<MasterDataEntity>,
+        dueRevisions: List<SpacedRevisionEntity> = emptyList()
     ): Pair<List<DailyPlanTaskEntity>, String> = withContext(Dispatchers.IO) {
         if (inferenceMode == InferenceMode.ONLINE) {
             val onlineTasks = runCatching {
@@ -69,17 +71,67 @@ class DailyPlannerService(
             }.getOrNull()
 
             if (!onlineTasks.isNullOrEmpty()) {
-                return@withContext onlineTasks to "🌐 Gemini AI স্মার্ট রুটিন"
+                val woven = weaveDueRevisions(onlineTasks, dueRevisions, dateStamp, targetHours)
+                return@withContext woven to "🌐 Gemini AI স্মার্ট রুটিন + অটো-রিভিশন"
             }
         }
 
         val offlineTasks = generateOfflineRotationalPlan(dateStamp, targetHours, allMasterNotes)
+        val wovenOffline = weaveDueRevisions(offlineTasks, dueRevisions, dateStamp, targetHours)
         val badge = if (ggufModelManager.state.value.status == GgufModelStatus.READY_LOADED) {
-            "⚡ অফলাইন Llama + WBBSE স্মার্ট রুটিন"
+            "⚡ অফলাইন Llama + ১/৩/৭ দিন অটো-রিভিশন"
         } else {
-            "⚡ অফলাইন WBBSE স্মার্ট রুটিন"
+            "⚡ অফলাইন WBBSE + ১/৩/৭ দিন অটো-রিভিশন"
         }
-        offlineTasks to badge
+        wovenOffline to badge
+    }
+
+    private fun weaveDueRevisions(
+        baseTasks: List<DailyPlanTaskEntity>,
+        dueRevisions: List<SpacedRevisionEntity>,
+        dateStamp: String,
+        targetHours: Int
+    ): List<DailyPlanTaskEntity> {
+        if (dueRevisions.isEmpty()) return baseTasks
+        val prioritized = dueRevisions
+            .sortedByDescending { item ->
+                when (item.sourceType) {
+                    "MAP_WRONG" -> 3
+                    "QUIZ_WRONG" -> 3
+                    "MISTAKE" -> 2
+                    else -> 1
+                }
+            }
+            .take(2)
+
+        val autoTasks = prioritized.mapIndexed { idx, rev ->
+            val stageLabel = when (rev.masteryStage) {
+                0 -> "১-দিন ধাপ"
+                1 -> "৩-দিন ধাপ"
+                else -> "৭-দিন ধাপ"
+            }
+            val prefix = when (rev.sourceType) {
+                "MAP_WRONG" -> "🗺️ অটো-রিভিশন ($stageLabel)"
+                "QUIZ_WRONG" -> "⚡ কুইজ ভুল রিভিশন ($stageLabel)"
+                else -> "🔁 অটো-রিভিশন ($stageLabel)"
+            }
+            DailyPlanTaskEntity(
+                dateStamp = dateStamp,
+                targetHours = targetHours,
+                subjectId = rev.subjectId,
+                titleBn = "$prefix: ${rev.topicTitle}".take(86),
+                detailBn = rev.keySummary.ifBlank { "আগের ভুল/টপিকটি ১০ মিনিটে ঝালিয়ে নাও।" }.take(150),
+                durationMinutes = 10,
+                actionType = PlanActionType.AUTO_REVISION,
+                isCompleted = false,
+                orderIndex = idx
+            )
+        }
+
+        val shiftedBase = baseTasks.mapIndexed { idx, task ->
+            task.copy(orderIndex = autoTasks.size + idx)
+        }
+        return autoTasks + shiftedBase
     }
 
     private suspend fun generateOnlinePlan(

@@ -77,6 +77,9 @@ import com.example.data.map.MapPointingBank
 import com.example.model.MapBoardDomain
 import com.example.model.MapPointingLocation
 import com.example.model.MapSymbolType
+import com.example.ui.common.PixelArtToolIcon
+import com.example.ui.common.PixelToolIcon
+import com.example.ui.theme.EmeraldGreenProgress
 import com.example.ui.theme.MonoFontFamily
 import com.example.ui.theme.OnlineCobalt
 import com.example.ui.theme.SageOffline
@@ -95,6 +98,7 @@ fun InteractiveMapBoardScreen(
     domain: MapBoardDomain,
     onSwitchDomain: (MapBoardDomain) -> Unit,
     onBack: () -> Unit,
+    onWrongMapTap: (MapBoardDomain, MapPointingLocation) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier
 ) {
     BackHandler { onBack() }
@@ -156,6 +160,12 @@ fun InteractiveMapBoardScreen(
                     ) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
                     }
+                    PixelArtToolIcon(
+                        tool = PixelToolIcon.MAP_POINTING,
+                        contentDescription = "Map Pointing",
+                        size = 26.dp
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = "ম্যাপ পয়েন্টিং প্র্যাকটিস বোর্ড",
@@ -173,14 +183,15 @@ fun InteractiveMapBoardScreen(
                         )
                     }
                     Surface(
-                        color = SageOffline.copy(alpha = 0.14f),
+                        color = EmeraldGreenProgress.copy(alpha = 0.18f),
+                        border = BorderStroke(1.dp, EmeraldGreenProgress.copy(alpha = 0.55f)),
                         shape = RoundedCornerShape(999.dp)
                     ) {
                         Text(
                             text = "স্কোর $scoreCorrect/$scoreAttempted",
                             style = MaterialTheme.typography.labelMedium.copy(fontFamily = MonoFontFamily),
                             fontWeight = FontWeight.Bold,
-                            color = SageOffline,
+                            color = EmeraldGreenProgress,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                         )
                     }
@@ -331,7 +342,7 @@ fun InteractiveMapBoardScreen(
                     Card(
                         shape = RoundedCornerShape(20.dp),
                         colors = CardDefaults.cardColors(containerColor = Color(0xFFEAF4FB)),
-                        border = BorderStroke(1.2.dp, OnlineCobalt.copy(alpha = 0.4f)),
+                        border = BorderStroke(1.5.dp, EmeraldGreenProgress.copy(alpha = 0.70f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Box(
@@ -365,6 +376,8 @@ fun InteractiveMapBoardScreen(
                                             val dist = hypot(normX - currentTarget.normX, normY - currentTarget.normY)
                                             if (dist <= currentTarget.toleranceRadius) {
                                                 scoreCorrect++
+                                            } else {
+                                                onWrongMapTap(domain, currentTarget)
                                             }
                                         } else if (boardMode == 1) {
                                             val nearest = locations.minByOrNull { loc ->

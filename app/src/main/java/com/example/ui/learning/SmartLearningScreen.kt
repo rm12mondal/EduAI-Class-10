@@ -108,10 +108,15 @@ import com.example.ui.chat.DiagramGeneratingBanner
 import com.example.ui.chat.FullScreenDiagramDialog
 import com.example.ui.chat.GeneratedDiagramCard
 import com.example.ui.chat.rememberVoiceInputLauncher
+import com.example.ui.common.PixelArtSubjectIcon
+import com.example.ui.common.PixelArtToolIcon
+import com.example.ui.common.PixelToolIcon
 import com.example.ui.common.rememberAsyncCachedImageBitmap
 import com.example.ui.master.TopperAnswerFormatToggleBlock
 import com.example.ui.master.WbbseReferenceBadgeChip
+import com.example.ui.theme.DarkSlateElevated
 import com.example.ui.theme.OnlineCobalt
+import com.example.ui.theme.RoyalBlueStudy
 import com.example.ui.theme.SageOffline
 import com.example.ui.theme.TerracottaAccent
 import com.example.viewmodel.PendingPhotoAttachment
@@ -156,6 +161,7 @@ fun SmartLearningScreen(
     onCloseSmartMemorizer: () -> Unit,
     onToggleSpeak: (Long, String) -> Unit,
     onOpenAudioRevision: () -> Unit,
+    onOpenFeynmanForTopic: () -> Unit = {},
     onExportPdf: (String, String, String, String) -> Unit = { _, _, _, _ -> },
     onShowSnackbar: (String) -> Unit,
     voiceInjectedText: String? = null,
@@ -272,16 +278,16 @@ fun SmartLearningScreen(
                         }
 
                         Surface(
-                            color = OnlineCobalt.copy(alpha = 0.14f),
+                            color = DarkSlateElevated,
+                            border = BorderStroke(1.dp, RoyalBlueStudy.copy(alpha = 0.65f)),
                             shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier.size(38.dp)
+                            modifier = Modifier.size(40.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Rounded.School,
+                                PixelArtToolIcon(
+                                    tool = PixelToolIcon.SMART_LEARNING,
                                     contentDescription = null,
-                                    tint = OnlineCobalt,
-                                    modifier = Modifier.size(22.dp)
+                                    size = 26.dp
                                 )
                             }
                         }
@@ -334,6 +340,34 @@ fun SmartLearningScreen(
                                         fontWeight = FontWeight.Bold
                                     )
                                 }
+                            }
+                        }
+
+                        Surface(
+                            onClick = onOpenFeynmanForTopic,
+                            shape = RoundedCornerShape(999.dp),
+                            color = Color(0xFF3B82F6).copy(alpha = 0.20f),
+                            border = BorderStroke(1.dp, Color(0xFF3B82F6).copy(alpha = 0.60f)),
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .testTag("smart_learning_feynman_btn")
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                PixelArtToolIcon(
+                                    tool = PixelToolIcon.FEYNMAN_TEACH,
+                                    contentDescription = "Explain to AI (Feynman Mode)",
+                                    size = 16.dp
+                                )
+                                Text(
+                                    text = "বোঝাও",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Color(0xFFF8FAFC),
+                                    fontWeight = FontWeight.Bold
+                                )
                             }
                         }
 
@@ -398,6 +432,9 @@ fun SmartLearningScreen(
                             FilterChip(
                                 selected = state.selectedSubject == null,
                                 onClick = { onSelectSubject(null) },
+                                leadingIcon = {
+                                    PixelArtToolIcon(tool = PixelToolIcon.SMART_LEARNING, contentDescription = null, size = 16.dp)
+                                },
                                 label = { Text("সব বিষয়") },
                                 modifier = Modifier.testTag("sl_subject_all")
                             )
@@ -409,11 +446,10 @@ fun SmartLearningScreen(
                                 onClick = { onSelectSubject(subj) },
                                 label = { Text(subj.bengaliName) },
                                 leadingIcon = {
-                                    Icon(
-                                        imageVector = subj.icon,
+                                    PixelArtSubjectIcon(
+                                        subject = subj,
                                         contentDescription = null,
-                                        modifier = Modifier.size(15.dp),
-                                        tint = if (selected) Color.White else subj.accentColor
+                                        size = 16.dp
                                     )
                                 },
                                 colors = FilterChipDefaults.filterChipColors(

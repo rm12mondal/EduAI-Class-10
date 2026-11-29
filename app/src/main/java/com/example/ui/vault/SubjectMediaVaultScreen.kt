@@ -75,6 +75,9 @@ import com.example.model.SubjectMediaVaultUiState
 import com.example.model.VaultMediaType
 import com.example.model.WbbseSubject
 import com.example.ui.chat.FullScreenDiagramDialog
+import com.example.ui.common.PixelArtSubjectIcon
+import com.example.ui.common.PixelArtToolIcon
+import com.example.ui.common.PixelToolIcon
 import com.example.ui.common.rememberAsyncCachedImageBitmap
 import com.example.ui.theme.OnlineCobalt
 import com.example.ui.theme.SageOffline
@@ -166,6 +169,12 @@ fun SubjectMediaVaultScreen(
                         )
                     }
 
+                    PixelArtToolIcon(
+                        tool = PixelToolIcon.MEDIA_VAULT,
+                        contentDescription = "Media Vault",
+                        size = 26.dp
+                    )
+
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = "📚 সাবজেক্ট অনুযায়ী ছবি ও PDF",
@@ -244,11 +253,10 @@ fun SubjectMediaVaultScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(5.dp)
                             ) {
-                                Icon(
-                                    imageVector = subject.icon,
+                                PixelArtSubjectIcon(
+                                    subject = subject,
                                     contentDescription = null,
-                                    tint = if (selected) subject.accentColor else Color.White,
-                                    modifier = Modifier.size(15.dp)
+                                    size = 16.dp
                                 )
                                 Text(
                                     text = "${subject.bengaliName} ($count)",

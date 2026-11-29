@@ -66,7 +66,12 @@ import com.example.data.local.MasterDataEntity
 import com.example.data.local.TopicImportance
 import com.example.data.master.StrictWbbsePrecisionEngine
 import com.example.model.WbbseSubject
+import com.example.ui.common.PixelArtToolIcon
+import com.example.ui.common.PixelToolIcon
+import com.example.ui.theme.CoralRedVvi
 import com.example.ui.theme.MonoFontFamily
+import com.example.ui.theme.RoyalBlueStudy
+import com.example.ui.theme.WarmAmberQuiz
 import com.example.ui.theme.highContrastAccent
 import com.example.ui.theme.isDarkSurfaceTheme
 import com.example.ui.theme.splitFormulaLines
@@ -89,13 +94,13 @@ internal fun TopicImportanceBadge(
     val (label, bgColor, textColor) = when (importanceLevel) {
         TopicImportance.VVI -> Triple(
             "১০০% দরকারি / VVI",
-            Color(0xFFD32F2F).copy(alpha = if (isDark) 0.28f else 0.14f),
-            if (isDark) Color(0xFFFFB4AB) else Color(0xFFC62828)
+            CoralRedVvi.copy(alpha = 0.22f),
+            CoralRedVvi
         )
         TopicImportance.MEDIUM -> Triple(
             "মাঝারি গুরুত্ব",
-            Color(0xFFEF6C00).copy(alpha = if (isDark) 0.28f else 0.14f),
-            if (isDark) Color(0xFFFFCC80) else Color(0xFFE65100)
+            WarmAmberQuiz.copy(alpha = 0.22f),
+            WarmAmberQuiz
         )
         else -> Triple(
             "কম দরকারি",
@@ -149,8 +154,8 @@ internal fun TopicImportanceFilterBar(
 ) {
     val isDark = isDarkSurfaceTheme()
     val readableAccent = highContrastAccent(accentColor)
-    val vviTextColor = if (isDark) Color(0xFFFF9E96) else Color(0xFFC62828)
-    val mediumTextColor = if (isDark) Color(0xFFFFCC80) else Color(0xFFE65100)
+    val vviTextColor = CoralRedVvi
+    val mediumTextColor = WarmAmberQuiz
 
     Card(
         shape = RoundedCornerShape(16.dp),
@@ -314,6 +319,7 @@ internal fun ChapterAccordionCard(
     onToggleExpand: () -> Unit,
     onAskTutorFromNote: (MasterDataEntity) -> Unit,
     onOpenSmartLearningForNote: (MasterDataEntity) -> Unit,
+    onOpenFeynmanForNote: (MasterDataEntity) -> Unit = {},
     onOpenAudioRevision: () -> Unit,
     onExportNotePdf: (MasterDataEntity) -> Unit = {},
     onToggleBookmark: (MasterDataEntity) -> Unit,
@@ -465,6 +471,7 @@ internal fun ChapterAccordionCard(
                             showChapterLabel = false,
                             onAskTutor = { onAskTutorFromNote(note) },
                             onOpenSmartLearning = { onOpenSmartLearningForNote(note) },
+                            onOpenFeynman = { onOpenFeynmanForNote(note) },
                             onExportPdf = { onExportNotePdf(note) },
                             onToggleBookmark = { onToggleBookmark(note) },
                             onDeleteCustom = if (note.isUserCreated) {
@@ -488,6 +495,7 @@ internal fun MasterNoteCard(
     showChapterLabel: Boolean = true,
     onAskTutor: () -> Unit,
     onOpenSmartLearning: () -> Unit,
+    onOpenFeynman: () -> Unit = {},
     onExportPdf: () -> Unit = {},
     onToggleBookmark: () -> Unit,
     onDeleteCustom: (() -> Unit)?
@@ -696,20 +704,57 @@ internal fun MasterNoteCard(
                     )
                 }
 
-                FilledTonalButton(
-                    onClick = onAskTutor,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .minimumInteractiveComponentSize()
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.Chat,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.subjects_ask_tutor))
+                    FilledTonalButton(
+                        onClick = onOpenFeynman,
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = RoyalBlueStudy.copy(alpha = 0.20f),
+                            contentColor = Color(0xFFF8FAFC)
+                        ),
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .minimumInteractiveComponentSize()
+                            .testTag("chapter_feynman_btn_${note.id}")
+                    ) {
+                        PixelArtToolIcon(
+                            tool = PixelToolIcon.FEYNMAN_TEACH,
+                            contentDescription = null,
+                            size = 18.dp
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "AI-কে বোঝাও",
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+
+                    FilledTonalButton(
+                        onClick = onAskTutor,
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .minimumInteractiveComponentSize()
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.Chat,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(5.dp))
+                        Text(
+                            text = stringResource(R.string.subjects_ask_tutor),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
             }
         }

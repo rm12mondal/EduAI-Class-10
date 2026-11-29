@@ -114,7 +114,13 @@ import com.example.model.WbbseSubject
 import com.example.ui.branding.BrandedAiAssistantAvatar
 import com.example.ui.branding.BrandedAppLogoAvatar
 import com.example.ui.branding.LocalAppBranding
+import com.example.ui.common.PixelArtSubjectIcon
+import com.example.ui.common.PixelArtToolIcon
+import com.example.ui.common.PixelToolIcon
 import com.example.ui.common.rememberAsyncCachedImageBitmap
+import com.example.ui.theme.CoralRedVvi
+import com.example.ui.theme.RoyalBlueStudy
+import com.example.ui.theme.WarmAmberQuiz
 import com.example.ui.extras.DailyStudyPlannerCard
 import com.example.ui.master.ScorePredictorCard
 import com.example.ui.master.TodayRevisionCapsuleCard
@@ -157,6 +163,9 @@ fun ChatScreen(
     onOpenBrahmastram: () -> Unit,
     onOpenPocketBook: () -> Unit,
     onOpenSavedPdfs: () -> Unit,
+    onOpenFeynmanMode: () -> Unit = {},
+    onOpenBoardExaminer: () -> Unit = {},
+    onGradePendingPhotoAsExaminer: (String) -> Unit = {},
     onExportPdf: (String, String, String, String) -> Unit,
     onShowToast: (String) -> Unit,
     voiceInjectedText: String? = null,
@@ -312,6 +321,8 @@ fun ChatScreen(
                     onOpenBrahmastram = onOpenBrahmastram,
                     onOpenPocketBook = onOpenPocketBook,
                     onOpenSavedPdfs = onOpenSavedPdfs,
+                    onOpenFeynmanMode = onOpenFeynmanMode,
+                    onOpenBoardExaminer = onOpenBoardExaminer,
                     onQuickPromptClick = { prompt ->
                         onSendQuestion(prompt)
                     },
@@ -384,6 +395,13 @@ fun ChatScreen(
             onGalleryClick = ::launchDirectGallery,
             onVoiceInputClick = launchVoiceInput,
             onClearPhoto = onClearPendingPhoto,
+            onOpenFeynmanMode = onOpenFeynmanMode,
+            onOpenBoardExaminer = onOpenBoardExaminer,
+            onGradePendingPhotoAsExaminer = {
+                val hint = inputText
+                inputText = ""
+                onGradePendingPhotoAsExaminer(hint)
+            },
             onSend = {
                 if (inputText.isNotBlank() || uiState.pendingChatPhoto != null) {
                     val toSend = inputText
@@ -771,12 +789,16 @@ private fun SubjectFilterRow(
                 onClick = { onSelectSubject(null) },
                 label = { Text(stringResource(R.string.subject_all)) },
                 leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Rounded.AutoAwesome,
+                    PixelArtToolIcon(
+                        tool = PixelToolIcon.SMART_LEARNING,
                         contentDescription = null,
-                        modifier = Modifier.size(16.dp)
+                        size = 18.dp
                     )
                 },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = RoyalBlueStudy,
+                    selectedLabelColor = Color.White
+                ),
                 modifier = Modifier.testTag("subject_chip_all")
             )
         }
@@ -788,11 +810,10 @@ private fun SubjectFilterRow(
                 onClick = { onSelectSubject(if (isSelected) null else subject) },
                 label = { Text(subject.bengaliName) },
                 leadingIcon = {
-                    Icon(
-                        imageVector = subject.icon,
+                    PixelArtSubjectIcon(
+                        subject = subject,
                         contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                        tint = if (isSelected) Color.White else subject.accentColor
+                        size = 18.dp
                     )
                 },
                 colors = FilterChipDefaults.filterChipColors(
@@ -822,6 +843,8 @@ private fun ChatWelcomeState(
     onOpenBrahmastram: () -> Unit,
     onOpenPocketBook: () -> Unit,
     onOpenSavedPdfs: () -> Unit,
+    onOpenFeynmanMode: () -> Unit = {},
+    onOpenBoardExaminer: () -> Unit = {},
     onQuickPromptClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -969,8 +992,8 @@ private fun ChatWelcomeState(
                 Surface(
                     onClick = onOpenBrahmastram,
                     shape = RoundedCornerShape(14.dp),
-                    color = TerracottaAccent.copy(alpha = 0.13f),
-                    border = BorderStroke(1.dp, TerracottaAccent.copy(alpha = 0.42f)),
+                    color = CoralRedVvi.copy(alpha = 0.16f),
+                    border = BorderStroke(1.dp, CoralRedVvi.copy(alpha = 0.55f)),
                     modifier = Modifier
                         .weight(1f)
                         .minimumInteractiveComponentSize()
@@ -981,17 +1004,16 @@ private fun ChatWelcomeState(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Whatshot,
+                        PixelArtToolIcon(
+                            tool = PixelToolIcon.BRAHMASTRAM_VVI,
                             contentDescription = "Brahmastram",
-                            tint = TerracottaAccent,
-                            modifier = Modifier.size(20.dp)
+                            size = 24.dp
                         )
                         Text(
                             text = "ব্রহ্মাস্ত্রম",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
-                            color = TerracottaAccent,
+                            color = CoralRedVvi,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -1001,8 +1023,8 @@ private fun ChatWelcomeState(
                 Surface(
                     onClick = onOpenPocketBook,
                     shape = RoundedCornerShape(14.dp),
-                    color = OnlineCobalt.copy(alpha = 0.13f),
-                    border = BorderStroke(1.dp, OnlineCobalt.copy(alpha = 0.42f)),
+                    color = RoyalBlueStudy.copy(alpha = 0.16f),
+                    border = BorderStroke(1.dp, RoyalBlueStudy.copy(alpha = 0.55f)),
                     modifier = Modifier
                         .weight(1f)
                         .minimumInteractiveComponentSize()
@@ -1013,17 +1035,16 @@ private fun ChatWelcomeState(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Rounded.MenuBook,
+                        PixelArtToolIcon(
+                            tool = PixelToolIcon.POCKET_BOOK,
                             contentDescription = "Pocket Book",
-                            tint = OnlineCobalt,
-                            modifier = Modifier.size(20.dp)
+                            size = 24.dp
                         )
                         Text(
                             text = "পকেট বুক",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
-                            color = OnlineCobalt,
+                            color = RoyalBlueStudy,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -1033,8 +1054,8 @@ private fun ChatWelcomeState(
                 Surface(
                     onClick = onOpenSavedPdfs,
                     shape = RoundedCornerShape(14.dp),
-                    color = Color(0xFFC62828).copy(alpha = 0.12f),
-                    border = BorderStroke(1.dp, Color(0xFFC62828).copy(alpha = 0.42f)),
+                    color = WarmAmberQuiz.copy(alpha = 0.16f),
+                    border = BorderStroke(1.dp, WarmAmberQuiz.copy(alpha = 0.55f)),
                     modifier = Modifier
                         .weight(1f)
                         .minimumInteractiveComponentSize()
@@ -1045,20 +1066,107 @@ private fun ChatWelcomeState(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Rounded.PictureAsPdf,
+                        PixelArtToolIcon(
+                            tool = PixelToolIcon.PDF_DOCUMENT,
                             contentDescription = "Saved PDFs",
-                            tint = Color(0xFFC62828),
-                            modifier = Modifier.size(20.dp)
+                            size = 24.dp
                         )
                         Text(
                             text = "আমার PDF ($savedPdfCount)",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFFC62828),
+                            color = WarmAmberQuiz,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
+                    }
+                }
+            }
+        }
+
+        // Topper-Building AI Coach Row: Feynman Mode ("AI-কে পড়া বোঝাও") & Board Examiner ("লিখিত খাতা চেকার")
+        item(key = "home_topper_ai_coach_row") {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Surface(
+                    onClick = onOpenFeynmanMode,
+                    shape = RoundedCornerShape(16.dp),
+                    color = RoyalBlueStudy.copy(alpha = 0.16f),
+                    border = BorderStroke(1.2.dp, RoyalBlueStudy.copy(alpha = 0.60f)),
+                    modifier = Modifier
+                        .weight(1f)
+                        .minimumInteractiveComponentSize()
+                        .testTag("home_feynman_mode_btn")
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        PixelArtToolIcon(
+                            tool = PixelToolIcon.FEYNMAN_TEACH,
+                            contentDescription = "Feynman Mode",
+                            size = 26.dp
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "AI-কে পড়া বোঝাও",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFFF8FAFC),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = "০–১০০% স্বচ্ছতা যাচাই",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = RoyalBlueStudy,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+
+                Surface(
+                    onClick = onOpenBoardExaminer,
+                    shape = RoundedCornerShape(16.dp),
+                    color = WarmAmberQuiz.copy(alpha = 0.16f),
+                    border = BorderStroke(1.2.dp, WarmAmberQuiz.copy(alpha = 0.60f)),
+                    modifier = Modifier
+                        .weight(1f)
+                        .minimumInteractiveComponentSize()
+                        .testTag("home_board_examiner_btn")
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        PixelArtToolIcon(
+                            tool = PixelToolIcon.BOARD_EXAMINER,
+                            contentDescription = "Board Examiner Mode",
+                            size = 26.dp
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "লিখিত খাতা চেকার",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFFF8FAFC),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = "WBBSE রুব্রিক মার্কিং",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = WarmAmberQuiz,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     }
                 }
             }
@@ -1408,6 +1516,9 @@ private fun ChatComposerBar(
     onGalleryClick: () -> Unit,
     onVoiceInputClick: () -> Unit,
     onClearPhoto: () -> Unit,
+    onOpenFeynmanMode: () -> Unit = {},
+    onOpenBoardExaminer: () -> Unit = {},
+    onGradePendingPhotoAsExaminer: () -> Unit = {},
     onSend: () -> Unit
 ) {
     val canSend = (value.isNotBlank() || pendingPhoto != null) && !isGenerating
@@ -1435,6 +1546,66 @@ private fun ChatComposerBar(
                 testTagPrefix = "main_chat"
             )
 
+            // Compact 1-tap Feynman & Board Examiner Coach Pills inside active chat
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Surface(
+                    onClick = onOpenFeynmanMode,
+                    shape = RoundedCornerShape(10.dp),
+                    color = RoyalBlueStudy.copy(alpha = 0.16f),
+                    border = BorderStroke(1.dp, RoyalBlueStudy.copy(alpha = 0.50f)),
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("chat_composer_feynman_btn")
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        PixelArtToolIcon(tool = PixelToolIcon.FEYNMAN_TEACH, contentDescription = null, size = 16.dp)
+                        Spacer(modifier = Modifier.width(5.dp))
+                        Text(
+                            text = "AI-কে পড়া বোঝাও",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFFF8FAFC),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+
+                Surface(
+                    onClick = onOpenBoardExaminer,
+                    shape = RoundedCornerShape(10.dp),
+                    color = WarmAmberQuiz.copy(alpha = 0.16f),
+                    border = BorderStroke(1.dp, WarmAmberQuiz.copy(alpha = 0.50f)),
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("chat_composer_examiner_btn")
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        PixelArtToolIcon(tool = PixelToolIcon.BOARD_EXAMINER, contentDescription = null, size = 16.dp)
+                        Spacer(modifier = Modifier.width(5.dp))
+                        Text(
+                            text = "লিখিত খাতা চেকার",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = WarmAmberQuiz,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+
             // Pending Handwritten Notebook Photo Preview Chip
             if (pendingPhoto != null) {
                 Surface(
@@ -1445,7 +1616,7 @@ private fun ChatComposerBar(
                     Row(
                         modifier = Modifier.padding(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Image(
                             bitmap = pendingPhoto.previewBitmap.asImageBitmap(),
@@ -1462,11 +1633,27 @@ private fun ChatComposerBar(
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                             Text(
-                                text = "পাঠাও বাটনে চাপ দিলে হাতের লেখা মূল্যায়ন শুরু হবে",
+                                text = "চ্যাটে পাঠাও অথবা WBBSE রুব্রিকে চেক করো",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        Surface(
+                            onClick = onGradePendingPhotoAsExaminer,
+                            shape = RoundedCornerShape(10.dp),
+                            color = WarmAmberQuiz,
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .testTag("chat_pending_photo_examiner_btn")
+                        ) {
+                            Text(
+                                text = "খাতা চেক",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF0F172A),
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
                             )
                         }
                         IconButton(

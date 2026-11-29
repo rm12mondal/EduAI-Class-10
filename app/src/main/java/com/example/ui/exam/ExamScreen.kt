@@ -87,10 +87,14 @@ import com.example.model.InferenceMode
 import com.example.model.McqQuestion
 import com.example.model.SubjectiveEvaluationResult
 import com.example.model.WbbseSubject
+import com.example.ui.common.PixelArtSubjectIcon
+import com.example.ui.common.PixelArtToolIcon
+import com.example.ui.common.PixelToolIcon
 import com.example.ui.theme.MonoFontFamily
 import com.example.ui.theme.OnlineCobalt
 import com.example.ui.theme.SageOffline
 import com.example.ui.theme.TerracottaAccent
+import com.example.ui.theme.WarmAmberQuiz
 import com.example.viewmodel.EduAiUiState
 import com.example.viewmodel.PendingPhotoAttachment
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -103,6 +107,7 @@ fun ExamScreen(
     onSelectSubject: (WbbseSubject) -> Unit,
     onSelectFormat: (ExamFormat) -> Unit,
     onRecordMcqResult: (WbbseSubject, Int, Int) -> Unit,
+    onRecordWrongMcqs: (WbbseSubject, List<McqQuestion>) -> Unit = { _, _ -> },
     onAttachExamPhotoUri: (Uri) -> Unit,
     onClearExamPhoto: () -> Unit,
     onEvaluateSubjective: (WbbseSubject, ExamFormat, String, Int, String, List<String>, String) -> Unit,
@@ -172,8 +177,8 @@ fun ExamScreen(
                         Surface(
                             onClick = { onOpenRapidFire(uiState.selectedExamSubject) },
                             shape = RoundedCornerShape(999.dp),
-                            color = TerracottaAccent.copy(alpha = 0.14f),
-                            border = BorderStroke(1.dp, TerracottaAccent.copy(alpha = 0.45f)),
+                            color = WarmAmberQuiz.copy(alpha = 0.18f),
+                            border = BorderStroke(1.dp, WarmAmberQuiz.copy(alpha = 0.60f)),
                             modifier = Modifier
                                 .minimumInteractiveComponentSize()
                                 .testTag("exam_header_rapid_fire_btn")
@@ -181,18 +186,17 @@ fun ExamScreen(
                             Row(
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                horizontalArrangement = Arrangement.spacedBy(5.dp)
                             ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Bolt,
+                                PixelArtToolIcon(
+                                    tool = PixelToolIcon.RAPID_FIRE,
                                     contentDescription = "Rapid Fire MCQ",
-                                    tint = TerracottaAccent,
-                                    modifier = Modifier.size(16.dp)
+                                    size = 18.dp
                                 )
                                 Text(
                                     text = "র্যাপিড ফায়ার",
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = TerracottaAccent,
+                                    color = WarmAmberQuiz,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -265,6 +269,7 @@ fun ExamScreen(
                     onSelectSubject = onSelectSubject,
                     onSelectFormat = onSelectFormat,
                     onRecordMcqResult = onRecordMcqResult,
+                    onRecordWrongMcqs = onRecordWrongMcqs,
                     onAttachExamPhotoUri = onAttachExamPhotoUri,
                     onClearExamPhoto = onClearExamPhoto,
                     onEvaluateSubjective = onEvaluateSubjective,
@@ -295,6 +300,7 @@ private fun ExamPracticeSection(
     onSelectSubject: (WbbseSubject) -> Unit,
     onSelectFormat: (ExamFormat) -> Unit,
     onRecordMcqResult: (WbbseSubject, Int, Int) -> Unit,
+    onRecordWrongMcqs: (WbbseSubject, List<McqQuestion>) -> Unit = { _, _ -> },
     onAttachExamPhotoUri: (Uri) -> Unit,
     onClearExamPhoto: () -> Unit,
     onEvaluateSubjective: (WbbseSubject, ExamFormat, String, Int, String, List<String>, String) -> Unit,
@@ -359,11 +365,10 @@ private fun ExamPracticeSection(
                     onClick = { onSelectSubject(item) },
                     label = { Text(item.bengaliName) },
                     leadingIcon = {
-                        Icon(
-                            imageVector = item.icon,
+                        PixelArtSubjectIcon(
+                            subject = item,
                             contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                            tint = if (isSelected) Color.White else item.accentColor
+                            size = 18.dp
                         )
                     },
                     colors = FilterChipDefaults.filterChipColors(
@@ -403,6 +408,7 @@ private fun ExamPracticeSection(
             ExamFormat.MCQ -> McqExamRunner(
                 subject = subject,
                 onSubmitQuiz = onRecordMcqResult,
+                onRecordWrongMcqs = onRecordWrongMcqs,
                 modifier = Modifier.weight(1f)
             )
 
@@ -445,6 +451,7 @@ private fun ExamPracticeSection(
 private fun McqExamRunner(
     subject: WbbseSubject,
     onSubmitQuiz: (WbbseSubject, Int, Int) -> Unit,
+    onRecordWrongMcqs: (WbbseSubject, List<McqQuestion>) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier
 ) {
     val allQuestions = remember(subject) { WbbseExamBank.getMcqs(subject) }
@@ -551,6 +558,10 @@ private fun McqExamRunner(
                     onClick = {
                         submitted = true
                         onSubmitQuiz(subject, correctCount, questions.size)
+                        val wrongQs = questions.filter { q -> selectedAnswers[q.id] != q.correctIndex }
+                        if (wrongQs.isNotEmpty()) {
+                            onRecordWrongMcqs(subject, wrongQs)
+                        }
                     },
                     enabled = selectedAnswers.size == questions.size,
                     colors = ButtonDefaults.buttonColors(containerColor = subject.accentColor),

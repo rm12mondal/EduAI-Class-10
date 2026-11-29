@@ -62,6 +62,7 @@ import com.example.data.local.SpacedRevisionEntity
 import com.example.data.master.StrictWbbsePrecisionEngine
 import com.example.data.pdf.SavedPdfItem
 import com.example.model.AiVivaUiState
+import com.example.model.BoardExaminerUiState
 import com.example.model.BrahmastramUiState
 import com.example.model.ChatSection
 import com.example.model.ConfusionCleanerUiState
@@ -71,10 +72,13 @@ import com.example.model.DiagramLabUiState
 import com.example.model.FastLearningChapterItem
 import com.example.model.FastLearningContextHelper
 import com.example.model.FastLearningUiState
+import com.example.model.FeynmanUiState
 import com.example.model.LanguageLabMode
 import com.example.model.LanguageLabUiState
+import com.example.model.MapPointingLocation
 import com.example.model.MathSolverModule
 import com.example.model.MathSolverUiState
+import com.example.model.McqQuestion
 import com.example.model.MediaVaultItem
 import com.example.model.PocketBookCategory
 import com.example.model.PocketBookUiState
@@ -367,6 +371,8 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
     val writingStudioState: StateFlow<WritingStudioUiState> = masterUpgradeController.writingStudioState
     val languageLabState: StateFlow<LanguageLabUiState> = masterUpgradeController.languageLabState
     val mathSolverState: StateFlow<MathSolverUiState> = masterUpgradeController.mathSolverState
+    val feynmanState: StateFlow<FeynmanUiState> = masterUpgradeController.feynmanState
+    val boardExaminerState: StateFlow<BoardExaminerUiState> = masterUpgradeController.boardExaminerState
     val backupStatusMessage: StateFlow<String?> = masterUpgradeController.backupStatusMessage
 
     private val storageAndRecoveryController = StorageAndRecoveryController(
@@ -1386,6 +1392,26 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
                 start15MinOfflineCapsule(track)
             }
 
+            PlanActionType.AUTO_REVISION -> {
+                val isMapTask = task.titleBn.contains("ম্যাপ") || task.detailBn.contains("ম্যাপ")
+                val isQuizTask = task.titleBn.contains("কুইজ") || task.detailBn.contains("কুইজ")
+                when {
+                    isMapTask -> {
+                        val domain = if (subj == WbbseSubject.HISTORY) MapBoardDomain.HISTORY else MapBoardDomain.GEOGRAPHY
+                        openMapBoard(domain)
+                    }
+                    isQuizTask -> {
+                        openRapidFire(subj)
+                    }
+                    else -> {
+                        openFeynmanMode(
+                            subject = subj ?: WbbseSubject.PHYSICAL_SCIENCE,
+                            topicTitle = task.titleBn.substringAfter(":").trim()
+                        )
+                    }
+                }
+            }
+
             else -> {
                 selectTab(AppTab.SUBJECTS)
                 if (subj != null) openSubjectDetail(subj)
@@ -1402,6 +1428,9 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
         topperExtrasController.switchMapBoardDomain(domain)
 
     fun closeMapBoard() = topperExtrasController.closeMapBoard()
+
+    fun recordWrongMapPointSilently(domain: MapBoardDomain, location: MapPointingLocation) =
+        topperExtrasController.recordWrongMapPointSilently(domain, location)
 
     fun openRapidFire(subject: WbbseSubject? = null) {
         ttsManager.stop()
@@ -1536,6 +1565,27 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
                     feedbackSummary = "সঠিক উত্তর: $correctCount/$safeTotal ($accuracy%)"
                 )
             )
+        }
+    }
+
+    fun recordWrongMcqQuestionsSilently(
+        subject: WbbseSubject,
+        wrongQuestions: List<McqQuestion>
+    ) {
+        if (wrongQuestions.isEmpty()) return
+        val todayStamp = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+        viewModelScope.launch {
+            wrongQuestions.take(5).forEach { q ->
+                val correctAns = q.options.getOrNull(q.correctIndex).orEmpty()
+                studyRepository.recordWrongAnswerSilently(
+                    subjectId = subject.id,
+                    chapterName = "${subject.bengaliName} MCQ কুইজ",
+                    topicTitle = q.question.take(78),
+                    keySummary = "সঠিক উত্তর: $correctAns • ${q.explanation}",
+                    sourceType = "QUIZ_WRONG",
+                    todayDateStamp = todayStamp
+                )
+            }
         }
     }
 
@@ -1821,6 +1871,68 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
     fun selectMathSolverModule(module: MathSolverModule) = masterUpgradeController.selectMathSolverModule(module)
     fun closeMathSolver() = masterUpgradeController.closeMathSolver()
 
+    // 20. Feynman Mode ("AI-কে পড়া বোঝাও")
+    fun openFeynmanMode(
+        subject: WbbseSubject = uiState.value.selectedChatSubject ?: WbbseSubject.PHYSICAL_SCIENCE,
+        chapterName: String = "",
+        topicTitle: String = "",
+        referenceSummary: String = ""
+    ) = masterUpgradeController.openFeynmanMode(subject, chapterName, topicTitle, referenceSummary)
+
+    fun openFeynmanForNote(note: MasterDataEntity) {
+        val subj = WbbseSubject.fromId(note.subjectId) ?: WbbseSubject.PHYSICAL_SCIENCE
+        masterUpgradeController.openFeynmanMode(
+            subject = subj,
+            chapterName = note.chapterName,
+            topicTitle = note.topicTitle,
+            referenceSummary = "${note.content}\n${note.keyFormulaOrFact}"
+        )
+    }
+
+    fun closeFeynmanMode() = masterUpgradeController.closeFeynmanMode()
+    fun selectFeynmanSubject(subject: WbbseSubject) = masterUpgradeController.selectFeynmanSubject(subject)
+    fun selectFeynmanPresetTopic(note: MasterDataEntity) = masterUpgradeController.selectFeynmanPresetTopic(note)
+    fun updateFeynmanTopic(topic: String) = masterUpgradeController.updateFeynmanTopic(topic)
+    fun updateFeynmanExplanation(explanation: String) = masterUpgradeController.updateFeynmanExplanation(explanation)
+    fun appendFeynmanVoiceText(spoken: String) = masterUpgradeController.appendFeynmanVoiceText(spoken)
+    fun evaluateFeynmanExplanation() = masterUpgradeController.evaluateFeynmanExplanation()
+    fun speakFeynmanResult() = masterUpgradeController.speakFeynmanResult()
+
+    // 21. Board Examiner Mode ("লিখিত খাতা চেকার")
+    fun openBoardExaminer(
+        subject: WbbseSubject = uiState.value.selectedChatSubject ?: WbbseSubject.PHYSICAL_SCIENCE,
+        questionOrTopic: String = "",
+        maxMarks: Int = 5
+    ) = masterUpgradeController.openBoardExaminer(
+        subject = subject,
+        questionOrTopic = questionOrTopic,
+        maxMarks = maxMarks
+    )
+
+    fun openBoardExaminerFromPendingChatPhoto(questionHint: String = "") {
+        val pending = localState.value.pendingChatPhoto
+        val subj = uiState.value.selectedChatSubject ?: WbbseSubject.PHYSICAL_SCIENCE
+        masterUpgradeController.openBoardExaminer(
+            subject = subj,
+            questionOrTopic = questionHint.trim(),
+            maxMarks = uiState.value.chatTargetMarks ?: 5,
+            preloadedBitmap = pending?.previewBitmap
+        )
+        if (pending != null) {
+            clearPendingChatPhoto()
+        }
+    }
+
+    fun closeBoardExaminer() = masterUpgradeController.closeBoardExaminer()
+    fun selectBoardExaminerSubject(subject: WbbseSubject) = masterUpgradeController.selectBoardExaminerSubject(subject)
+    fun selectBoardExaminerMarks(marks: Int) = masterUpgradeController.selectBoardExaminerMarks(marks)
+    fun updateBoardExaminerQuestion(q: String) = masterUpgradeController.updateBoardExaminerQuestion(q)
+    fun updateBoardExaminerNotes(notes: String) = masterUpgradeController.updateBoardExaminerNotes(notes)
+    fun attachBoardExaminerPhotoUri(uri: Uri) = masterUpgradeController.attachBoardExaminerPhotoUri(uri)
+    fun clearBoardExaminerPhoto() = masterUpgradeController.clearBoardExaminerPhoto()
+    fun evaluateBoardExaminerSheet() = masterUpgradeController.evaluateBoardExaminerSheet()
+    fun speakBoardExaminerResult() = masterUpgradeController.speakBoardExaminerResult()
+
     // ==================== Floating "D" Action Hub Tools & Shortcuts ====================
 
     fun setVoiceInputLanguage(language: VoiceInputLanguage) {
@@ -2035,6 +2147,8 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
         masterUpgradeController.closeWritingStudio()
         masterUpgradeController.closeLanguageLab()
         masterUpgradeController.closeMathSolver()
+        masterUpgradeController.closeFeynmanMode()
+        masterUpgradeController.closeBoardExaminer()
     }
 
     // ==================== Fast Learning Hub & Section Chats ====================

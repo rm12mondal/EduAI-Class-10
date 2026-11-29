@@ -74,10 +74,19 @@ import com.example.model.InferenceMode
 import com.example.model.SectionChatUiState
 import com.example.model.WbbseSubject
 import com.example.ui.chat.SectionChatPanel
+import com.example.ui.common.PixelArtSubjectIcon
+import com.example.ui.common.PixelArtToolIcon
+import com.example.ui.common.PixelToolIcon
+import com.example.ui.theme.CoralRedVvi
+import com.example.ui.theme.DarkSlateElevated
+import com.example.ui.theme.DeepNavyBackground
+import com.example.ui.theme.EmeraldGreenProgress
 import com.example.ui.theme.MonoFontFamily
 import com.example.ui.theme.OnlineCobalt
+import com.example.ui.theme.RoyalBlueStudy
 import com.example.ui.theme.SageOffline
 import com.example.ui.theme.TerracottaAccent
+import com.example.ui.theme.WarmAmberQuiz
 import com.example.ui.theme.isDarkSurfaceTheme
 import com.example.ui.theme.splitFormulaLines
 import java.util.Locale
@@ -137,13 +146,13 @@ fun BrahmastramScreen(
                 .fillMaxSize()
                 .widthIn(max = 740.dp)
         ) {
-            // Gradient Top Header
+            // Psychological Palette Coral-Red / Deep-Navy Top Header
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(
                         Brush.linearGradient(
-                            colors = listOf(Color(0xFF4A148C), Color(0xFF880E4F), Color(0xFFB71C1C))
+                            colors = listOf(DeepNavyBackground, Color(0xFF7F1D1D), CoralRedVvi)
                         )
                     )
                     .padding(horizontal = 8.dp, vertical = 10.dp)
@@ -167,6 +176,12 @@ fun BrahmastramScreen(
                         ) {
                             Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = Color.White)
                         }
+                        PixelArtToolIcon(
+                            tool = PixelToolIcon.BRAHMASTRAM_VVI,
+                            contentDescription = "Brahmastram",
+                            size = 26.dp
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = "ব্রহ্মাস্ত্রম (Sure-Shot সাজেশন ও পরীক্ষা)",
@@ -279,7 +294,7 @@ fun BrahmastramScreen(
                     state = chatState,
                     inferenceMode = inferenceMode,
                     speakingMessageId = speakingMessageId,
-                    accentColor = Color(0xFFAD1457),
+                    accentColor = RoyalBlueStudy,
                     starterPrompts = starterPrompts,
                     onSendMessage = onSendChatMessage,
                     onAttachPhotoUri = onAttachChatPhoto,
@@ -355,6 +370,9 @@ private fun BrahmastramNotesStep(
                     FilterChip(
                         selected = selected,
                         onClick = { onSelectSubject(subj) },
+                        leadingIcon = {
+                            PixelArtSubjectIcon(subject = subj, contentDescription = null, size = 18.dp)
+                        },
                         label = { Text(subj.bengaliName, fontWeight = FontWeight.SemiBold) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = subj.accentColor,
@@ -372,7 +390,7 @@ private fun BrahmastramNotesStep(
             Card(
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                border = BorderStroke(1.dp, CoralRedVvi.copy(alpha = 0.45f))
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
@@ -399,7 +417,8 @@ private fun BrahmastramNotesStep(
                     }
                     LinearProgressIndicator(
                         progress = { progress },
-                        color = if (isDark) Color(0xFFFF80AB) else Color(0xFF880E4F),
+                        color = EmeraldGreenProgress,
+                        trackColor = DarkSlateElevated,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(8.dp)
@@ -413,10 +432,10 @@ private fun BrahmastramNotesStep(
                             onClick = onStartTimedExam,
                             enabled = state.notes.isNotEmpty() && !state.isGenerating,
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFFAD1457),
-                                contentColor = Color.White,
-                                disabledContainerColor = Color(0xFF880E4F).copy(alpha = 0.45f),
-                                disabledContentColor = Color.White.copy(alpha = 0.72f)
+                                containerColor = WarmAmberQuiz,
+                                contentColor = DeepNavyBackground,
+                                disabledContainerColor = WarmAmberQuiz.copy(alpha = 0.40f),
+                                disabledContentColor = DeepNavyBackground.copy(alpha = 0.72f)
                             ),
                             shape = RoundedCornerShape(14.dp),
                             modifier = Modifier
@@ -424,11 +443,11 @@ private fun BrahmastramNotesStep(
                                 .minimumInteractiveComponentSize()
                                 .testTag("start_brahmastram_exam_button")
                         ) {
-                            Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Color.White)
-                            Spacer(modifier = Modifier.width(4.dp))
+                            PixelArtToolIcon(tool = PixelToolIcon.EXAMS_QUIZ, contentDescription = null, size = 18.dp)
+                            Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = "ব্রহ্মাস্ত্রম পরীক্ষা দাও",
-                                color = Color.White,
+                                color = DeepNavyBackground,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -522,12 +541,20 @@ private fun BrahmastramNotesStep(
                                         color = MaterialTheme.colorScheme.onSurface,
                                         fontWeight = FontWeight.Bold
                                     )
-                                    Text(
-                                        text = "${note.chapter} • ${note.marksWeight} নম্বর • ${note.pyqBadge}",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = if (isDark) Color(0xFFFF9E96) else Color(0xFFC62828),
-                                        fontWeight = FontWeight.SemiBold
-                                    )
+                                    Surface(
+                                        color = CoralRedVvi.copy(alpha = 0.18f),
+                                        border = BorderStroke(1.dp, CoralRedVvi.copy(alpha = 0.55f)),
+                                        shape = RoundedCornerShape(8.dp),
+                                        modifier = Modifier.padding(top = 3.dp)
+                                    ) {
+                                        Text(
+                                            text = "VVI • ${note.chapter} • ${note.marksWeight} নম্বর • ${note.pyqBadge}",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = CoralRedVvi,
+                                            fontWeight = FontWeight.Bold,
+                                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                                        )
+                                    }
                                 }
                             }
                             IconButton(
@@ -539,11 +566,7 @@ private fun BrahmastramNotesStep(
                                 Icon(
                                     imageVector = if (isSpeaking) Icons.Rounded.StopCircle else Icons.AutoMirrored.Rounded.VolumeUp,
                                     contentDescription = "Listen Note",
-                                    tint = if (isSpeaking) {
-                                        if (isDark) Color(0xFFFFAB91) else TerracottaAccent
-                                    } else {
-                                        if (isDark) Color(0xFF90CAF9) else OnlineCobalt
-                                    }
+                                    tint = if (isSpeaking) CoralRedVvi else RoyalBlueStudy
                                 )
                             }
                         }
@@ -555,7 +578,7 @@ private fun BrahmastramNotesStep(
                                 onClick = { showTopperTab = false },
                                 label = { Text("শিওর-শট নোটস", fontWeight = FontWeight.SemiBold) },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = Color(0xFFAD1457),
+                                    selectedContainerColor = CoralRedVvi,
                                     selectedLabelColor = Color.White,
                                     labelColor = MaterialTheme.colorScheme.onSurface
                                 )
@@ -565,8 +588,8 @@ private fun BrahmastramNotesStep(
                                 onClick = { showTopperTab = true },
                                 label = { Text("🏆 টপারের খাতায় যেভাবে লিখবে", fontWeight = FontWeight.SemiBold) },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = Color(0xFFAD1457),
-                                    selectedLabelColor = Color.White,
+                                    selectedContainerColor = WarmAmberQuiz,
+                                    selectedLabelColor = DeepNavyBackground,
                                     labelColor = MaterialTheme.colorScheme.onSurface
                                 )
                             )

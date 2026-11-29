@@ -193,18 +193,22 @@ class StudyRepository(
         makeImmediatelyDue: Boolean = false
     ) {
         val now = System.currentTimeMillis()
+        val oneDayMs = 24L * 60L * 60L * 1000L
         val existing = masterUpgradeDao.findRevisionByTopic(subjectId, topicTitle)
         if (existing != null) {
+            val isMistakeSource = sourceType == "MISTAKE" || sourceType == "QUIZ_WRONG" || sourceType == "MAP_WRONG"
             val nextReview = if (makeImmediatelyDue) now else existing.nextReviewAtMs
             masterUpgradeDao.upsertRevision(
                 existing.copy(
                     keySummary = keySummary.ifBlank { existing.keySummary },
-                    sourceType = if (sourceType == "MISTAKE") "MISTAKE" else existing.sourceType,
+                    sourceType = if (isMistakeSource) sourceType else existing.sourceType,
+                    masteryStage = if (isMistakeSource) 0 else existing.masteryStage,
+                    intervalDays = if (isMistakeSource) 1 else existing.intervalDays,
                     nextReviewAtMs = nextReview
                 )
             )
         } else {
-            val firstDue = if (makeImmediatelyDue) now else now + (3L * 24L * 60L * 60L * 1000L)
+            val firstDue = if (makeImmediatelyDue) now else now + oneDayMs
             masterUpgradeDao.upsertRevision(
                 SpacedRevisionEntity(
                     subjectId = subjectId,
@@ -212,7 +216,7 @@ class StudyRepository(
                     topicTitle = topicTitle,
                     keySummary = keySummary,
                     sourceType = sourceType,
-                    intervalDays = 3,
+                    intervalDays = 1,
                     masteryStage = 0,
                     lastReviewedAtMs = now,
                     nextReviewAtMs = firstDue
@@ -221,13 +225,94 @@ class StudyRepository(
         }
     }
 
+    /**
+     * Silently tracks wrong quiz or map-pointing answers into SQLite spaced repetition
+     * using the 1-day -> 3-day -> 7-day mastery schedule, and weaves them into today's daily practice.
+     */
+    suspend fun recordWrongAnswerSilently(
+        subjectId: String,
+        chapterName: String,
+        topicTitle: String,
+        keySummary: String,
+        sourceType: String,
+        todayDateStamp: String? = null
+    ) {
+        val cleanTitle = topicTitle.trim().take(90)
+        if (cleanTitle.isBlank()) return
+        scheduleOrTouchSpacedRevision(
+            subjectId = subjectId,
+            chapterName = chapterName.ifBlank { "অটো-রিভিশন" },
+            topicTitle = cleanTitle,
+            keySummary = keySummary.trim().take(160),
+            sourceType = sourceType,
+            makeImmediatelyDue = true
+        )
+        if (!todayDateStamp.isNullOrBlank()) {
+            weaveSpacedRevisionIntoTodayPlan(
+                dateStamp = todayDateStamp,
+                subjectId = subjectId,
+                topicTitle = cleanTitle,
+                keySummary = keySummary.trim().take(120),
+                sourceType = sourceType
+            )
+        }
+    }
+
+    /**
+     * Silently weaves a newly missed quiz/map topic into today's daily practice tasks
+     * (capped at max 2 auto-revision tasks per day so the daily plan stays clean and lightweight).
+     */
+    suspend fun weaveSpacedRevisionIntoTodayPlan(
+        dateStamp: String,
+        subjectId: String,
+        topicTitle: String,
+        keySummary: String,
+        sourceType: String
+    ) {
+        val existingTasks = dailyPlannerDao.getTasksForDate(dateStamp)
+        if (existingTasks.isEmpty()) return
+        val autoTagTitle = when (sourceType) {
+            "MAP_WRONG" -> "অটো-রিভিশন (১/৩/৭ দিন): $topicTitle"
+            "QUIZ_WRONG" -> "অটো-রিভিশন (কুইজ ভুল): $topicTitle"
+            else -> "অটো-রিভিশন (১/৩/৭ দিন): $topicTitle"
+        }
+        val alreadyPresent = existingTasks.any {
+            it.actionType == "AUTO_REVISION" && it.titleBn.contains(topicTitle.take(28), ignoreCase = true)
+        }
+        val currentAutoCount = existingTasks.count { it.actionType == "AUTO_REVISION" && !it.isCompleted }
+        if (alreadyPresent || currentAutoCount >= 2) return
+
+        val actionHint = when (sourceType) {
+            "MAP_WRONG" -> "🗺️ ম্যাপ পয়েন্টিংয়ে ভুল হয়েছিল — মানচিত্রে আরেকবার সঠিক জায়গা ট্যাপ করো। $keySummary"
+            "QUIZ_WRONG" -> "⚡ কুইজে ভুল হয়েছিল — ১/৩/৭ দিন স্পেসড রিপিটিশনে পাকা করো। $keySummary"
+            else -> "🔁 ১/৩/৭ দিন অটো-রিভিশন: $keySummary"
+        }
+
+        dailyPlannerDao.insertTasks(
+            listOf(
+                DailyPlanTaskEntity(
+                    dateStamp = dateStamp,
+                    targetHours = existingTasks.firstOrNull()?.targetHours ?: 4,
+                    subjectId = subjectId,
+                    titleBn = autoTagTitle.take(86),
+                    detailBn = actionHint.take(150),
+                    durationMinutes = 10,
+                    actionType = "AUTO_REVISION",
+                    isCompleted = false,
+                    orderIndex = existingTasks.size
+                )
+            )
+        )
+    }
+
     suspend fun completeSpacedRevisionReview(item: SpacedRevisionEntity) {
         val now = System.currentTimeMillis()
         val nextStage = (item.masteryStage + 1).coerceAtMost(3)
+        // Strict 1-day -> 3-day -> 7-day spaced repetition progression
         val nextIntervalDays = when (nextStage) {
-            1 -> 7
-            2 -> 21
-            else -> 30
+            1 -> 3
+            2 -> 7
+            else -> 14
         }
         val nextDue = now + (nextIntervalDays.toLong() * 24L * 60L * 60L * 1000L)
         masterUpgradeDao.upsertRevision(

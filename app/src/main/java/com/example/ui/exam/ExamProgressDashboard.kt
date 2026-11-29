@@ -48,6 +48,9 @@ import com.example.model.ExamFormat
 import com.example.model.OverallProgressStats
 import com.example.model.SubjectProgressSummary
 import com.example.model.WbbseSubject
+import com.example.ui.common.PixelArtSubjectIcon
+import com.example.ui.theme.DarkSlateElevated
+import com.example.ui.theme.EmeraldGreenProgress
 import com.example.ui.theme.MonoFontFamily
 import com.example.ui.theme.OnlineCobalt
 import com.example.ui.theme.SageOffline
@@ -342,11 +345,10 @@ private fun SubjectAccuracyBarRow(summary: SubjectProgressSummary) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Icon(
-                    imageVector = summary.subject.icon,
+                PixelArtSubjectIcon(
+                    subject = summary.subject,
                     contentDescription = null,
-                    tint = summary.subject.accentColor,
-                    modifier = Modifier.size(16.dp)
+                    size = 20.dp
                 )
                 Text(
                     text = summary.subject.bengaliName,
@@ -364,15 +366,15 @@ private fun SubjectAccuracyBarRow(summary: SubjectProgressSummary) {
                 color = if (summary.attemptsCount == 0) {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 } else {
-                    summary.subject.accentColor
+                    EmeraldGreenProgress
                 }
             )
         }
 
         LinearProgressIndicator(
             progress = { progress },
-            color = summary.subject.accentColor,
-            trackColor = summary.subject.accentColor.copy(alpha = 0.14f),
+            color = EmeraldGreenProgress,
+            trackColor = DarkSlateElevated,
             strokeCap = StrokeCap.Round,
             modifier = Modifier
                 .fillMaxWidth()
