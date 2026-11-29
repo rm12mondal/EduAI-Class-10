@@ -69,6 +69,7 @@ import com.example.ui.branding.LocalAppBranding
 import com.example.ui.branding.ResolvedAppBranding
 import com.example.ui.chat.ChatScreen
 import com.example.ui.exam.ExamScreen
+import com.example.ui.exam.ShortMasterScreen
 import com.example.ui.extras.AudioRevisionPlayerModal
 import com.example.ui.extras.DailyPlannerSheetDialog
 import com.example.ui.extras.InteractiveMapBoardScreen
@@ -190,6 +191,7 @@ fun EduAiApp(
     val appLockState by viewModel.appLockState.collectAsStateWithLifecycle()
     val dateStudyState by viewModel.dateStudyState.collectAsStateWithLifecycle()
     val dateStudyChatState by viewModel.dateStudyChatState.collectAsStateWithLifecycle()
+    val shortMasterState by viewModel.shortMasterState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -272,7 +274,8 @@ fun EduAiApp(
         languageLabState.isOpen ||
         mathSolverState.isOpen ||
         feynmanState.isOpen ||
-        boardExaminerState.isOpen
+        boardExaminerState.isOpen ||
+        shortMasterState.isOpen
 
     LaunchedEffect(uiState.errorMessage) {
         val error = uiState.errorMessage
@@ -740,6 +743,32 @@ fun EduAiApp(
                     )
                 }
 
+                shortMasterState.isOpen -> {
+                    ShortMasterScreen(
+                        state = shortMasterState,
+                        onSelectSubject = viewModel::selectShortMasterSubject,
+                        onSelectScopeMode = viewModel::selectShortMasterScopeMode,
+                        onSelectChapter = viewModel::selectShortMasterChapter,
+                        onSelectMode = viewModel::selectShortMasterMode,
+                        onSelectCount = viewModel::selectShortMasterCount,
+                        onStartTest = viewModel::startShortMasterTest,
+                        onSelectMcqOption = viewModel::selectShortMasterMcqOption,
+                        onUpdateSaqAnswer = viewModel::updateShortMasterSaqAnswer,
+                        onCheckSaqAnswer = viewModel::checkShortMasterSaqAnswer,
+                        onSetSaqSelfCheck = viewModel::setShortMasterSaqSelfCheck,
+                        onPrevQuestion = viewModel::prevShortMasterQuestion,
+                        onNextQuestion = viewModel::nextShortMasterQuestion,
+                        onJumpToQuestion = viewModel::jumpToShortMasterQuestion,
+                        onSubmitTest = viewModel::submitShortMasterTest,
+                        onBackToHub = viewModel::backShortMasterToHub,
+                        onBackToConfig = viewModel::backShortMasterToConfig,
+                        onClose = viewModel::closeShortMaster,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding)
+                    )
+                }
+
                 smartLearningState.isOpen -> {
                     SmartLearningScreen(
                         state = smartLearningState,
@@ -1045,6 +1074,7 @@ private fun ActiveScreenHost(
             onOpenSavedPdfs = viewModel::openSavedPdfLibrary,
             onOpenFeynmanMode = { viewModel.openFeynmanMode() },
             onOpenBoardExaminer = { viewModel.openBoardExaminer() },
+            onOpenShortMaster = viewModel::openShortMaster,
             onGradePendingPhotoAsExaminer = viewModel::openBoardExaminerFromPendingChatPhoto,
             onExportPdf = viewModel::requestPdfExport,
             onShowToast = onShowSnackbar,

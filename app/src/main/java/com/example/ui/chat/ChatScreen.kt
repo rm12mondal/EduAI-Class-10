@@ -165,6 +165,7 @@ fun ChatScreen(
     onOpenSavedPdfs: () -> Unit,
     onOpenFeynmanMode: () -> Unit = {},
     onOpenBoardExaminer: () -> Unit = {},
+    onOpenShortMaster: () -> Unit = {},
     onGradePendingPhotoAsExaminer: (String) -> Unit = {},
     onExportPdf: (String, String, String, String) -> Unit,
     onShowToast: (String) -> Unit,
@@ -323,6 +324,7 @@ fun ChatScreen(
                     onOpenSavedPdfs = onOpenSavedPdfs,
                     onOpenFeynmanMode = onOpenFeynmanMode,
                     onOpenBoardExaminer = onOpenBoardExaminer,
+                    onOpenShortMaster = onOpenShortMaster,
                     onQuickPromptClick = { prompt ->
                         onSendQuestion(prompt)
                     },
@@ -845,6 +847,7 @@ private fun ChatWelcomeState(
     onOpenSavedPdfs: () -> Unit,
     onOpenFeynmanMode: () -> Unit = {},
     onOpenBoardExaminer: () -> Unit = {},
+    onOpenShortMaster: () -> Unit = {},
     onQuickPromptClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -968,6 +971,107 @@ private fun ChatWelcomeState(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(14.dp)
                     )
+                }
+            }
+        }
+
+        // Prominent Home Entry: "শর্ট মাস্টার (Short Master)" 7,000+ MCQ & SAQ Bank Card
+        item(key = "home_short_master_card") {
+            Surface(
+                onClick = onOpenShortMaster,
+                shape = RoundedCornerShape(20.dp),
+                color = Color(0xFF1E293B),
+                border = BorderStroke(1.5.dp, WarmAmberQuiz.copy(alpha = 0.75f)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .minimumInteractiveComponentSize()
+                    .testTag("home_short_master_btn")
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            Brush.horizontalGradient(
+                                colors = listOf(
+                                    RoyalBlueStudy.copy(alpha = 0.24f),
+                                    Color(0xFF1E293B),
+                                    WarmAmberQuiz.copy(alpha = 0.22f)
+                                )
+                            )
+                        )
+                        .padding(horizontal = 14.dp, vertical = 14.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = Color(0xFF0F172A),
+                            border = BorderStroke(1.2.dp, WarmAmberQuiz.copy(alpha = 0.70f)),
+                            modifier = Modifier.size(52.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                PixelArtToolIcon(
+                                    tool = PixelToolIcon.SHORT_MASTER_TARGET,
+                                    contentDescription = "Short Master Target Trophy",
+                                    size = 34.dp
+                                )
+                            }
+                        }
+
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    text = "শর্ট মাস্টার",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = Color(0xFFF8FAFC),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Surface(
+                                    shape = RoundedCornerShape(999.dp),
+                                    color = WarmAmberQuiz.copy(alpha = 0.22f)
+                                ) {
+                                    Text(
+                                        text = "৭,০০০+ ব্যাংক",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = WarmAmberQuiz,
+                                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                                    )
+                                }
+                            }
+                            Text(
+                                text = "৭টি বিষয়ে ১,০০০+ MCQ ও SAQ • ৩০–১০০টি প্রশ্নের অফলাইন টেস্ট",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color(0xFFCBD5E1),
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = RoyalBlueStudy
+                        ) {
+                            Text(
+                                text = "শুরু করো",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Color.White,
+                                modifier = Modifier.padding(horizontal = 11.dp, vertical = 8.dp)
+                            )
+                        }
+                    }
                 }
             }
         }

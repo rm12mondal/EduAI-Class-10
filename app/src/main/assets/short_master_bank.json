@@ -1,0 +1,4808 @@
+{
+  "schemaVersion": 3,
+  "capacityPerSubject": 1000,
+  "totalCapacity": 7000,
+  "description": "WBBSE Class 10 (Madhyamik) Short Master Complete Chapter-Tagged Bengali MCQ & 1-Mark SAQ Bank (All 7 Subjects & 90 Official Chapters)",
+  "subjects": {
+    "bengali": {
+      "bankCapacity": 1000,
+      "officialChapters": [
+        "১. গল্প: জ্ঞানচক্ষু (আশাপূর্ণা দেবী)",
+        "২. কবিতা: অসুখী একজন (পাবলো নেরুদা)",
+        "৩. কবিতা: আয় আরো বেঁধে বেঁধে থাকি (শঙ্খ ঘোষ)",
+        "৪. কবিতা: আফ্রিকা (রবীন্দ্রনাথ ঠাকুর)",
+        "৫. প্রবন্ধ: হারিয়ে যাওয়া কালি কলম (শ্রীপান্থ)",
+        "৬. গল্প: বহুরূপী (সুবোধ ঘোষ)",
+        "৭. কবিতা: অভিষেক (মাইকেল মধুসূদন দত্ত)",
+        "৮. নাটক: সিরাজদ্দৌলা (শচীন্দ্রনাথ সেনগুপ্ত)",
+        "৯. কবিতা: প্রলয়োল্লাস (কাজী নজরুল ইসলাম)",
+        "১০. গল্প: পথের দাবী (শরৎচন্দ্র চট্টোপাধ্যায়)",
+        "১১. কবিতা: সিন্ধুতীরে (সৈয়দ আলাওল)",
+        "১২. গল্প: অদল বদল (পান্নালাল প্যাটেল)",
+        "১৩. কবিতা: অস্ত্রের বিরুদ্ধে গান (জয় গোস্বামী)",
+        "১৪. গল্প: নদীর বিদ্রোহ (মানিক বন্দ্যোপাধ্যায়)",
+        "১৫. প্রবন্ধ: বাংলা ভাষায় বিজ্ঞান (রাজশেখর বসু)",
+        "১৬. সহায়ক পাঠ: কোনি (মতি নন্দী — সম্পূর্ণ উপন্যাস)",
+        "১৭. বাংলা ব্যাকরণ: কারক ও অকারক সম্পর্ক",
+        "১৮. বাংলা ব্যাকরণ: সমাস",
+        "১৯. বাংলা ব্যাকরণ: বাক্য ও বাক্য পরিবর্তন",
+        "২০. বাংলা ব্যাকরণ: বাচ্য ও বাচ্য পরিবর্তন"
+      ],
+      "mcq": [
+        {
+          "id": "sm_bng_m01",
+          "chapter": "১. গল্প: জ্ঞানচক্ষু (আশাপূর্ণা দেবী)",
+          "q": "‘জ্ঞানচক্ষু’ গল্পে তপনের লেখা প্রথম গল্পটির নাম কী ছিল?",
+          "options": [
+            "সন্ধ্যাতারা",
+            "প্রথম দিন",
+            "স্কুলের প্রথম দিন",
+            "নতুন সকাল"
+          ],
+          "ans": 1,
+          "exp": "তপন তার প্রথম স্কুলের অভিজ্ঞতা নিয়ে ‘প্রথম দিন’ গল্পটি লিখেছিল।",
+          "subject": "বাংলা",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_bng_m02",
+          "chapter": "১. গল্প: জ্ঞানচক্ষু (আশাপূর্ণা দেবী)",
+          "q": "তপনের ছোটোমেসো পেশায় কী ছিলেন?",
+          "options": [
+            "সাংবাদিক",
+            "কলেজের অধ্যাপক",
+            "স্কুলশিক্ষক",
+            "উকিল"
+          ],
+          "ans": 1,
+          "exp": "তপনের ছোটোমেসো একজন কলেজের অধ্যাপক এবং লেখক ছিলেন।",
+          "subject": "বাংলা",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_bng_m03",
+          "chapter": "৬. গল্প: বহুরূপী (সুবোধ ঘোষ)",
+          "q": "‘বহুরূপী’ গল্পের কেন্দ্রীয় চরিত্র হরিদা শহরের কোন গলিতে বাস করতেন?",
+          "options": [
+            "চকবাজার গলি",
+            "ছোটো এক গলির ঘরের মধ্যে",
+            "বড়ো রাস্তার পাশে",
+            "নদীর ধারে"
+          ],
+          "ans": 1,
+          "exp": "অত্যন্ত দরিদ্র হরিদা শহরের সবচেয়ে সরু গলির ভেতরের একটি ছোটো ঘরে বাস করতেন।",
+          "subject": "বাংলা",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_bng_m04",
+          "chapter": "৬. গল্প: বহুরূপী (সুবোধ ঘোষ)",
+          "q": "বিরাগী সেজে হরিদা জগদীশবাবুর বাড়ি থেকে কত টাকা বকশিশ প্রত্যাখ্যান করেছিলেন?",
+          "options": [
+            "পঞ্চাশ টাকা",
+            "একশো এক টাকা",
+            "দশ টাকা",
+            "পাঁচশো টাকা"
+          ],
+          "ans": 1,
+          "exp": "হরিদা বিরাগীর আদর্শ অটুট রাখতে জগদীশবাবুর দেওয়া একশো এক টাকা প্রণামী নেননি।",
+          "subject": "বাংলা",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_bng_m05",
+          "chapter": "১০. গল্প: পথের দাবী (শরৎচন্দ্র চট্টোপাধ্যায়)",
+          "q": "‘পথের দাবী’ গল্পে গিরীশ মহাপাত্রের আসল নাম কী?",
+          "options": [
+            "অপূর্ব",
+            "সব্যসাচী মল্লিক",
+            "নিমাইবাবু",
+            "রামদাস তলওয়ারকর"
+          ],
+          "ans": 1,
+          "exp": "পুলিশের চোখে ধুলো দিতে বিপ্লবী সব্যসাচী মল্লিক গিরীশ মহাপাত্রের ছদ্মবেশ ধরেছিলেন।",
+          "subject": "বাংলা",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_bng_m06",
+          "chapter": "১০. গল্প: পথের দাবী (শরৎচন্দ্র চট্টোপাধ্যায়)",
+          "q": "গিরীশ মহাপাত্রের পকেট থেকে কী কী পাওয়া গিয়েছিল?",
+          "options": [
+            "রিভলভার ও চিঠি",
+            "গাঁজার কলকে, দেশলাই, এক আনা পয়সা ও লোহার কম্পাস",
+            "টাকার থলি ও চশমা",
+            "ডায়েরি ও কলম"
+          ],
+          "ans": 1,
+          "exp": "পুলিশ তল্লাশিতে তাঁর পকেট থেকে লোহার কম্পাস, ফুটরুল, বিড়ি, দেশলাই ও গাঁজার কলকে মেলে।",
+          "subject": "বাংলা",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_bng_m07",
+          "chapter": "১২. গল্প: অদল বদল (পান্নালাল প্যাটেল)",
+          "q": "‘অদল বদল’ গল্পের মূল লেখক কে?",
+          "options": [
+            "পান্নালাল প্যাটেল",
+            "অর্ঘ্যকুসুম দত্তগুপ্ত",
+            "সুভাষ মুখোপাধ্যায়",
+            "সুবোধ ঘোষ"
+          ],
+          "ans": 0,
+          "exp": "গুজরাটি লেখক পান্নালাল প্যাটেলের মূল গল্পটি বাংলায় অনুবাদ করেন অর্ঘ্যকুসুম দত্তগুপ্ত।",
+          "subject": "বাংলা",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_bng_m08",
+          "chapter": "২. কবিতা: অসুখী একজন (পাবলো নেরুদা)",
+          "q": "‘অসুখী একজন’ কবিতায় রক্তের এক আগ্নেয় পাহাড়ের মতো কী নেমে এল?",
+          "options": [
+            "ঝড়",
+            "যুদ্ধ",
+            "ভূমিকম্প",
+            "বন্যা"
+          ],
+          "ans": 1,
+          "exp": "পাবলো নেরুদার কবিতায় ভয়াবহ যুদ্ধকে রক্তের আগ্নেয় পাহাড়ের সঙ্গে তুলনা করা হয়েছে।",
+          "subject": "বাংলা",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_bng_m09",
+          "chapter": "৩. কবিতা: আয় আরো বেঁধে বেঁধে থাকি (শঙ্খ ঘোষ)",
+          "q": "‘আয় আরো বেঁধে বেঁধে থাকি’ কবিতাটি শঙ্খ ঘোষের কোন কাব্যগ্রন্থের অন্তর্গত?",
+          "options": [
+            "মুখ ঢেকে যায় বিজ্ঞাপনে",
+            "জলই পাষাণ হয়ে আছে",
+            "বাবরের প্রার্থনা",
+            "পাঁজরে দাঁড়ের শব্দ"
+          ],
+          "ans": 1,
+          "exp": "এই কবিতাটি কবি শঙ্খ ঘোষের ‘জলই পাষাণ হয়ে আছে’ কাব্যগ্রন্থ থেকে নেওয়া হয়েছে।",
+          "subject": "বাংলা",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_bng_m10",
+          "chapter": "৭. কবিতা: অভিষেক (মাইকেল মধুসূদন দত্ত)",
+          "q": "‘অভিষেক’ কাব্যাংশটি মাইকেল মধুসূদন দত্তের কোন মহাকাব্যের প্রথম সর্গ?",
+          "options": [
+            "তিলোত্তমাসম্ভব",
+            "মেঘনাদবধ কাব্য",
+            "বীরাঙ্গনা",
+            "ব্রজাঙ্গনা"
+          ],
+          "ans": 1,
+          "exp": "‘অভিষেক’ হলো ‘মেঘনাদবধ কাব্য’-এর প্রথম সর্গের অংশবিশেষ।",
+          "subject": "বাংলা",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_bng_m11",
+          "chapter": "৯. কবিতা: প্রলয়োল্লাস (কাজী নজরুল ইসলাম)",
+          "q": "‘প্রলয়োল্লাস’ কবিতাটি কাজী নজরুল ইসলামের কোন কাব্যগ্রন্থের প্রথম কবিতা?",
+          "options": [
+            "বিষের বাঁশি",
+            "অগ্নিবীণা",
+            "সর্বহারা",
+            "দোলনচাঁপা"
+          ],
+          "ans": 1,
+          "exp": "১৯২২ সালে প্রকাশিত ‘অগ্নিবীণা’ কাব্যগ্রন্থের সূচনা কবিতা হলো ‘প্রলয়োল্লাস’।",
+          "subject": "বাংলা",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_bng_m12",
+          "chapter": "১১. কবিতা: সিন্ধুতীরে (সৈয়দ আলাওল)",
+          "q": "‘সিন্ধুতীরে’ কাব্যাংশের কবি কে?",
+          "options": [
+            "ভারতচন্দ্র রায়গুণাকর",
+            "সৈয়দ আলাওল",
+            "মুকুন্দরাম চক্রবর্তী",
+            "দৌলত কাজী"
+          ],
+          "ans": 1,
+          "exp": "মধ্যযুগের আরাকান রাজসভার কবি সৈয়দ আলাওলের ‘পদ্মাবতী’ কাব্য থেকে এটি গৃহীত।",
+          "subject": "বাংলা",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_bng_m13",
+          "chapter": "১৩. কবিতা: অস্ত্রের বিরুদ্ধে গান (জয় গোস্বামী)",
+          "q": "‘অস্ত্রের বিরুদ্ধে গান’ কবিতার কবি কে?",
+          "options": [
+            "জয় গোস্বামী",
+            "শঙ্খ ঘোষ",
+            "সুভাষ মুখোপাধ্যায়",
+            "বীরেন্দ্র চট্টোপাধ্যায়"
+          ],
+          "ans": 0,
+          "exp": "কবি জয় গোস্বামীর ‘পাতার পোশাক’ কাব্যগ্রন্থ থেকে ‘অস্ত্রের বিরুদ্ধে গান’ সংকলিত।",
+          "subject": "বাংলা",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_bng_m14",
+          "chapter": "৫. প্রবন্ধ: হারিয়ে যাওয়া কালি কলম (শ্রীপান্থ)",
+          "q": "‘হারিয়ে যাওয়া কালি কলম’ প্রবন্ধের লেখক শ্রীপান্থ-এর আসল নাম কী?",
+          "options": [
+            "বলাইচাঁদ মুখোপাধ্যায়",
+            "নিখিল সরকার",
+            "রাজশেখর বসু",
+            "বিনয় ঘোষ"
+          ],
+          "ans": 1,
+          "exp": "‘শ্রীপান্থ’ ছদ্মনামের আড়ালে রয়েছেন প্রখ্যাত প্রাবন্ধিক ও গবেষক নিখিল সরকার।",
+          "subject": "বাংলা",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_bng_m15",
+          "chapter": "১৫. প্রবন্ধ: বাংলা ভাষায় বিজ্ঞান (রাজশেখর বসু)",
+          "q": "‘বাংলা ভাষায় বিজ্ঞান’ প্রবন্ধটি কার লেখা?",
+          "options": [
+            "রাজশেখর বসু",
+            "সত্যেন্দ্রনাথ বসু",
+            "প্রফুল্লচন্দ্র রায়",
+            "জগদীশচন্দ্র বসু"
+          ],
+          "ans": 0,
+          "exp": "পরশুরাম ছদ্মনামে পরিচিত রাজশেখর বসু এই প্রবন্ধটি রচনা করেন।",
+          "subject": "বাংলা",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_bng_m16",
+          "chapter": "১৬. সহায়ক পাঠ: কোনি (মতি নন্দী — সম্পূর্ণ উপন্যাস)",
+          "q": "‘কোনি’ উপন্যাসে কোনির সাঁতারের প্রশিক্ষক (গুরু) কে ছিলেন?",
+          "options": [
+            "হরিচরণ",
+            "ক্ষিতীশ সিংহ",
+            "বিষ্টুধর",
+            "ধীরেন ঘোষ"
+          ],
+          "ans": 1,
+          "exp": "ক্ষিতীশ সিংহ (‘ক্ষিদ্দা’) কোনির অদম্য প্রতিভা চিনে তাকে জাতীয় চ্যাম্পিয়ন তৈরি করেন।",
+          "subject": "বাংলা",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_bng_m17",
+          "chapter": "১৭. বাংলা ব্যাকরণ: কারক ও অকারক সম্পর্ক",
+          "q": "‘তিলে তৈল হয়’—এখানে ‘তিলে’ কোন কারক?",
+          "options": [
+            "অধিকরণ কারক",
+            "অপাদান কারক",
+            "করণ কারক",
+            "নিমিত্ত কারক"
+          ],
+          "ans": 1,
+          "exp": "তিল থেকে তৈল উৎপন্ন হয় (উৎপত্তি বোঝাচ্ছে), তাই ‘তিলে’ অপাদান কারকে ‘এ’ বিভক্তি।",
+          "subject": "বাংলা",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_bng_m18",
+          "chapter": "১৮. বাংলা ব্যাকরণ: সমাস",
+          "q": "‘উপকূল’ শব্দটি কোন সমাসের উদাহরণ?",
+          "options": [
+            "দ্বিগু সমাস",
+            "অব্যয়ীভাব সমাস",
+            "কর্মধারয় সমাস",
+            "তৎপুরুষ সমাস"
+          ],
+          "ans": 1,
+          "exp": "‘কূলের সমীপে = উপকূল’—পূর্বপদে ‘উপ’ অব্যয়ের অর্থ প্রধান হওয়ায় এটি অব্যয়ীভাব সমাস।",
+          "subject": "বাংলা",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_bng_m19",
+          "chapter": "১৯. বাংলা ব্যাকরণ: বাক্য ও বাক্য পরিবর্তন",
+          "q": "গঠনগত দিক থেকে বাংলা বাক্য কয় প্রকার?",
+          "options": [
+            "দুই প্রকার",
+            "তিন প্রকার",
+            "চার প্রকার",
+            "পাঁচ প্রকার"
+          ],
+          "ans": 1,
+          "exp": "গঠনগত দিক থেকে বাক্য ৩ প্রকার—সরল, জটিল এবং যৌগিক।",
+          "subject": "বাংলা",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_bng_m20",
+          "chapter": "২০. বাংলা ব্যাকরণ: বাচ্য ও বাচ্য পরিবর্তন",
+          "q": "‘আমার যাওয়া হবে না’—এটি কোন বাচ্যের উদাহরণ?",
+          "options": [
+            "কর্তৃবাচ্য",
+            "কর্মবাচ্য",
+            "ভাববাচ্য",
+            "কর্মকর্তৃবাচ্য"
+          ],
+          "ans": 2,
+          "exp": "যে বাক্যে কর্তার পরিবর্তে ক্রিয়ার ভাব প্রধান হয়ে ওঠে, তাকে ভাববাচ্য বলে।",
+          "subject": "বাংলা",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_bng_m21",
+          "chapter": "৮. নাটক: সিরাজদ্দৌলা (শচীন্দ্রনাথ সেনগুপ্ত)",
+          "q": "‘সিরাজদ্দৌলা’ নাট্যাংশে বাংলার নবাব সিরাজদ্দৌলাকে কে ‘ক্লাইভের গর্দভ’ বলেছিলেন?",
+          "options": [
+            "মীরজাফর",
+            "ঘসেটি বেগম",
+            "ওয়াটস",
+            "মোহনলাল"
+          ],
+          "ans": 1,
+          "exp": "সিরাজের মাসি ঘসেটি বেগম নবাবের বিরুদ্ধে ষড়যন্ত্রে লিপ্ত ছিলেন।",
+          "subject": "বাংলা",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_bng_m22",
+          "chapter": "১৪. গল্প: নদীর বিদ্রোহ (মানিক বন্দ্যোপাধ্যায়)",
+          "q": "‘নদীর বিদ্রোহ’ গল্পে নদেরচাঁদ পেশায় কী ছিলেন?",
+          "options": [
+            "রেলের ড্রাইভার",
+            "স্টেশন মাস্টার",
+            "টিকিট চেকার",
+            "মাঝি"
+          ],
+          "ans": 1,
+          "exp": "নদেরচাঁদ একটি ছোটো রেলস্টেশনের স্টেশন মাস্টার ছিলেন এবং নদীর প্রতি তাঁর গভীর ভালোবাসা ছিল।",
+          "subject": "বাংলা",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_bng_m23",
+          "chapter": "৪. কবিতা: আফ্রিকা (রবীন্দ্রনাথ ঠাকুর)",
+          "q": "‘আফ্রিকা’ কবিতায় কবি কার কাছে ক্ষমা চাইতে বলেছেন?",
+          "options": [
+            "যুগান্তের কবিকে মানহারা মানবীর দ্বারে",
+            "সাম্রাজ্যবাদী শাসককে",
+            "প্রকৃতিকে",
+            "দেবতাকে"
+          ],
+          "ans": 0,
+          "exp": "কবি যুগান্তের কবিকে দাঁড়াতে বলেছেন আফ্রিকার মানহারা মানবীর দ্বারে ‘ক্ষমা করো’ বলার জন্য।",
+          "subject": "বাংলা",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_bng_m24",
+          "chapter": "২. কবিতা: অসুখী একজন (পাবলো নেরুদা)",
+          "q": "‘অসুখী একজন’ কবিতায় বছরগুলো কীভাবে নেমে এল?",
+          "options": [
+            "পাথরের মতো পরপর",
+            "বৃষ্টির মতো",
+            "ঝড়ের মতো",
+            "পাতার মতো"
+          ],
+          "ans": 0,
+          "exp": "কবিতায় অপেক্ষার দীর্ঘ সময়কে ‘পরপর পাথরের মতো’ নেমে আসা বছর বলা হয়েছে।",
+          "subject": "বাংলা",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_bng_m25",
+          "chapter": "৩. কবিতা: আয় আরো বেঁধে বেঁধে থাকি (শঙ্খ ঘোষ)",
+          "q": "‘আয় আরো বেঁধে বেঁধে থাকি’ কবিতায় আমাদের ইতিহাস কেমন?",
+          "options": [
+            "গৌরবময়",
+            "নেই বা চোখমুখ ঢাকা",
+            "অমর",
+            "সোনালি"
+          ],
+          "ans": 1,
+          "exp": "কবি বলেছেন ‘আমাদের ইতিহাস নেই / অথবা এমনই ইতিহাস / আমাদের চোখমুখ ঢাকা’।",
+          "subject": "বাংলা",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_bng_m26",
+          "chapter": "৪. কবিতা: আফ্রিকা (রবীন্দ্রনাথ ঠাকুর)",
+          "q": "‘আফ্রিকা’ কবিতাটি রবীন্দ্রনাথের কোন কাব্যগ্রন্থের অন্তর্গত?",
+          "options": [
+            "গীতাঞ্জলি",
+            "পত্রপুট",
+            "বলাকা",
+            "পুনশ্চ"
+          ],
+          "ans": 1,
+          "exp": "১৯৩৭ সালে রচিত ‘আফ্রিকা’ কবিতাটি ‘পত্রপুট’ কাব্যগ্রন্থে সংকলিত।",
+          "subject": "বাংলা",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_bng_m27",
+          "chapter": "৫. প্রবন্ধ: হারিয়ে যাওয়া কালি কলম (শ্রীপান্থ)",
+          "q": "শ্রীপান্থ-এর মতে ফাউন্টেন পেনের বাংলা নাম ‘ঝর্না কলম’ কে দিয়েছিলেন?",
+          "options": [
+            "শরৎচন্দ্র চট্টোপাধ্যায়",
+            "রবীন্দ্রনাথ ঠাকুর",
+            "সত্যজিৎ রায়",
+            "বঙ্কিমচন্দ্র"
+          ],
+          "ans": 1,
+          "exp": "রবীন্দ্রনাথ ঠাকুর ফাউন্টেন পেনের বাংলা নাম দিয়েছিলেন ‘ঝর্না কলম’।",
+          "subject": "বাংলা",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_bng_m28",
+          "chapter": "৮. নাটক: সিরাজদ্দৌলা (শচীন্দ্রনাথ সেনগুপ্ত)",
+          "q": "‘সিরাজদ্দৌলা’ নাট্যাংশে ইংরেজ প্রতিনিধি ওয়াটসকে কে দরবার থেকে বিদায় দিয়েছিলেন?",
+          "options": [
+            "মীরজাফর",
+            "নবাব সিরাজদ্দৌলা",
+            "রাজবল্লভ",
+            "রায়দুর্লভ"
+          ],
+          "ans": 1,
+          "exp": "অ্যাডমিরাল ওয়াটসনের ষড়যন্ত্রমূলক চিঠি ধরে ফেলে নবাব ওয়াটসকে দরবার ত্যাগের নির্দেশ দেন।",
+          "subject": "বাংলা",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_bng_m29",
+          "chapter": "১৩. কবিতা: অস্ত্রের বিরুদ্ধে গান (জয় গোস্বামী)",
+          "q": "‘অস্ত্রের বিরুদ্ধে গান’ কবিতায় কবি গানের বর্ম পড়েছেন কেন?",
+          "options": [
+            "যুদ্ধ জিততে",
+            "অস্ত্রের হিংস্রতা রুখতে ও শান্তি রক্ষায়",
+            "খ্যাতি পেতে",
+            "আনন্দ করতে"
+          ],
+          "ans": 1,
+          "exp": "হিংসা ও অস্ত্রের বিপরীতে মানবিকতা ও গানের শক্তিকে কবি বর্ম হিসেবে গ্রহণ করেছেন।",
+          "subject": "বাংলা",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_bng_m30",
+          "chapter": "১৪. গল্প: নদীর বিদ্রোহ (মানিক বন্দ্যোপাধ্যায়)",
+          "q": "নদেরচাঁদ টানা কয়দিন বর্ষার কারণে নদীকে দেখতে পাননি?",
+          "options": [
+            "তিন দিন",
+            "পাঁচ দিন",
+            "সাত দিন",
+            "দশ দিন"
+          ],
+          "ans": 1,
+          "exp": "একটানা পাঁচ দিন বৃষ্টির পর নদেরচাঁদ পাগলের মতো নদীকে দেখতে ছুটে যান।",
+          "subject": "বাংলা",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_bng_m31",
+          "chapter": "১৬. সহায়ক পাঠ: কোনি (মতি নন্দী — সম্পূর্ণ উপন্যাস)",
+          "q": "কোনি জাতীয় সাঁতার প্রতিযোগিতায় কোন রাজ্যে গিয়ে চ্যাম্পিয়ন হয়?",
+          "options": [
+            "মহারাষ্ট্র",
+            "মাদ্রাজ (তামিলনাড়ু)",
+            "দিল্লি",
+            "পাঞ্জাব"
+          ],
+          "ans": 1,
+          "exp": "মাদ্রাজে অনুষ্ঠিত ন্যাশনাল সুইমিং চ্যাম্পিয়নশিপে বাংলাকে চ্যাম্পিয়ন করে কোনি।",
+          "subject": "বাংলা",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_bng_m32",
+          "chapter": "১৯. বাংলা ব্যাকরণ: বাক্য ও বাক্য পরিবর্তন",
+          "q": "‘যদিও তিনি দরিদ্র, তবুও তিনি সৎ’—এটি কোন শ্রেণির বাক্য?",
+          "options": [
+            "সরল বাক্য",
+            "জটিল বাক্য",
+            "যৌগিক বাক্য",
+            "অনুজ্ঞাসূচক বাক্য"
+          ],
+          "ans": 1,
+          "exp": "একটি প্রধান খণ্ডবাক্য ও এক বা একাধিক অপ্রধান খণ্ডবাক্য সাপেক্ষ অব্যয় দিয়ে যুক্ত হলে জটিল বাক্য হয়।",
+          "subject": "বাংলা",
+          "type": "MCQ"
+        }
+      ],
+      "saq": [
+        {
+          "id": "sm_bng_s01",
+          "chapter": "১. গল্প: জ্ঞানচক্ষু (আশাপূর্ণা দেবী)",
+          "q": "তপনের নতুন মেসো কোন পত্রিকার সম্পাদককে চিনতেন?",
+          "ans": "সন্ধ্যাতারা পত্রিকার সম্পাদককে।",
+          "keywords": [
+            "সন্ধ্যাতারা",
+            "সন্ধ্যা"
+          ],
+          "exp": "তপনের ছোটোমেসো সন্ধ্যাতারা পত্রিকার সম্পাদককে চিনতেন।",
+          "subject": "বাংলা",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_bng_s02",
+          "chapter": "৬. গল্প: বহুরূপী (সুবোধ ঘোষ)",
+          "q": "হরিদা জগদীশবাবুর বাড়িতে কী সেজে গিয়েছিলেন?",
+          "ans": "বিরাগী সেজে।",
+          "keywords": [
+            "বিরাগী"
+          ],
+          "exp": "সাদা উত্তরীয়, ত্রিপুণ্ড্রক ও গীতা হাতে বিরাগী সেজে হরিদা গিয়েছিলেন।",
+          "subject": "বাংলা",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_bng_s03",
+          "chapter": "১০. গল্প: পথের দাবী (শরৎচন্দ্র চট্টোপাধ্যায়)",
+          "q": "‘বুনো হাঁস’ বা ‘পলিটিক্যাল সাসপেক্ট’-এর নাম কী ছিল?",
+          "ans": "সব্যসাচী মল্লিক।",
+          "keywords": [
+            "সব্যসাচী",
+            "মল্লিক"
+          ],
+          "exp": "পুলিশের খাতায় পলিটিক্যাল সাসপেক্ট ছিলেন বিপ্লবী সব্যসাচী মল্লিক।",
+          "subject": "বাংলা",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_bng_s04",
+          "chapter": "১২. গল্প: অদল বদল (পান্নালাল প্যাটেল)",
+          "q": "অমৃত ও ইসাবের বয়স কত ছিল?",
+          "ans": "দুজনেরই বয়স ছিল প্রায় দশ বছর।",
+          "keywords": [
+            "দশ",
+            "১০",
+            "10"
+          ],
+          "exp": "অমৃত ও ইসাব একই বয়সের ও একই শ্রেণির ঘনিষ্ঠ বন্ধু ছিল।",
+          "subject": "বাংলা",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_bng_s05",
+          "chapter": "৪. কবিতা: আফ্রিকা (রবীন্দ্রনাথ ঠাকুর)",
+          "q": "‘আফ্রিকা’ কবিতায় কাকে ‘ছায়াবৃতা’ বলা হয়েছে?",
+          "ans": "আফ্রিকা মহাদেশকে।",
+          "keywords": [
+            "আফ্রিকা"
+          ],
+          "exp": "ঘন অরণ্য ও রহস্যে ঢাকা থাকায় আফ্রিকাকে ছায়াবৃতা বলা হয়েছে।",
+          "subject": "বাংলা",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_bng_s06",
+          "chapter": "৭. কবিতা: অভিষেক (মাইকেল মধুসূদন দত্ত)",
+          "q": "মেঘনাদবধ কাব্যে ইন্দ্রজিতের স্ত্রীর নাম কী?",
+          "ans": "প্রমীলা।",
+          "keywords": [
+            "প্রমীলা"
+          ],
+          "exp": "বীরাঙ্গনা প্রমীলা ছিলেন মেঘনাদ বা ইন্দ্রজিতের পত্নী।",
+          "subject": "বাংলা",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_bng_s07",
+          "chapter": "৯. কবিতা: প্রলয়োল্লাস (কাজী নজরুল ইসলাম)",
+          "q": "‘তোরা সব জয়ধ্বনি কর’—কবি কাদের জয়ধ্বনি করতে বলেছেন?",
+          "ans": "ভারতবাসী তথা পরাধীন দেশের বিপ্লবী তরুণ সমাজকে।",
+          "keywords": [
+            "ভারতবাসী",
+            "বিপ্লবী",
+            "তরুণ",
+            "দেশবাসী"
+          ],
+          "exp": "নতুন সৃষ্টির আবাহনে কবি দেশবাসীকে জয়ধ্বনি করতে বলেছেন।",
+          "subject": "বাংলা",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_bng_s08",
+          "chapter": "১১. কবিতা: সিন্ধুতীরে (সৈয়দ আলাওল)",
+          "q": "সমুদ্রকন্যা পদ্মার উদ্যানের নাম কী ছিল?",
+          "ans": "দিব্যপুরী বা রত্নখচিত উদ্যান।",
+          "keywords": [
+            "দিব্যপুরী",
+            "পদ্মা",
+            "উদ্যান"
+          ],
+          "exp": "সমুদ্রকন্যা পদ্মা অচেতন পদ্মাবতীকে নিজের উদ্যানে নিয়ে সেবা করেন।",
+          "subject": "বাংলা",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_bng_s09",
+          "chapter": "৫. প্রবন্ধ: হারিয়ে যাওয়া কালি কলম (শ্রীপান্থ)",
+          "q": "লেখক শ্রীপান্থ-এর মতে কলমের দুনিয়ায় প্রকৃত বিপ্লব ঘটিয়েছিল কোন কলম?",
+          "ans": "ফাউন্টেন পেন বা ঝর্না কলম।",
+          "keywords": [
+            "ফাউন্টেন",
+            "ঝর্না"
+          ],
+          "exp": "লুইস এডসন ওয়াটারম্যান আবিষ্কৃত ফাউন্টেন পেন কলমের জগতে বিপ্লব আনে।",
+          "subject": "বাংলা",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_bng_s10",
+          "chapter": "১৫. প্রবন্ধ: বাংলা ভাষায় বিজ্ঞান (রাজশেখর বসু)",
+          "q": "‘কলিকাতা বিশ্ববিদ্যালয়’ কত সালে বাংলা পরিভাষা সমিতি গঠন করেছিল?",
+          "ans": "১৯৩৬ সালে।",
+          "keywords": [
+            "১৯৩৬",
+            "1936"
+          ],
+          "exp": "১৯৩৬ সালে কলিকাতা বিশ্ববিদ্যালয় বিজ্ঞান পরিভাষা সমিতি নিযুক্ত করে।",
+          "subject": "বাংলা",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_bng_s11",
+          "chapter": "১৬. সহায়ক পাঠ: কোনি (মতি নন্দী — সম্পূর্ণ উপন্যাস)",
+          "q": "‘ফাইট কোনি ফাইট’—উক্তিটি কার?",
+          "ans": "ক্ষিতীশ সিংহ (ক্ষিদ্দা)-র।",
+          "keywords": [
+            "ক্ষিতীশ",
+            "ক্ষিদ্দা"
+          ],
+          "exp": "কোনির মনোবল বাড়াতে ক্ষিদ্দা বারবার এই মন্ত্র উচ্চারণ করতেন।",
+          "subject": "বাংলা",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_bng_s12",
+          "chapter": "১৭. বাংলা ব্যাকরণ: কারক ও অকারক সম্পর্ক",
+          "q": "সম্বোধন পদকে কেন কারক বলা হয় না?",
+          "ans": "ক্রিয়াপদের সঙ্গে এর প্রত্যক্ষ অন্বয় বা সম্পর্ক থাকে না বলে।",
+          "keywords": [
+            "ক্রিয়া",
+            "সম্পর্ক",
+            "অন্বয়"
+          ],
+          "exp": "ক্রিয়ার সঙ্গে সরাসরি সম্পর্ক না থাকায় সম্বন্ধ ও সম্বোধন অকারক পদ।",
+          "subject": "বাংলা",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_bng_s13",
+          "chapter": "১৮. বাংলা ব্যাকরণ: সমাস",
+          "q": "ব্যাসবাক্যের অপর নাম কী?",
+          "ans": "বিগ্রহবাক্য।",
+          "keywords": [
+            "বিগ্রহ"
+          ],
+          "exp": "সমস্তপদকে ভেঙে যে বাক্যাংশ পাওয়া যায় তাকে ব্যাসবাক্য বা বিগ্রহবাক্য বলে।",
+          "subject": "বাংলা",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_bng_s14",
+          "chapter": "১৮. বাংলা ব্যাকরণ: সমাস",
+          "q": "‘নিত্য সমাস’ কাকে বলে?",
+          "ans": "যে সমাসের ব্যাসবাক্য হয় না বা অন্য পদের সাহায্য নিয়ে ব্যাসবাক্য করতে হয় (যেমন: অন্য গ্রাম = গ্রামান্তর)।",
+          "keywords": [
+            "ব্যাসবাক্য",
+            "গ্রামান্তর",
+            "অন্য"
+          ],
+          "exp": "উদাহরণ: অন্য যুগ = যুগান্তর, কেবল দর্শন = দর্শনমাত্র।",
+          "subject": "বাংলা",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_bng_s15",
+          "chapter": "২০. বাংলা ব্যাকরণ: বাচ্য ও বাচ্য পরিবর্তন",
+          "q": "কর্মকর্তৃবাচ্যের একটি উদাহরণ দাও।",
+          "ans": "‘শাঁখ বাজে’ বা ‘বাঁশি বাজে’।",
+          "keywords": [
+            "শাঁখ",
+            "বাঁশি",
+            "ঘণ্টা"
+          ],
+          "exp": "কর্তা উহ্য থেকে কর্মই কর্তার মতো কাজ করলে কর্মকর্তৃবাচ্য হয়।",
+          "subject": "বাংলা",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_bng_s16",
+          "chapter": "৮. নাটক: সিরাজদ্দৌলা (শচীন্দ্রনাথ সেনগুপ্ত)",
+          "q": "‘বাংলা শুধু হিন্দুর নয়, বাংলা শুধু মুসলমানের নয়’—বক্তা কে?",
+          "ans": "নবাব সিরাজদ্দৌলা।",
+          "keywords": [
+            "সিরাজ",
+            "সিরাজদ্দৌলা"
+          ],
+          "exp": "সাম্প্রদায়িক সম্প্রীতি ও দেশপ্রেমের আদর্শে সিরাজ এই উক্তি করেন।",
+          "subject": "বাংলা",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_bng_s17",
+          "chapter": "১৪. গল্প: নদীর বিদ্রোহ (মানিক বন্দ্যোপাধ্যায়)",
+          "q": "নদেরচাঁদ কত বছর বয়সে রেলগাড়ির ধাক্কায় মারা যান?",
+          "ans": "ত্রিশ বছর বয়সে।",
+          "keywords": [
+            "ত্রিশ",
+            "৩০",
+            "30"
+          ],
+          "exp": "৭ নম্বর ডাউন প্যাসেঞ্জার ট্রেনের ধাক্কায় ত্রিশ বছর বয়সী নদেরচাঁদের মৃত্যু হয়।",
+          "subject": "বাংলা",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_bng_s18",
+          "chapter": "২. কবিতা: অসুখী একজন (পাবলো নেরুদা)",
+          "q": "‘অসুখী একজন’ কবিতার মূল স্প্যানিশ কবি কে এবং বাংলা অনুবাদক কে?",
+          "ans": "মূল কবি পাবলো নেরুদা এবং বাংলা অনুবাদক নবারুণ ভট্টাচার্য।",
+          "keywords": [
+            "নেরুদা",
+            "নবারুণ"
+          ],
+          "exp": "পাবলো নেরুদার কবিতাটি নবারুণ ভট্টাচার্য বাংলায় অনুবাদ করেন।",
+          "subject": "বাংলা",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_bng_s19",
+          "chapter": "৩. কবিতা: আয় আরো বেঁধে বেঁধে থাকি (শঙ্খ ঘোষ)",
+          "q": "‘আয় আরো বেঁধে বেঁধে থাকি’ কবিতায় কবি কেন একসঙ্গে থাকার আহ্বান জানিয়েছেন?",
+          "ans": "চারপাশের বিপদ, যুদ্ধ ও অস্তিত্বের সংকট থেকে বাঁচতে ঐক্যবদ্ধ হওয়ার জন্য।",
+          "keywords": [
+            "ঐক্য",
+            "বিপদ",
+            "সংকট",
+            "একসাথে"
+          ],
+          "exp": "সাম্প্রদায়িকতা ও হিংসার যুগে মানুষে মানুষে সংহতির বার্তা দিয়েছেন শঙ্খ ঘোষ।",
+          "subject": "বাংলা",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_bng_s20",
+          "chapter": "১৩. কবিতা: অস্ত্রের বিরুদ্ধে গান (জয় গোস্বামী)",
+          "q": "‘অস্ত্রের বিরুদ্ধে গান’ কবিতায় কবি কোথায় অস্ত্র রাখতে বলেছেন?",
+          "ans": "গানের দুটি পায়ে।",
+          "keywords": [
+            "গানের",
+            "পায়ে"
+          ],
+          "exp": "‘অস্ত্র ফেলো, অস্ত্র রাখো গানের দুটি পায়ে’—অর্থাৎ সংগীত ও শান্তির কাছে হিংসার আত্মসমর্পণ।",
+          "subject": "বাংলা",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_bng_s21",
+          "chapter": "১৯. বাংলা ব্যাকরণ: বাক্য ও বাক্য পরিবর্তন",
+          "q": "একটি সার্থক বাক্যের তিনটি প্রধান গুণ কী কী?",
+          "ans": "যোগ্যতা, আকাঙ্ক্ষা ও আসত্তি।",
+          "keywords": [
+            "যোগ্যতা",
+            "আকাঙ্ক্ষা",
+            "আসত্তি"
+          ],
+          "exp": "এই তিনটি শর্ত পূরণ না হলে পদসমষ্টি সার্থক বাক্য হয় না।",
+          "subject": "বাংলা",
+          "type": "SAQ"
+        }
+      ],
+      "subject": "বাংলা",
+      "subjectAliases": [
+        "বাংলা",
+        "bengali",
+        "BNG"
+      ]
+    },
+    "english": {
+      "bankCapacity": 1000,
+      "officialChapters": [
+        "Lesson 1: Father's Help (R. K. Narayan)",
+        "Lesson 2: Fable (Ralph Waldo Emerson)",
+        "Lesson 3: The Passing Away of Bapu (Nayantara Sehgal)",
+        "Lesson 4: My Own True Family (Ted Hughes)",
+        "Lesson 5: Our Runaway Kite (Lucy Maud Montgomery)",
+        "Lesson 6: Sea Fever (John Masefield)",
+        "Lesson 7: The Cat (Andrew Barton Paterson)",
+        "Lesson 8: The Snail (William Cowper)",
+        "Grammar 1: Tense & Proper Form of Verbs",
+        "Grammar 2: Voice Change (Active ↔ Passive)",
+        "Grammar 3: Narration (Direct ↔ Indirect Speech)",
+        "Grammar 4: Phrasal Verbs (Group Verbs)",
+        "Grammar 5: Joining, Splitting & Transformation"
+      ],
+      "mcq": [
+        {
+          "id": "sm_eng_m01",
+          "chapter": "Lesson 1: Father's Help (R. K. Narayan)",
+          "q": "Who wrote the story 'Father's Help'?",
+          "options": [
+            "Ruskin Bond",
+            "R. K. Narayan",
+            "Mulk Raj Anand",
+            "Khushwant Singh"
+          ],
+          "ans": 1,
+          "exp": "'Father's Help' is adapted from 'Malgudi Days' by R. K. Narayan.",
+          "subject": "ইংরেজি",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_eng_m02",
+          "chapter": "Lesson 1: Father's Help (R. K. Narayan)",
+          "q": "With a shudder Swami realized that it was —",
+          "options": [
+            "Friday",
+            "Thursday",
+            "Wednesday",
+            "Monday"
+          ],
+          "ans": 3,
+          "exp": "Swami dreaded Monday mornings because school resumed after the weekend.",
+          "subject": "ইংরেজি",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_eng_m03",
+          "chapter": "Lesson 1: Father's Help (R. K. Narayan)",
+          "q": "What was the name of Swami's teacher?",
+          "options": [
+            "Samuel",
+            "David",
+            "Mathew",
+            "Thomas"
+          ],
+          "ans": 0,
+          "exp": "Swami made up false excuses about Samuel to avoid going to school.",
+          "subject": "ইংরেজি",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_eng_m04",
+          "chapter": "Lesson 2: Fable (Ralph Waldo Emerson)",
+          "q": "In the poem 'Fable', the quarrel took place between the mountain and the —",
+          "options": [
+            "forest",
+            "squirrel",
+            "river",
+            "bird"
+          ],
+          "ans": 1,
+          "exp": "Ralph Waldo Emerson's 'Fable' describes a dialogue between the mountain and the squirrel (Bun).",
+          "subject": "ইংরেজি",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_eng_m05",
+          "chapter": "Lesson 2: Fable (Ralph Waldo Emerson)",
+          "q": "The squirrel says that the mountain cannot —",
+          "options": [
+            "carry forests",
+            "make a track",
+            "crack a nut",
+            "stand tall"
+          ],
+          "ans": 2,
+          "exp": "'If I cannot carry forests on my back, neither can you crack a nut.'",
+          "subject": "ইংরেজি",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_eng_m06",
+          "chapter": "Lesson 3: The Passing Away of Bapu (Nayantara Sehgal)",
+          "q": "Nayantara Sehgal was having tea at home on the evening of —",
+          "options": [
+            "15th August 1947",
+            "30th January 1948",
+            "26th January 1950",
+            "2nd October 1948"
+          ],
+          "ans": 1,
+          "exp": "Gandhiji was assassinated on the evening of 30th January 1948.",
+          "subject": "ইংরেজি",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_eng_m07",
+          "chapter": "Lesson 3: The Passing Away of Bapu (Nayantara Sehgal)",
+          "q": "Gandhiji's ashes were taken by special train to —",
+          "options": [
+            "Varanasi",
+            "Allahabad",
+            "Sabarmati",
+            "Mumbai"
+          ],
+          "ans": 1,
+          "exp": "His ashes were immersed in the Sangam at Allahabad.",
+          "subject": "ইংরেজি",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_eng_m08",
+          "chapter": "Lesson 4: My Own True Family (Ted Hughes)",
+          "q": "In 'My Own True Family', the poet crept into an —",
+          "options": [
+            "oakwood",
+            "pine forest",
+            "orchard",
+            "meadow"
+          ],
+          "ans": 0,
+          "exp": "Ted Hughes writes: 'Once I crept in an oakwood—I was looking for a stag.'",
+          "subject": "ইংরেজি",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_eng_m09",
+          "chapter": "Lesson 5: Our Runaway Kite (Lucy Maud Montgomery)",
+          "q": "Who is the narrator of 'Our Runaway Kite'?",
+          "options": [
+            "Claude",
+            "Philippa",
+            "Mimi",
+            "Dick"
+          ],
+          "ans": 1,
+          "exp": "Eleven-year-old Philippa narrates the story about Big Half Moon island.",
+          "subject": "ইংরেজি",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_eng_m10",
+          "chapter": "Lesson 5: Our Runaway Kite (Lucy Maud Montgomery)",
+          "q": "They patched the kite with a letter written by —",
+          "options": [
+            "Father",
+            "Aunt Esther",
+            "Uncle Philip",
+            "Claude"
+          ],
+          "ans": 1,
+          "exp": "Aunt Esther's old letter patched onto the kite reunited the separated family.",
+          "subject": "ইংরেজি",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_eng_m11",
+          "chapter": "Lesson 6: Sea Fever (John Masefield)",
+          "q": "The poem 'Sea Fever' is written by —",
+          "options": [
+            "William Cowper",
+            "John Masefield",
+            "Ted Hughes",
+            "Lucy Maud Montgomery"
+          ],
+          "ans": 1,
+          "exp": "John Masefield, the English Poet Laureate, wrote 'Sea Fever'.",
+          "subject": "ইংরেজি",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_eng_m12",
+          "chapter": "Lesson 7: The Cat (Andrew Barton Paterson)",
+          "q": "Andrew Barton Paterson says that the cat is really —",
+          "options": [
+            "lazy and dull",
+            "an athlete, an acrobat and a grim fighter",
+            "afraid of guests",
+            "only fond of mice"
+          ],
+          "ans": 1,
+          "exp": "When the family sits for tea, the cat displays his true clever, athletic nature.",
+          "subject": "ইংরেজি",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_eng_m13",
+          "chapter": "Lesson 8: The Snail (William Cowper)",
+          "q": "Where does the snail stick close?",
+          "options": [
+            "Grass, leaf, fruit or wall",
+            "Only on sand",
+            "Inside water",
+            "On a tree top"
+          ],
+          "ans": 0,
+          "exp": "William Cowper writes: 'To grass, or leaf, or fruit, or wall, the snail sticks close.'",
+          "subject": "ইংরেজি",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_eng_m14",
+          "chapter": "Grammar 4: Phrasal Verbs (Group Verbs)",
+          "q": "Choose the correct phrasal verb for 'extinguish':",
+          "options": [
+            "put on",
+            "put out",
+            "put up with",
+            "put off"
+          ],
+          "ans": 1,
+          "exp": "'Put out' means extinguish (fire/lamp); 'put off' means postpone.",
+          "subject": "ইংরেজি",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_eng_m15",
+          "chapter": "Grammar 4: Phrasal Verbs (Group Verbs)",
+          "q": "Choose the correct phrasal verb for 'resembles':",
+          "options": [
+            "takes off",
+            "takes after",
+            "takes over",
+            "takes down"
+          ],
+          "ans": 1,
+          "exp": "'Take after' means to resemble a parent or older relative.",
+          "subject": "ইংরেজি",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_eng_m16",
+          "chapter": "Grammar 4: Phrasal Verbs (Group Verbs)",
+          "q": "Choose the correct phrasal verb for 'tolerate':",
+          "options": [
+            "bear with / put up with",
+            "bring up",
+            "call off",
+            "give up"
+          ],
+          "ans": 0,
+          "exp": "'Put up with' or 'bear with' means to tolerate patiently.",
+          "subject": "ইংরেজি",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_eng_m17",
+          "chapter": "Grammar 2: Voice Change (Active ↔ Passive)",
+          "q": "Passive voice of 'Who broke the glass?' is —",
+          "options": [
+            "By whom was the glass broken?",
+            "By whom is the glass broken?",
+            "Who was broken the glass?",
+            "By whom were the glass broken?"
+          ],
+          "ans": 0,
+          "exp": "Past Indefinite interrogative with 'Who' changes to 'By whom + was/were + object + V3?'.",
+          "subject": "ইংরেজি",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_eng_m18",
+          "chapter": "Grammar 3: Narration (Direct ↔ Indirect Speech)",
+          "q": "Indirect speech of: He said, \"Honesty is the best policy.\"",
+          "options": [
+            "He said that honesty was the best policy.",
+            "He said that honesty is the best policy.",
+            "He told honesty is best policy.",
+            "He asked if honesty is the best policy."
+          ],
+          "ans": 1,
+          "exp": "Universal truths do not change tense in indirect narration.",
+          "subject": "ইংরেজি",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_eng_m19",
+          "chapter": "Grammar 1: Tense & Proper Form of Verbs",
+          "q": "He ___ (live) in Kolkata since 2015.",
+          "options": [
+            "lives",
+            "has been living",
+            "lived",
+            "is living"
+          ],
+          "ans": 1,
+          "exp": "Use Present Perfect Continuous ('has been living') with 'since + point of time'.",
+          "subject": "ইংরেজি",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_eng_m20",
+          "chapter": "Grammar 5: Joining, Splitting & Transformation",
+          "q": "'He is too weak to walk.' Remove 'too' correctly:",
+          "options": [
+            "He is so weak that he cannot walk.",
+            "He is very weak to walk.",
+            "He is so weak that he could not walk.",
+            "He is weak enough to walk."
+          ],
+          "ans": 0,
+          "exp": "Present tense 'too...to' transforms into 'so...that + subject + cannot + V1'.",
+          "subject": "ইংরেজি",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_eng_m21",
+          "chapter": "Lesson 4: My Own True Family (Ted Hughes)",
+          "q": "Who held the poet's secret inside her little bag in 'My Own True Family'?",
+          "options": [
+            "An old woman",
+            "A young girl",
+            "A woodcutter",
+            "A stag"
+          ],
+          "ans": 0,
+          "exp": "The old woman in knobby stick and rag said: 'I have your secret here inside my little bag.'",
+          "subject": "ইংরেজি",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_eng_m22",
+          "chapter": "Lesson 6: Sea Fever (John Masefield)",
+          "q": "In 'Sea Fever', the poet wants a windy day with the —",
+          "options": [
+            "dark rain clouds",
+            "white clouds flying",
+            "heavy storm",
+            "silent breeze"
+          ],
+          "ans": 1,
+          "exp": "John Masefield writes: 'All I ask is a windy day with the white clouds flying.'",
+          "subject": "ইংরেজি",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_eng_m23",
+          "chapter": "Lesson 7: The Cat (Andrew Barton Paterson)",
+          "q": "When the cat walks across the backyard at night, he becomes —",
+          "options": [
+            "afraid of dogs",
+            "a gallant fighter and king of his territory",
+            "sleepy",
+            "hungry"
+          ],
+          "ans": 1,
+          "exp": "At night the cat drops his domestic mask and becomes a fierce, proud adventurer.",
+          "subject": "ইংরেজি",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_eng_m24",
+          "chapter": "Lesson 8: The Snail (William Cowper)",
+          "q": "What is the snail's 'whole estate' according to William Cowper?",
+          "options": [
+            "The garden wall",
+            "Himself alone",
+            "A green leaf",
+            "The orchard"
+          ],
+          "ans": 1,
+          "exp": "'Well satisfied to be his own whole treasure' — the snail is self-sufficient.",
+          "subject": "ইংরেজি",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_eng_m25",
+          "chapter": "Grammar 1: Tense & Proper Form of Verbs",
+          "q": "By next year, she ___ (complete) her Madhyamik examination.",
+          "options": [
+            "completes",
+            "will have completed",
+            "completed",
+            "was completing"
+          ],
+          "ans": 1,
+          "exp": "'By + future time' takes Future Perfect tense (will have + V3).",
+          "subject": "ইংরেজি",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_eng_m26",
+          "chapter": "Grammar 2: Voice Change (Active ↔ Passive)",
+          "q": "Passive voice of 'I know him' is —",
+          "options": [
+            "He is known by me.",
+            "He is known to me.",
+            "He was known to me.",
+            "He has been known by me."
+          ],
+          "ans": 1,
+          "exp": "The verb 'know' takes the preposition 'to' instead of 'by' in passive voice.",
+          "subject": "ইংরেজি",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_eng_m27",
+          "chapter": "Grammar 3: Narration (Direct ↔ Indirect Speech)",
+          "q": "Indirect speech of: The teacher said, \"Do not tell a lie.\"",
+          "options": [
+            "The teacher advised not to tell a lie.",
+            "The teacher said do not tell a lie.",
+            "The teacher asked not to tell a lie.",
+            "The teacher ordered that do not lie."
+          ],
+          "ans": 0,
+          "exp": "Negative imperative advice changes to 'advised + not to + V1'.",
+          "subject": "ইংরেজি",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_eng_m28",
+          "chapter": "Grammar 5: Joining, Splitting & Transformation",
+          "q": "'As soon as he saw the police, he ran away.' Negative form using 'No sooner':",
+          "options": [
+            "No sooner had he seen the police than he ran away.",
+            "No sooner he saw the police than he ran away.",
+            "No sooner did he saw the police then he ran away.",
+            "No sooner had he seen the police when he ran away."
+          ],
+          "ans": 0,
+          "exp": "'No sooner + had + subject + V3 ... than' is the exact grammatical structure.",
+          "subject": "ইংরেজি",
+          "type": "MCQ"
+        }
+      ],
+      "saq": [
+        {
+          "id": "sm_eng_s01",
+          "chapter": "Lesson 1: Father's Help (R. K. Narayan)",
+          "q": "At what time did Swami complain of a headache on Monday morning?",
+          "ans": "At nine o'clock (9 a.m.).",
+          "keywords": [
+            "nine",
+            "9"
+          ],
+          "exp": "At nine o'clock Swaminathan wailed, 'I have a headache.'",
+          "subject": "ইংরেজি",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_eng_s02",
+          "chapter": "Lesson 1: Father's Help (R. K. Narayan)",
+          "q": "What did Swami's father write in the letter?",
+          "ans": "A complaint letter against Samuel addressed to the Headmaster.",
+          "keywords": [
+            "headmaster",
+            "samuel",
+            "complaint"
+          ],
+          "exp": "Father wrote a long letter about Samuel and put it in a sealed envelope.",
+          "subject": "ইংরেজি",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_eng_s03",
+          "chapter": "Lesson 2: Fable (Ralph Waldo Emerson)",
+          "q": "What is the other name of the squirrel in 'Fable'?",
+          "ans": "Bun.",
+          "keywords": [
+            "bun"
+          ],
+          "exp": "The mountain called the squirrel 'Little Prig', and the poem calls him 'Bun'.",
+          "subject": "ইংরেজি",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_eng_s04",
+          "chapter": "Lesson 3: The Passing Away of Bapu (Nayantara Sehgal)",
+          "q": "Where was Gandhiji shot dead?",
+          "ans": "On his way to a prayer meeting at Birla House.",
+          "keywords": [
+            "birla",
+            "prayer"
+          ],
+          "exp": "Bapu was shot on his way to a prayer meeting on 30 January 1948.",
+          "subject": "ইংরেজি",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_eng_s05",
+          "chapter": "Lesson 4: My Own True Family (Ted Hughes)",
+          "q": "How many oak trees must the poet plant if one is felled?",
+          "ans": "Two oak trees.",
+          "keywords": [
+            "two",
+            "2"
+          ],
+          "exp": "'Whenever you see an oak-tree felled, swear now you will plant two.'",
+          "subject": "ইংরেজি",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_eng_s06",
+          "chapter": "Lesson 5: Our Runaway Kite (Lucy Maud Montgomery)",
+          "q": "What was the name of the island where Philippa lived?",
+          "ans": "Big Half Moon island.",
+          "keywords": [
+            "big half moon",
+            "half moon"
+          ],
+          "exp": "Father was the keeper of the Big Half Moon lighthouse.",
+          "subject": "ইংরেজি",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_eng_s07",
+          "chapter": "Lesson 6: Sea Fever (John Masefield)",
+          "q": "What does the poet need to steer the tall ship?",
+          "ans": "A star to steer her by.",
+          "keywords": [
+            "star"
+          ],
+          "exp": "'And all I ask is a tall ship and a star to steer her by.'",
+          "subject": "ইংরেজি",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_eng_s08",
+          "chapter": "Lesson 7: The Cat (Andrew Barton Paterson)",
+          "q": "How does the cat get his share of food from a guest?",
+          "ans": "By rubbing against the guest's legs and scratching gently if ignored.",
+          "keywords": [
+            "legs",
+            "scratch",
+            "rub"
+          ],
+          "exp": "The cat rakes his claws gently through the guest's leg if given something dull.",
+          "subject": "ইংরেজি",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_eng_s09",
+          "chapter": "Lesson 8: The Snail (William Cowper)",
+          "q": "What does the snail do at the slightest touch on its horns?",
+          "ans": "It shrinks into its house with much displeasure.",
+          "keywords": [
+            "shrink",
+            "house"
+          ],
+          "exp": "Its self-collecting power makes it withdraw instantly into its shell.",
+          "subject": "ইংরেজি",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_eng_s10",
+          "chapter": "Grammar 2: Voice Change (Active ↔ Passive)",
+          "q": "Change the voice: 'Open the door.'",
+          "ans": "Let the door be opened.",
+          "keywords": [
+            "let",
+            "opened"
+          ],
+          "exp": "Imperative sentences follow: Let + object + be + V3.",
+          "subject": "ইংরেজি",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_eng_s11",
+          "chapter": "Grammar 4: Phrasal Verbs (Group Verbs)",
+          "q": "Give the phrasal verb for 'continue'.",
+          "ans": "Keep on / Carry on.",
+          "keywords": [
+            "carry on",
+            "keep on",
+            "go on"
+          ],
+          "exp": "'Carry on' or 'keep on' means to continue doing something.",
+          "subject": "ইংরেজি",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_eng_s12",
+          "chapter": "Grammar 4: Phrasal Verbs (Group Verbs)",
+          "q": "Give the phrasal verb for 'postpone'.",
+          "ans": "Put off.",
+          "keywords": [
+            "put off"
+          ],
+          "exp": "'Put off' means to delay or postpone an event.",
+          "subject": "ইংরেজি",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_eng_s13",
+          "chapter": "Grammar 3: Narration (Direct ↔ Indirect Speech)",
+          "q": "Change into indirect speech: She said to me, \"Are you ready?\"",
+          "ans": "She asked me if I was ready.",
+          "keywords": [
+            "asked",
+            "if",
+            "whether",
+            "was ready"
+          ],
+          "exp": "Yes/No questions use 'asked + if/whether' and shift present tense to past.",
+          "subject": "ইংরেজি",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_eng_s14",
+          "chapter": "Grammar 1: Tense & Proper Form of Verbs",
+          "q": "Fill in with proper verb form: The patient ___ (die) before the doctor came.",
+          "ans": "had died",
+          "keywords": [
+            "had died"
+          ],
+          "exp": "Earlier of two past actions uses Past Perfect (had + V3).",
+          "subject": "ইংরেজি",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_eng_s15",
+          "chapter": "Grammar 5: Joining, Splitting & Transformation",
+          "q": "Rewrite in positive degree: 'Iron is the most useful metal.'",
+          "ans": "No other metal is as useful as iron.",
+          "keywords": [
+            "no other",
+            "as useful as"
+          ],
+          "exp": "Superlative 'the most...' converts to positive 'No other ... is as + adj + as'.",
+          "subject": "ইংরেজি",
+          "type": "SAQ"
+        }
+      ],
+      "subject": "ইংরেজি",
+      "subjectAliases": [
+        "ইংরেজি",
+        "english",
+        "ENG"
+      ]
+    },
+    "mathematics": {
+      "bankCapacity": 1000,
+      "officialChapters": [
+        "অধ্যায় ১: একচলবিশিষ্ট দ্বিঘাত সমীকরণ",
+        "অধ্যায় ২: সরল সুদকষা",
+        "অধ্যায় ৩: বৃত্ত সম্পর্কিত উপপাদ্য",
+        "অধ্যায় ৪: আয়তঘন",
+        "অধ্যায় ৫: অনুপাত ও সমানুপাত",
+        "অধ্যায় ৬: চক্রবৃদ্ধি সুদ ও সমহার বৃদ্ধি বা হ্রাস",
+        "অধ্যায় ৭: বৃত্তস্থ কোণ সম্পর্কিত উপপাদ্য",
+        "অধ্যায় ৮: লম্ব বৃত্তাকার চোঙ",
+        "অধ্যায় ৯: দ্বিঘাত করণী",
+        "অধ্যায় ১০: বৃত্তস্থ চতুর্ভুজ সংক্রান্ত উপপাদ্য",
+        "অধ্যায় ১২: গোলক",
+        "অধ্যায় ১৩: ভেদ",
+        "অধ্যায় ১৪: অংশীদারি কারবার",
+        "অধ্যায় ১৫: বৃত্তের স্পর্শক সংক্রান্ত উপপাদ্য",
+        "অধ্যায় ১৬: লম্ব বৃত্তাকার শঙ্কু",
+        "অধ্যায় ১৮: সদৃশতা",
+        "অধ্যায় ১৯: বিভিন্ন ঘনবস্তু সংক্রান্ত বাস্তব সমস্যা",
+        "অধ্যায় ২০: ত্রিকোণমিতি — কোণ পরিমাপের ধারণা",
+        "অধ্যায় ২২: পিথাগোরাসের উপপাদ্য",
+        "অধ্যায় ২৩: ত্রিকোণমিতিক অনুপাত ও অভেদাবলি",
+        "অধ্যায় ২৪: পূরক কোণের ত্রিকোণমিতিক অনুপাত",
+        "অধ্যায় ২৫: উচ্চতা ও দূরত্ব (Height & Distance)",
+        "অধ্যায় ২৬: রাশিবিজ্ঞান — গড়, মধ্যমা, ওজাইভ, সংখ্যাগুরু মান"
+      ],
+      "mcq": [
+        {
+          "id": "sm_mth_m01",
+          "chapter": "অধ্যায় ১: একচলবিশিষ্ট দ্বিঘাত সমীকরণ",
+          "q": "ax² + bx + c = 0 (a ≠ 0) দ্বিঘাত সমীকরণের বীজদ্বয় বাস্তব ও সমান হওয়ার শর্ত কী?",
+          "options": [
+            "b² - 4ac > 0",
+            "b² - 4ac = 0",
+            "b² - 4ac < 0",
+            "b² + 4ac = 0"
+          ],
+          "ans": 1,
+          "exp": "নিরূপক D = b² - 4ac = 0 হলে দ্বিঘাত সমীকরণের দুটি বীজই বাস্তব ও পরস্পর সমান হয়।",
+          "subject": "গণিত",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_mth_m02",
+          "chapter": "অধ্যায় ১: একচলবিশিষ্ট দ্বিঘাত সমীকরণ",
+          "q": "x² - 5x + 6 = 0 সমীকরণের বীজদ্বয়ের সমষ্টি ও গুণফল যথাক্রমে —",
+          "options": [
+            "5 ও 6",
+            "-5 ও 6",
+            "6 ও 5",
+            "-5 ও -6"
+          ],
+          "ans": 0,
+          "exp": "α + β = -(-5)/1 = 5 এবং αβ = 6/1 = 6।",
+          "subject": "গণিত",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_mth_m03",
+          "chapter": "অধ্যায় ২: সরল সুদকষা",
+          "q": "বার্ষিক r% সরল সুদের হারে কোনো মূলধনের n বছরের মোট সুদ pnr/25 টাকা হলে মূলধন কত?",
+          "options": [
+            "2p টাকা",
+            "4p টাকা",
+            "p/2 টাকা",
+            "p টাকা"
+          ],
+          "ans": 1,
+          "exp": "মোট সুদ I = (P×n×r)/100 = pnr/25 ⇒ P = 4p টাকা।",
+          "subject": "গণিত",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_mth_m04",
+          "chapter": "অধ্যায় ৬: চক্রবৃদ্ধি সুদ ও সমহার বৃদ্ধি বা হ্রাস",
+          "q": "বার্ষিক 10% হারে 1000 টাকার 2 বছরের চক্রবৃদ্ধি সুদ কত টাকা?",
+          "options": [
+            "200 টাকা",
+            "210 টাকা",
+            "220 টাকা",
+            "1210 টাকা"
+          ],
+          "ans": 1,
+          "exp": "সমূল চক্রবৃদ্ধি = 1000(1 + 10/100)² = 1210 টাকা; চক্রবৃদ্ধি সুদ = 1210 - 1000 = 210 টাকা।",
+          "subject": "গণিত",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_mth_m05",
+          "chapter": "অধ্যায় ৭: বৃত্তস্থ কোণ সম্পর্কিত উপপাদ্য",
+          "q": "অর্ধবৃত্তস্থ কোণের মান কত?",
+          "options": [
+            "60°",
+            "90°",
+            "120°",
+            "180°"
+          ],
+          "ans": 1,
+          "exp": "উপপাদ্য ৩৭ অনুযায়ী অর্ধবৃত্তস্থ কোণ সর্বদা সমকোণ অর্থাৎ 90°।",
+          "subject": "গণিত",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_mth_m06",
+          "chapter": "অধ্যায় ৭: বৃত্তস্থ কোণ সম্পর্কিত উপপাদ্য",
+          "q": "একই বৃত্তচাপের ওপর অবস্থিত কেন্দ্রস্থ কোণ 120° হলে বৃত্তস্থ কোণের মান কত?",
+          "options": [
+            "240°",
+            "60°",
+            "90°",
+            "45°"
+          ],
+          "ans": 1,
+          "exp": "কেন্দ্রস্থ কোণ বৃত্তস্থ কোণের দ্বিগুণ ⇒ বৃত্তস্থ কোণ = 120° / 2 = 60°।",
+          "subject": "গণিত",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_mth_m07",
+          "chapter": "অধ্যায় ১০: বৃত্তস্থ চতুর্ভুজ সংক্রান্ত উপপাদ্য",
+          "q": "বৃত্তস্থ চতুর্ভুজের বিপরীত কোণদ্বয়ের সমষ্টি কত?",
+          "options": [
+            "90°",
+            "180°",
+            "270°",
+            "360°"
+          ],
+          "ans": 1,
+          "exp": "বৃত্তস্থ চতুর্ভুজের বিপরীত কোণগুলি পরস্পর সম্পূরক, অর্থাৎ সমষ্টি 180°।",
+          "subject": "গণিত",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_mth_m08",
+          "chapter": "অধ্যায় ৫: অনুপাত ও সমানুপাত",
+          "q": "a : b = 2 : 3 এবং b : c = 4 : 5 হলে a : c এর মান কত?",
+          "options": [
+            "8 : 15",
+            "6 : 15",
+            "2 : 5",
+            "15 : 8"
+          ],
+          "ans": 0,
+          "exp": "a/c = (a/b)×(b/c) = (2/3)×(4/5) = 8/15।",
+          "subject": "গণিত",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_mth_m09",
+          "chapter": "অধ্যায় ৯: দ্বিঘাত করণী",
+          "q": "(√5 + √3) এর করণী নিরসক উৎপাদক কোনটি?",
+          "options": [
+            "√5 + √3",
+            "√5 - √3",
+            "√15",
+            "8"
+          ],
+          "ans": 1,
+          "exp": "(√5 + √3)(√5 - √3) = 5 - 3 = 2 (মূলদ সংখ্যা)।",
+          "subject": "গণিত",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_mth_m10",
+          "chapter": "অধ্যায় ১২: গোলক",
+          "q": "r একক ব্যাসার্ধবিশিষ্ট একটি নিরেট অর্ধগোলকের সমগ্রতলের ক্ষেত্রফল কত?",
+          "options": [
+            "2πr²",
+            "3πr²",
+            "4πr²",
+            "(2/3)πr³"
+          ],
+          "ans": 1,
+          "exp": "নিরেট অর্ধগোলকের বক্রতল 2πr² + ভূমি πr² = মোট 3πr² বর্গএকক।",
+          "subject": "গণিত",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_mth_m11",
+          "chapter": "অধ্যায় ৮: লম্ব বৃত্তাকার চোঙ",
+          "q": "একটি লম্ব বৃত্তাকার চোঙের ব্যাসার্ধ r ও উচ্চতা h হলে আয়তন কত?",
+          "options": [
+            "2πrh",
+            "πr²h",
+            "(1/3)πr²h",
+            "2πr(r+h)"
+          ],
+          "ans": 1,
+          "exp": "চোঙের আয়তন = ভূমির ক্ষেত্রফল × উচ্চতা = πr²h ঘনএকক।",
+          "subject": "গণিত",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_mth_m12",
+          "chapter": "অধ্যায় ১৬: লম্ব বৃত্তাকার শঙ্কু",
+          "q": "একটি লম্ব বৃত্তাকার শঙ্কুর ব্যাসার্ধ 3 সেমি এবং উচ্চতা 4 সেমি হলে তির্যক উচ্চতা কত?",
+          "options": [
+            "5 সেমি",
+            "6 সেমি",
+            "7 সেমি",
+            "12 সেমি"
+          ],
+          "ans": 0,
+          "exp": "l = √(r² + h²) = √(3² + 4²) = √25 = 5 সেমি।",
+          "subject": "গণিত",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_mth_m13",
+          "chapter": "অধ্যায় ২৩: ত্রিকোণমিতিক অনুপাত ও অভেদাবলি",
+          "q": "sin 30° + cos 60° এর মান কত?",
+          "options": [
+            "0",
+            "1/2",
+            "1",
+            "√3"
+          ],
+          "ans": 2,
+          "exp": "sin 30° = 1/2 এবং cos 60° = 1/2 ⇒ যোগফল = 1/2 + 1/2 = 1।",
+          "subject": "গণিত",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_mth_m14",
+          "chapter": "অধ্যায় ২৩: ত্রিকোণমিতিক অনুপাত ও অভেদাবলি",
+          "q": "sec²θ - tan²θ এর মান সর্বদা কত?",
+          "options": [
+            "0",
+            "1",
+            "-1",
+            "2"
+          ],
+          "ans": 1,
+          "exp": "মৌলিক ত্রিকোণমিতিক অভেদ অনুযায়ী sec²θ - tan²θ = 1।",
+          "subject": "গণিত",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_mth_m15",
+          "chapter": "অধ্যায় ২৪: পূরক কোণের ত্রিকোণমিতিক অনুপাত",
+          "q": "sin 43° / cos 47° এর মান কত?",
+          "options": [
+            "0",
+            "1",
+            "1/2",
+            "2"
+          ],
+          "ans": 1,
+          "exp": "sin 43° = sin(90° - 47°) = cos 47°, তাই অনুপাত = 1।",
+          "subject": "গণিত",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_mth_m16",
+          "chapter": "অধ্যায় ১৫: বৃত্তের স্পর্শক সংক্রান্ত উপপাদ্য",
+          "q": "বৃত্তের কোনো বিন্দুতে স্পর্শক এবং ওই বিন্দুগামী ব্যাসার্ধের মধ্যবর্তী কোণ কত?",
+          "options": [
+            "45°",
+            "60°",
+            "90°",
+            "180°"
+          ],
+          "ans": 2,
+          "exp": "স্পর্শবিন্দুগামী ব্যাসার্ধ সর্বদা স্পর্শকের ওপর লম্ব (90°)।",
+          "subject": "গণিত",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_mth_m17",
+          "chapter": "অধ্যায় ২২: পিথাগোরাসের উপপাদ্য",
+          "q": "একটি সমকোণী ত্রিভুজের অতিভুজ 13 সেমি এবং ভূমি 5 সেমি হলে লম্ব কত?",
+          "options": [
+            "8 সেমি",
+            "10 সেমি",
+            "12 সেমি",
+            "14 সেমি"
+          ],
+          "ans": 2,
+          "exp": "লম্ব = √(13² - 5²) = √(169 - 25) = √144 = 12 সেমি।",
+          "subject": "গণিত",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_mth_m18",
+          "chapter": "অধ্যায় ২৬: রাশিবিজ্ঞান — গড়, মধ্যমা, ওজাইভ, সংখ্যাগুরু মান",
+          "q": "2, 6, 4, 5, 0, 2, 1, 3, 2, 3 তথ্যের সংখ্যাগুরু মান (Mode) কত?",
+          "options": [
+            "3",
+            "2",
+            "5",
+            "6"
+          ],
+          "ans": 1,
+          "exp": "তথ্যগুলিতে 2 সবচেয়ে বেশি বার (৩ বার) রয়েছে, তাই সংখ্যাগুরু মান = 2।",
+          "subject": "গণিত",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_mth_m19",
+          "chapter": "অধ্যায় ২৬: রাশিবিজ্ঞান — গড়, মধ্যমা, ওজাইভ, সংখ্যাগুরু মান",
+          "q": "যৌগিক গড়, মধ্যমা এবং সংখ্যাগুরু মানের মধ্যে প্রায়োগিক সম্পর্ক কোনটি?",
+          "options": [
+            "সংখ্যাগুরু মান = 3×মধ্যমা - 2×গড়",
+            "গড় = 3×মধ্যমা - 2×সংখ্যাগুরু মান",
+            "মধ্যমা = 3×গড় - 2×সংখ্যাগুরু মান",
+            "কোনোটিই নয়"
+          ],
+          "ans": 0,
+          "exp": "Mode = 3 × Median - 2 × Mean।",
+          "subject": "গণিত",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_mth_m20",
+          "chapter": "অধ্যায় ১৪: অংশীদারি কারবার",
+          "q": "দুই বন্ধুর মূলধনের অনুপাত 3 : 5 এবং মোট লাভ 1600 টাকা হলে প্রথম বন্ধুর লভ্যাংশ কত?",
+          "options": [
+            "600 টাকা",
+            "1000 টাকা",
+            "800 টাকা",
+            "500 টাকা"
+          ],
+          "ans": 0,
+          "exp": "প্রথম বন্ধুর লভ্যাংশ = 1600 × (3 / (3+5)) = 1600 × 3/8 = 600 টাকা।",
+          "subject": "গণিত",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_mth_m21",
+          "chapter": "অধ্যায় ৪: আয়তঘন",
+          "q": "একটি ঘনকের সমগ্রতলের ক্ষেত্রফল 96 বর্গসেমি হলে একটি বাহুর দৈর্ঘ্য কত?",
+          "options": [
+            "2 সেমি",
+            "4 সেমি",
+            "6 সেমি",
+            "8 সেমি"
+          ],
+          "ans": 1,
+          "exp": "6a² = 96 ⇒ a² = 16 ⇒ a = 4 সেমি।",
+          "subject": "গণিত",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_mth_m22",
+          "chapter": "অধ্যায় ৩: বৃত্ত সম্পর্কিত উপপাদ্য",
+          "q": "বৃত্তের কেন্দ্র থেকে কোনো জ্যা-এর ওপর অঙ্কিত লম্ব জ্যা-টিকে কী করে?",
+          "options": [
+            "সমদ্বিখণ্ডিত করে",
+            "সমত্রিখণ্ডিত করে",
+            "স্পর্শ করে",
+            "ছেদ করে না"
+          ],
+          "ans": 0,
+          "exp": "উপপাদ্য ৩২ অনুযায়ী কেন্দ্র থেকে জ্যা-এর ওপর লম্ব জ্যা-কে সমদ্বিখণ্ডিত করে।",
+          "subject": "গণিত",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_mth_m23",
+          "chapter": "অধ্যায় ২৫: উচ্চতা ও দূরত্ব (Height & Distance)",
+          "q": "একটি স্তম্ভের ছায়ার দৈর্ঘ্য ও স্তম্ভের উচ্চতা সমান হলে সূর্যের উন্নতি কোণ কত?",
+          "options": [
+            "30°",
+            "45°",
+            "60°",
+            "90°"
+          ],
+          "ans": 1,
+          "exp": "tan θ = উচ্চতা / ছায়া = 1 ⇒ θ = 45°।",
+          "subject": "গণিত",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_mth_m24",
+          "chapter": "অধ্যায় ১৩: ভেদ",
+          "q": "x ∝ y এবং y = 6 হলে x = 18 হয়; তবে y = 10 হলে x এর মান কত?",
+          "options": [
+            "20",
+            "25",
+            "30",
+            "36"
+          ],
+          "ans": 2,
+          "exp": "x = ky ⇒ k = 18/6 = 3; সুতরাং x = 3 × 10 = 30।",
+          "subject": "গণিত",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_mth_m25",
+          "chapter": "অধ্যায় ১৩: ভেদ",
+          "q": "A ∝ 1/B হলে নিচের কোন সম্পর্কটি সঠিক?",
+          "options": [
+            "A / B = ধ্রুবক",
+            "A × B = ধ্রুবক",
+            "A + B = ধ্রুবক",
+            "A - B = ধ্রুবক"
+          ],
+          "ans": 1,
+          "exp": "ব্যস্ত ভেদে দুটি চলরাশির গুণফল সর্বদা অশূন্য ধ্রুবক হয়।",
+          "subject": "গণিত",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_mth_m26",
+          "chapter": "অধ্যায় ১৮: সদৃশতা",
+          "q": "ΔABC ও ΔDEF সদৃশ এবং AB/DE = 2/3 হলে তাদের পরিসীমার অনুপাত কত?",
+          "options": [
+            "2 : 3",
+            "4 : 9",
+            "3 : 2",
+            "1 : 3"
+          ],
+          "ans": 0,
+          "exp": "সদৃশ ত্রিভুজদ্বয়ের পরিসীমার অনুপাত অনুরূপ বাহুদ্বয়ের অনুপাতের সমান (2 : 3)।",
+          "subject": "গণিত",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_mth_m27",
+          "chapter": "অধ্যায় ১৮: সদৃশতা",
+          "q": "সমকোণী ত্রিভুজের সমকৌণিক বিন্দু থেকে অতিভুজের ওপর লম্ব আঁকলে উৎপন্ন দুটি ত্রিভুজ পরস্পর —",
+          "options": [
+            "সর্বসম",
+            "সদৃশ",
+            "সমবাহু",
+            "স্থূলকোণী"
+          ],
+          "ans": 1,
+          "exp": "উপপাদ্য ৪৮ অনুযায়ী উৎপন্ন দুটি ত্রিভুজ মূল ত্রিভুজের ও পরস্পরের সদৃশ।",
+          "subject": "গণিত",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_mth_m28",
+          "chapter": "অধ্যায় ১৯: বিভিন্ন ঘনবস্তু সংক্রান্ত বাস্তব সমস্যা",
+          "q": "একটি নিরেট গোলক গলিয়ে সমব্যাসার্ধবিশিষ্ট একটি লম্ব বৃত্তাকার শঙ্কু তৈরি করলে শঙ্কুর উচ্চতা কত হবে?",
+          "options": [
+            "r",
+            "2r",
+            "4r",
+            "3r"
+          ],
+          "ans": 2,
+          "exp": "(4/3)πr³ = (1/3)πr²h ⇒ h = 4r।",
+          "subject": "গণিত",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_mth_m29",
+          "chapter": "অধ্যায় ১৯: বিভিন্ন ঘনবস্তু সংক্রান্ত বাস্তব সমস্যা",
+          "q": "একটি ঘনকের প্রতিটি ধারের দৈর্ঘ্য 2 সেমি হলে দুটি ঘনক পাশাপাশি জুড়ে তৈরি আয়তঘনের আয়তন কত?",
+          "options": [
+            "8 ঘনসেমি",
+            "16 ঘনসেমি",
+            "24 ঘনসেমি",
+            "32 ঘনসেমি"
+          ],
+          "ans": 1,
+          "exp": "প্রতিটি ঘনকের আয়তন 2³ = 8 ঘনসেমি; দুটি ঘনকের মোট আয়তন = 16 ঘনসেমি।",
+          "subject": "গণিত",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_mth_m30",
+          "chapter": "অধ্যায় ২০: ত্রিকোণমিতি — কোণ পরিমাপের ধারণা",
+          "q": "বৃত্তীয় পদ্ধতিতে 1 সমকোণ (90°)-এর মান কত?",
+          "options": [
+            "π রেডিয়ান",
+            "π/2 রেডিয়ান",
+            "π/3 রেডিয়ান",
+            "π/4 রেডিয়ান"
+          ],
+          "ans": 1,
+          "exp": "180° = π রেডিয়ান ⇒ 90° = π/2 রেডিয়ান।",
+          "subject": "গণিত",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_mth_m31",
+          "chapter": "অধ্যায় ২০: ত্রিকোণমিতি — কোণ পরিমাপের ধারণা",
+          "q": "1 রেডিয়ান কোণের মান প্রায় কত ডিগ্রি?",
+          "options": [
+            "45°",
+            "57°16'22\"",
+            "60°",
+            "90°"
+          ],
+          "ans": 1,
+          "exp": "1 রেডিয়ান = 180°/π ≈ 57°16'22\" (একটি ধ্রুবক কোণ)।",
+          "subject": "গণিত",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_mth_m32",
+          "chapter": "অধ্যায় ৩: বৃত্ত সম্পর্কিত উপপাদ্য",
+          "q": "একটি বৃত্তের ব্যাস 10 সেমি এবং কেন্দ্র থেকে একটি জ্যা-এর দূরত্ব 3 সেমি হলে জ্যা-টির দৈর্ঘ্য কত?",
+          "options": [
+            "4 সেমি",
+            "6 সেমি",
+            "8 সেমি",
+            "10 সেমি"
+          ],
+          "ans": 2,
+          "exp": "ব্যাসার্ধ r = 5 সেমি; অর্ধজ্যা = √(5² - 3²) = 4 সেমি ⇒ জ্যা = 8 সেমি।",
+          "subject": "গণিত",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_mth_m33",
+          "chapter": "অধ্যায় ৮: লম্ব বৃত্তাকার চোঙ",
+          "q": "একটি লম্ব বৃত্তাকার চোঙের বক্রতলের ক্ষেত্রফলের সূত্র কোনটি?",
+          "options": [
+            "πr²h",
+            "2πrh",
+            "2πr(r+h)",
+            "πrl"
+          ],
+          "ans": 1,
+          "exp": "লম্ব বৃত্তাকার চোঙের পার্শ্বতল বা বক্রতলের ক্ষেত্রফল = 2πrh বর্গএকক।",
+          "subject": "গণিত",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_mth_m34",
+          "chapter": "অধ্যায় ২৪: পূরক কোণের ত্রিকোণমিতিক অনুপাত",
+          "q": "tan 35° × tan 55° এর মান কত?",
+          "options": [
+            "0",
+            "1",
+            "√3",
+            "1/√3"
+          ],
+          "ans": 1,
+          "exp": "tan 55° = cot 35°, তাই tan 35° × cot 35° = 1।",
+          "subject": "গণিত",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_mth_m35",
+          "chapter": "অধ্যায় ২৫: উচ্চতা ও দূরত্ব (Height & Distance)",
+          "q": "10√3 মিটার উঁচু একটি টাওয়ারের ছায়া 10 মিটার হলে সূর্যের উন্নতি কোণ কত?",
+          "options": [
+            "30°",
+            "45°",
+            "60°",
+            "90°"
+          ],
+          "ans": 2,
+          "exp": "tan θ = 10√3 / 10 = √3 ⇒ θ = 60°।",
+          "subject": "গণিত",
+          "type": "MCQ"
+        }
+      ],
+      "saq": [
+        {
+          "id": "sm_mth_s01",
+          "chapter": "অধ্যায় ১: একচলবিশিষ্ট দ্বিঘাত সমীকরণ",
+          "q": "শ্রীধর আচার্যের সূত্রটি লেখো।",
+          "ans": "x = (-b ± √(b² - 4ac)) / 2a",
+          "keywords": [
+            "2a",
+            "4ac",
+            "-b"
+          ],
+          "exp": "ax² + bx + c = 0 (a≠0) এর সমাধান সূত্র।",
+          "subject": "গণিত",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_mth_s02",
+          "chapter": "অধ্যায় ২: সরল সুদকষা",
+          "q": "বার্ষিক কত শতাংশ সরল সুদে কোনো আসল 10 বছরে দ্বিগুণ হবে?",
+          "ans": "10%",
+          "keywords": [
+            "10",
+            "১০"
+          ],
+          "exp": "সুদ I = P, সময় t = 10 ⇒ r = (100×P)/(P×10) = 10%।",
+          "subject": "গণিত",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_mth_s03",
+          "chapter": "অধ্যায় ১০: বৃত্তস্থ চতুর্ভুজ সংক্রান্ত উপপাদ্য",
+          "q": "ABCD বৃত্তস্থ চতুর্ভুজের ∠A = 110° হলে ∠C এর মান কত?",
+          "ans": "70°",
+          "keywords": [
+            "70",
+            "৭০"
+          ],
+          "exp": "বিপরীত কোণ সম্পূরক: ∠C = 180° - 110° = 70°।",
+          "subject": "গণিত",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_mth_s04",
+          "chapter": "অধ্যায় ৪: আয়তঘন",
+          "q": "একটি ঘনকের বাহুর দৈর্ঘ্য a একক হলে তার কর্ণের দৈর্ঘ্য কত?",
+          "ans": "a√3 একক।",
+          "keywords": [
+            "√3",
+            "root 3",
+            "রুট ৩"
+          ],
+          "exp": "ঘনকের কর্ণ = √(a² + a² + a²) = a√3।",
+          "subject": "গণিত",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_mth_s05",
+          "chapter": "অধ্যায় ৫: অনুপাত ও সমানুপাত",
+          "q": "4 এবং 9 এর মধ্যসমানুপাতী কত?",
+          "ans": "6",
+          "keywords": [
+            "6",
+            "৬"
+          ],
+          "exp": "মধ্যসমানুপাতী = √(4 × 9) = √36 = 6।",
+          "subject": "গণিত",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_mth_s06",
+          "chapter": "অধ্যায় ১৩: ভেদ",
+          "q": "x ∝ 1/y এবং x = 4 যখন y = 3, তবে ভেদ ধ্রুবক k এর মান কত?",
+          "ans": "12",
+          "keywords": [
+            "12",
+            "১২"
+          ],
+          "exp": "xy = k ⇒ k = 4 × 3 = 12।",
+          "subject": "গণিত",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_mth_s07",
+          "chapter": "অধ্যায় ১২: গোলক",
+          "q": "একটি গোলকের ব্যাসার্ধ দ্বিগুণ করলে তার আয়তন কত গুণ বৃদ্ধি পাবে?",
+          "ans": "8 গুণ হবে।",
+          "keywords": [
+            "8",
+            "৮",
+            "আট"
+          ],
+          "exp": "V ∝ r³, তাই r দ্বিগুণ হলে V হয় 2³ = 8 গুণ।",
+          "subject": "গণিত",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_mth_s08",
+          "chapter": "অধ্যায় ২০: ত্রিকোণমিতি — কোণ পরিমাপের ধারণা",
+          "q": "ষষ্টিক পদ্ধতিতে π/3 রেডিয়ানের মান কত ডিগ্রি?",
+          "ans": "60°",
+          "keywords": [
+            "60",
+            "৬০"
+          ],
+          "exp": "π রেডিয়ান = 180°, সুতরাং π/3 = 180°/3 = 60°।",
+          "subject": "গণিত",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_mth_s09",
+          "chapter": "অধ্যায় ২৩: ত্রিকোণমিতিক অনুপাত ও অভেদাবলি",
+          "q": "tan θ = 1 হলে θ-এর ধনাত্মক সূক্ষ্মকোণ মান কত?",
+          "ans": "45°",
+          "keywords": [
+            "45",
+            "৪৫"
+          ],
+          "exp": "tan 45° = 1।",
+          "subject": "গণিত",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_mth_s10",
+          "chapter": "অধ্যায় ১৫: বৃত্তের স্পর্শক সংক্রান্ত উপপাদ্য",
+          "q": "একটি বৃত্তের বহিঃস্থ কোনো বিন্দু থেকে বৃত্তের ওপর সর্বোচ্চ কয়টি স্পর্শক আঁকা যায়?",
+          "ans": "২টি (দুটি)।",
+          "keywords": [
+            "2",
+            "২",
+            "দুটি"
+          ],
+          "exp": "বহিঃস্থ বিন্দু থেকে ঠিক ২টি সমান দৈর্ঘ্যের স্পর্শক আঁকা যায়।",
+          "subject": "গণিত",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_mth_s11",
+          "chapter": "অধ্যায় ১৮: সদৃশতা",
+          "q": "দুটি ত্রিভুজের অনুরূপ কোণগুলি সমান হলে ত্রিভুজ দুটিকে কী বলা হয়?",
+          "ans": "সদৃশকোণী বা সদৃশ ত্রিভুজ।",
+          "keywords": [
+            "সদৃশ"
+          ],
+          "exp": "তিনটি কোণ সমান হলে AAA শর্তে ত্রিভুজ দুটি সদৃশ হয়।",
+          "subject": "গণিত",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_mth_s12",
+          "chapter": "অধ্যায় ১৬: লম্ব বৃত্তাকার শঙ্কু",
+          "q": "সমান ব্যাসার্ধ ও সমান উচ্চতাবিশিষ্ট একটি চোঙ ও একটি শঙ্কুর আয়তনের অনুপাত কত?",
+          "ans": "3 : 1",
+          "keywords": [
+            "3:1",
+            "3 : 1",
+            "৩:১",
+            "৩ : ১"
+          ],
+          "exp": "চোঙের আয়তন πr²h এবং শঙ্কুর (1/3)πr²h, তাই অনুপাত 3 : 1।",
+          "subject": "গণিত",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_mth_s13",
+          "chapter": "অধ্যায় ২৬: রাশিবিজ্ঞান — গড়, মধ্যমা, ওজাইভ, সংখ্যাগুরু মান",
+          "q": "3, 5, 7, 9, 11 এর মধ্যমা (Median) কত?",
+          "ans": "7",
+          "keywords": [
+            "7",
+            "৭"
+          ],
+          "exp": "ঊর্ধ্বক্রমে সাজানো ৫টি সংখ্যার মাঝের (৩য়) পদ হলো 7।",
+          "subject": "গণিত",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_mth_s14",
+          "chapter": "অধ্যায় ৬: চক্রবৃদ্ধি সুদ ও সমহার বৃদ্ধি বা হ্রাস",
+          "q": "সুদের পর্ব ৬ মাস (ষাণ্মাসিক) হলে বছরে কতবার সুদ দেওয়া হয়?",
+          "ans": "২ বার।",
+          "keywords": [
+            "2",
+            "২",
+            "দুই"
+          ],
+          "exp": "১২ মাস ÷ ৬ মাস = বছরে ২ বার।",
+          "subject": "গণিত",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_mth_s15",
+          "chapter": "অধ্যায় ২৩: ত্রিকোণমিতিক অনুপাত ও অভেদাবলি",
+          "q": "sin²θ + cos²θ এর মান কত?",
+          "ans": "1",
+          "keywords": [
+            "1",
+            "১",
+            "এক"
+          ],
+          "exp": "সমকোণী ত্রিভুজের পিথাগোরাস অভেদ থেকে sin²θ + cos²θ = 1।",
+          "subject": "গণিত",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_mth_s16",
+          "chapter": "অধ্যায় ৩: বৃত্ত সম্পর্কিত উপপাদ্য",
+          "q": "একটি বৃত্তের বৃহত্তম জ্যা-কে কী বলা হয়?",
+          "ans": "ব্যাস (Diameter)।",
+          "keywords": [
+            "ব্যাস",
+            "diameter"
+          ],
+          "exp": "কেন্দ্রগামী জ্যা হলো বৃত্তের বৃহত্তম জ্যা বা ব্যাস।",
+          "subject": "গণিত",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_mth_s17",
+          "chapter": "অধ্যায় ৭: বৃত্তস্থ কোণ সম্পর্কিত উপপাদ্য",
+          "q": "একই বৃত্তাংশস্থ সকল বৃত্তস্থ কোণের মান কেমন হয়?",
+          "ans": "পরস্পর সমান।",
+          "keywords": [
+            "সমান",
+            "equal"
+          ],
+          "exp": "উপপাদ্য ৩৫ অনুযায়ী একই বৃত্তাংশস্থ সকল কোণের মান সমান।",
+          "subject": "গণিত",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_mth_s18",
+          "chapter": "অধ্যায় ৮: লম্ব বৃত্তাকার চোঙ",
+          "q": "একটি দুই মুখ খোলা ফাঁপা লম্ব বৃত্তাকার চোঙের তল সংখ্যা কয়টি?",
+          "ans": "২টি (ভিতরের ও বাইরের বক্রতল)।",
+          "keywords": [
+            "2",
+            "২",
+            "দুটি"
+          ],
+          "exp": "মুখ খোলা থাকায় কেবল বক্রতল থাকে।",
+          "subject": "গণিত",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_mth_s19",
+          "chapter": "অধ্যায় ৯: দ্বিঘাত করণী",
+          "q": "√7 + √5 এর অনুবন্ধী করণী কী?",
+          "ans": "√7 - √5 (বা -√7 + √5)।",
+          "keywords": [
+            "√7 - √5",
+            "√7-√5"
+          ],
+          "exp": "অনুবন্ধী করণীর যোগফল ও গুণফল উভয়ই মূলদ সংখ্যা হয়।",
+          "subject": "গণিত",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_mth_s20",
+          "chapter": "অধ্যায় ১৪: অংশীদারি কারবার",
+          "q": "কোনো শর্ত উল্লেখ না থাকলে অংশীদারি কারবারে লভ্যাংশ কোন অনুপাতে বণ্টিত হয়?",
+          "ans": "মূলধনের অনুপাতে।",
+          "keywords": [
+            "মূলধন"
+          ],
+          "exp": "অংশীদারি ব্যবসায় সময়ের এককে বিনিয়োজিত মূলধনের অনুপাতে লাভ ভাগ হয়।",
+          "subject": "গণিত",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_mth_s21",
+          "chapter": "অধ্যায় ১৯: বিভিন্ন ঘনবস্তু সংক্রান্ত বাস্তব সমস্যা",
+          "q": "কোনো নিরেট ধাতব গোলক গলিয়ে নতুন ঘনবস্তু তৈরি করলে কোন রাশিটি অপরিবর্তিত থাকে?",
+          "ans": "আয়তন (Volume)।",
+          "keywords": [
+            "আয়তন",
+            "volume"
+          ],
+          "exp": "ধাতু গলিয়ে রূপান্তর করলে মোট আয়তন সর্বদা সমান থাকে।",
+          "subject": "গণিত",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_mth_s22",
+          "chapter": "অধ্যায় ২২: পিথাগোরাসের উপপাদ্য",
+          "q": "সমকোণী ত্রিভুজের অতিভুজ c এবং অপর দুই বাহু a ও b হলে পিথাগোরাসের সম্পর্কটি লেখো।",
+          "ans": "c² = a² + b²",
+          "keywords": [
+            "a²",
+            "b²",
+            "c²",
+            "অতিভুজ"
+          ],
+          "exp": "অতিভুজ² = লম্ব² + ভূমি²।",
+          "subject": "গণিত",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_mth_s23",
+          "chapter": "অধ্যায় ২৪: পূরক কোণের ত্রিকোণমিতিক অনুপাত",
+          "q": "sin(90° - θ) এর মান কত?",
+          "ans": "cos θ",
+          "keywords": [
+            "cos"
+          ],
+          "exp": "পূরক কোণের সূত্র: sin(90° - θ) = cos θ।",
+          "subject": "গণিত",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_mth_s24",
+          "chapter": "অধ্যায় ২৫: উচ্চতা ও দূরত্ব (Height & Distance)",
+          "q": "দর্শকের চোখ নিচে ও বস্তু ওপরে থাকলে অনুভূমিক রেখার সঙ্গে দৃষ্টিরেখা যে কোণ করে তাকে কী বলে?",
+          "ans": "উন্নতি কোণ (Angle of Elevation)।",
+          "keywords": [
+            "উন্নতি",
+            "elevation"
+          ],
+          "exp": "নিচে তাকিয়ে দেখলে অবনতি কোণ ও ওপরে তাকিয়ে দেখলে উন্নতি কোণ হয়।",
+          "subject": "গণিত",
+          "type": "SAQ"
+        }
+      ],
+      "subject": "গণিত",
+      "subjectAliases": [
+        "গণিত",
+        "mathematics",
+        "math",
+        "MTH"
+      ]
+    },
+    "physical_science": {
+      "bankCapacity": 1000,
+      "officialChapters": [
+        "অধ্যায় ১: পরিবেশের জন্য ভাবনা",
+        "অধ্যায় ২: গ্যাসের আচরণ",
+        "অধ্যায় ৩: রাসায়নিক গণনা",
+        "অধ্যায় ৪: তাপের ঘটনাসমূহ",
+        "অধ্যায় ৫: আলো (Light)",
+        "অধ্যায় ৬: চলতড়িৎ (Current Electricity)",
+        "অধ্যায় ৭: পরমাণুর নিউক্লিয়াস",
+        "অধ্যায় ৮.১: পর্যায় সারণি ও মৌলদের ধর্মের পর্যাবৃত্ততা",
+        "অধ্যায় ৮.২: আয়নীয় ও সমযোজী বন্ধন",
+        "অধ্যায় ৮.৩: তড়িৎপ্রবাহ ও রাসায়নিক বিক্রিয়া",
+        "অধ্যায় ৮.৪: পরীক্ষাগার ও রাসায়নিক শিল্পে অজৈব রসায়ন",
+        "অধ্যায় ৮.৫: ধাতুবিদ্যা",
+        "অধ্যায় ৮.৬: জৈব রসায়ন (Organic Chemistry)"
+      ],
+      "mcq": [
+        {
+          "id": "sm_psc_m01",
+          "chapter": "অধ্যায় ১: পরিবেশের জন্য ভাবনা",
+          "q": "বায়ুমণ্ডলের কোন স্তরে ওজোন গ্যাসের স্তর অবস্থান করে?",
+          "options": [
+            "ট্রপোস্ফিয়ার",
+            "স্ট্র্যাটোস্ফিয়ার",
+            "মেসোস্ফিয়ার",
+            "থার্মোস্ফিয়ার"
+          ],
+          "ans": 1,
+          "exp": "স্ট্র্যাটোস্ফিয়ারের ২০–৩৫ কিমি উচ্চতায় ওজোনোস্ফিয়ার সূর্যের UV রশ্মি শোষণ করে।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_psc_m02",
+          "chapter": "অধ্যায় ১: পরিবেশের জন্য ভাবনা",
+          "q": "নিচের কোনটি গ্রিনহাউস গ্যাস নয়?",
+          "options": [
+            "CO₂",
+            "CH₄",
+            "N₂O",
+            "O₂"
+          ],
+          "ans": 3,
+          "exp": "অক্সিজেন (O₂) ও নাইট্রোজেন (N₂) গ্রিনহাউস গ্যাস নয়।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_psc_m03",
+          "chapter": "অধ্যায় ২: গ্যাসের আচরণ",
+          "q": "বয়েলের সূত্রে কোন দুটি রাশি স্থির থাকে?",
+          "options": [
+            "চাপ ও ভর",
+            "উষ্ণতা ও ভর",
+            "আয়তন ও উষ্ণতা",
+            "চাপ ও আয়তন"
+          ],
+          "ans": 1,
+          "exp": "স্থির উষ্ণতায় নির্দিষ্ট ভরের গ্যাসের PV = ধ্রুবক।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_psc_m04",
+          "chapter": "অধ্যায় ২: গ্যাসের আচরণ",
+          "q": "পরম শূন্য উষ্ণতার মান সেলসিয়াস স্কেলে কত?",
+          "options": [
+            "0°C",
+            "-100°C",
+            "-273.15°C",
+            "273°C"
+          ],
+          "ans": 2,
+          "exp": "0 K = -273.15°C (প্রায় -273°C) তাপমাত্রায় আদর্শ গ্যাসের আয়তন শূন্য হয়।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_psc_m05",
+          "chapter": "অধ্যায় ২: গ্যাসের আচরণ",
+          "q": "SI পদ্ধতিতে সর্বজনীন গ্যাস ধ্রুবক R-এর মান কত?",
+          "options": [
+            "0.082 J·mol⁻¹·K⁻¹",
+            "8.314 J·mol⁻¹·K⁻¹",
+            "1.987 J·mol⁻¹·K⁻¹",
+            "6.022 J·mol⁻¹·K⁻¹"
+          ],
+          "ans": 1,
+          "exp": "SI এককে R = 8.314 J·mol⁻¹·K⁻¹।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_psc_m06",
+          "chapter": "অধ্যায় ৩: রাসায়নিক গণনা",
+          "q": "STP-তে 1 মোল যেকোনো আদর্শ গ্যাসের মোলার আয়তন কত?",
+          "options": [
+            "2.24 লিটার",
+            "22.4 লিটার",
+            "11.2 লিটার",
+            "44.8 লিটার"
+          ],
+          "ans": 1,
+          "exp": "অ্যাভোগাড্রো সূত্র অনুযায়ী STP-তে 1 মোল গ্যাসের আয়তন 22.4 L।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_psc_m07",
+          "chapter": "অধ্যায় ৪: তাপের ঘটনাসমূহ",
+          "q": "কঠিনের দৈর্ঘ্য প্রসারণ গুণাঙ্ক (α), ক্ষেত্র প্রসারণ গুণাঙ্ক (β) ও আয়তন প্রসারণ গুণাঙ্ক (γ)-এর সম্পর্ক কী?",
+          "options": [
+            "α = β = γ",
+            "α/1 = β/2 = γ/3",
+            "α/3 = β/2 = γ/1",
+            "6α = 3β = 2γ (উল্টো)"
+          ],
+          "ans": 1,
+          "exp": "α : β : γ = 1 : 2 : 3, অর্থাৎ α = β/2 = γ/3।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_psc_m08",
+          "chapter": "অধ্যায় ৫: আলো (Light)",
+          "q": "গোলীয় দর্পণের ফোকাস দৈর্ঘ্য (f) ও বক্রতা ব্যাসার্ধ (r)-এর সম্পর্ক কী?",
+          "options": [
+            "f = 2r",
+            "r = 2f",
+            "f = r",
+            "r = f/2"
+          ],
+          "ans": 1,
+          "exp": "ক্ষুদ্র উন্মেষযুক্ত গোলীয় দর্পণে f = r/2 বা r = 2f।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_psc_m09",
+          "chapter": "অধ্যায় ৫: আলো (Light)",
+          "q": "মোটরগাড়ির ভিউফাইন্ডারে কোন দর্পণ ব্যবহৃত হয়?",
+          "options": [
+            "অবতল দর্পণ",
+            "সমতল দর্পণ",
+            "উত্তল দর্পণ",
+            "পরাবৃত্তাকার দর্পণ"
+          ],
+          "ans": 2,
+          "exp": "উত্তল দর্পণ বিস্তৃত দৃষ্টি ক্ষেত্র ও সর্বদা সমশীর্ষ খর্বাকার প্রতিবিম্ব তৈরি করে।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_psc_m10",
+          "chapter": "অধ্যায় ৫: আলো (Light)",
+          "q": "দীর্ঘদৃষ্টি বা হাইপারমেট্রোপিয়া প্রতিকারের জন্য কোন লেন্স ব্যবহৃত হয়?",
+          "options": [
+            "অবতল লেন্স",
+            "উত্তল লেন্স",
+            "বাইফোকাল লেন্স",
+            "সমতল কাচ"
+          ],
+          "ans": 1,
+          "exp": "উত্তল লেন্স আলোকরশ্মিকে অভিসারী করে রেটিনায় প্রতিবিম্ব গঠন করে।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_psc_m11",
+          "chapter": "অধ্যায় ৫: আলো (Light)",
+          "q": "প্রিজমের মধ্য দিয়ে সাদা আলোর প্রতিসরণে কোন বর্ণের আলোর চ্যুতি সবচেয়ে বেশি?",
+          "options": [
+            "লাল",
+            "হলুদ",
+            "সবুজ",
+            "বেগুনি"
+          ],
+          "ans": 3,
+          "exp": "বেগুনি আলোর তরঙ্গদৈর্ঘ্য সর্বনিম্ন হওয়ায় প্রতিসরাঙ্ক ও চ্যুতি সর্বাধিক।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_psc_m12",
+          "chapter": "অধ্যায় ৬: চলতড়িৎ (Current Electricity)",
+          "q": "রোধাঙ্কের SI একক কোনটি?",
+          "options": [
+            "ওহম (Ω)",
+            "ওহম·মিটার (Ω·m)",
+            "অ্যাম্পিয়ার (A)",
+            "ভোল্ট (V)"
+          ],
+          "ans": 1,
+          "exp": "R = ρ(l/A) ⇒ ρ = RA/l, তাই SI একক Ω·m।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_psc_m13",
+          "chapter": "অধ্যায় ৬: চলতড়িৎ (Current Electricity)",
+          "q": "1 BOT (1 kWh) সমান কত জুল?",
+          "options": [
+            "3.6 × 10³ J",
+            "3.6 × 10⁵ J",
+            "3.6 × 10⁶ J",
+            "1000 J"
+          ],
+          "ans": 2,
+          "exp": "1 kWh = 1000 W × 3600 s = 3.6 × 10⁶ J।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_psc_m14",
+          "chapter": "অধ্যায় ৬: চলতড়িৎ (Current Electricity)",
+          "q": "ফিউজ তারের বৈশিষ্ট্য কী হওয়া উচিত?",
+          "options": [
+            "নিম্ন রোধ ও উচ্চ গলনাঙ্ক",
+            "উচ্চ রোধ ও নিম্ন গলনাঙ্ক",
+            "উচ্চ রোধ ও উচ্চ গলনাঙ্ক",
+            "নিম্ন রোধ ও নিম্ন গলনাঙ্ক"
+          ],
+          "ans": 1,
+          "exp": "টিন ও সিসার সংকর ফিউজ তার উচ্চ রোধ ও নিম্ন গলনাঙ্কযুক্ত হয়।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_psc_m15",
+          "chapter": "অধ্যায় ৭: পরমাণুর নিউক্লিয়াস",
+          "q": "নিচের কোন রশ্মির ভেদন ক্ষমতা সর্বাধিক?",
+          "options": [
+            "আলফা (α) রশ্মি",
+            "বিটা (β) রশ্মি",
+            "গামা (γ) রশ্মি",
+            "ক্যাথোড রশ্মি"
+          ],
+          "ans": 2,
+          "exp": "গামা রশ্মি তড়িৎচুম্বকীয় তরঙ্গ; এর আয়নন ক্ষমতা সর্বনিম্ন কিন্তু ভেদন ক্ষমতা সর্বাধিক।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_psc_m16",
+          "chapter": "অধ্যায় ৮.১: পর্যায় সারণি ও মৌলদের ধর্মের পর্যাবৃত্ততা",
+          "q": "আধুনিক দীর্ঘ পর্যায় সারণিতে শ্রেণি (Group) সংখ্যা কয়টি?",
+          "options": [
+            "7",
+            "9",
+            "18",
+            "32"
+          ],
+          "ans": 2,
+          "exp": "দীর্ঘ পর্যায় সারণিতে ৭টি পর্যায় ও ১৮টি শ্রেণি রয়েছে।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_psc_m17",
+          "chapter": "অধ্যায় ৮.২: আয়নীয় ও সমযোজী বন্ধন",
+          "q": "নিচের কোন যৌগটি তড়িৎযোজী (আয়নীয়)?",
+          "options": [
+            "CH₄",
+            "H₂O",
+            "NaCl",
+            "CO₂"
+          ],
+          "ans": 2,
+          "exp": "Na⁺ ও Cl⁻ আয়নের স্থির তড়িৎ আকর্ষণে NaCl গঠিত হয়।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_psc_m18",
+          "chapter": "অধ্যায় ৮.৩: তড়িৎপ্রবাহ ও রাসায়নিক বিক্রিয়া",
+          "q": "জলের তড়িৎ বিশ্লেষণে ক্যাথোডে কোন গ্যাস উৎপন্ন হয়?",
+          "options": [
+            "অক্সিজেন",
+            "হাইড্রোজেন",
+            "নাইট্রোজেন",
+            "ক্লোরিন"
+          ],
+          "ans": 1,
+          "exp": "ক্যাথোডে H₂ এবং অ্যানোডে O₂ (২:১ আয়তন অনুপাতে) উৎপন্ন হয়।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_psc_m19",
+          "chapter": "অধ্যায় ৮.৪: পরীক্ষাগার ও রাসায়নিক শিল্পে অজৈব রসায়ন",
+          "q": "হেবার পদ্ধতিতে অ্যামোনিয়া (NH₃) প্রস্তুতিতে অনুঘটক হিসেবে কী ব্যবহৃত হয়?",
+          "options": [
+            "প্ল্যাটিনাম",
+            "লোহাচূর্ণ (Fe)",
+            "ভ্যানাডিয়াম পেন্টক্সাইড",
+            "নিকেল"
+          ],
+          "ans": 1,
+          "exp": "হেবার পদ্ধতিতে লোহাচূর্ণ (Fe) অনুঘটক ও মলিবডেনাম (Mo) উদ্দীপক ব্যবহৃত হয়।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_psc_m20",
+          "chapter": "অধ্যায় ৮.৬: জৈব রসায়ন (Organic Chemistry)",
+          "q": "অ্যালকেন শ্রেণির সাধারণ আণবিক সংকেত কী?",
+          "options": [
+            "CₙH₂ₙ",
+            "CₙH₂ₙ₊₂",
+            "CₙH₂ₙ₋₂",
+            "CₙH₂ₙ₊₁OH"
+          ],
+          "ans": 1,
+          "exp": "সম্পৃক্ত হাইড্রোকার্বন অ্যালকেনের সাধারণ সংকেত CₙH₂ₙ₊₂ (যেমন CH₄, C₂H₆)।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_psc_m21",
+          "chapter": "অধ্যায় ৮.৫: ধাতুবিদ্যা",
+          "q": "পিতল (Brass) কোন দুটি ধাতুর সংকর ধাতু?",
+          "options": [
+            "Cu ও Sn",
+            "Cu ও Zn",
+            "Fe ও Cr",
+            "Al ও Mg"
+          ],
+          "ans": 1,
+          "exp": "পিতল তামা (Cu) ও দস্তার (Zn) সংকর; ব্রোঞ্জ হলো Cu ও Sn।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_psc_m22",
+          "chapter": "অধ্যায় ৩: রাসায়নিক গণনা",
+          "q": "12 গ্রাম কার্বন (C) সম্পূর্ণ দহন করলে কত গ্রাম CO₂ উৎপন্ন হয়?",
+          "options": [
+            "22 গ্রাম",
+            "32 গ্রাম",
+            "44 গ্রাম",
+            "64 গ্রাম"
+          ],
+          "ans": 2,
+          "exp": "C + O₂ → CO₂; 12 g C থেকে 12 + 32 = 44 g CO₂ উৎপন্ন হয়।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_psc_m23",
+          "chapter": "অধ্যায় ৪: তাপের ঘটনাসমূহ",
+          "q": "গ্যাসের আয়তন প্রসারণ গুণাঙ্ক (γₚ)-এর মান কত?",
+          "options": [
+            "1/100 °C⁻¹",
+            "1/273 °C⁻¹",
+            "273 °C⁻¹",
+            "0.082 °C⁻¹"
+          ],
+          "ans": 1,
+          "exp": "স্থির চাপে সকল আদর্শ গ্যাসের আয়তন প্রসারণ গুণাঙ্ক 1/273 °C⁻¹।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_psc_m24",
+          "chapter": "অধ্যায় ৭: পরমাণুর নিউক্লিয়াস",
+          "q": "একটি তেজস্ক্রিয় পরমাণু থেকে একটি α-কণা নির্গত হলে পারমাণবিক সংখ্যা কত কমে?",
+          "options": [
+            "1",
+            "2",
+            "4",
+            "0"
+          ],
+          "ans": 1,
+          "exp": "α-কণা হলো ₂He⁴ নিউক্লিয়াস, তাই ভরসংখ্যা 4 ও পারমাণবিক সংখ্যা 2 কমে।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_psc_m25",
+          "chapter": "অধ্যায় ৮.১: পর্যায় সারণি ও মৌলদের ধর্মের পর্যাবৃত্ততা",
+          "q": "নিচের কোনটি একটি ক্ষার ধাতু (Alkali Metal)?",
+          "options": [
+            "Ca",
+            "Na",
+            "Al",
+            "Fe"
+          ],
+          "ans": 1,
+          "exp": "শ্রেণি ১-এর Li, Na, K হলো ক্ষার ধাতু।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_psc_m26",
+          "chapter": "অধ্যায় ৮.২: আয়নীয় ও সমযোজী বন্ধন",
+          "q": "নিচের কোন যৌগটি জলে দ্রাব্য কিন্তু গলিত অবস্থায় তড়িৎ পরিবহন করে?",
+          "options": [
+            "চিনি",
+            "ন্যাপথলিন",
+            "সোডিয়াম ক্লোরাইড (NaCl)",
+            "ক্লোরোফর্ম"
+          ],
+          "ans": 2,
+          "exp": "আয়নীয় যৌগ NaCl গলিত ও জলীয় দ্রবণে মুক্ত আয়ন দেয় বলে তড়িৎ পরিবহন করে।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_psc_m27",
+          "chapter": "অধ্যায় ৮.৩: তড়িৎপ্রবাহ ও রাসায়নিক বিক্রিয়া",
+          "q": "নিচের কোনটি তীব্র তড়িৎবিশ্লেষ্য পদার্থ?",
+          "options": [
+            "অ্যাসিটিক অ্যাসিড",
+            "কার্বনিক অ্যাসিড",
+            "গাঢ় H₂SO₄ বা NaCl দ্রবণ",
+            "বিশুদ্ধ জল"
+          ],
+          "ans": 2,
+          "exp": "NaCl, HCl, H₂SO₄ জলীয় দ্রবণে প্রায় সম্পূর্ণ বিয়োজিত হয় বলে তীব্র তড়িৎবিশ্লেষ্য।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_psc_m28",
+          "chapter": "অধ্যায় ৮.৪: পরীক্ষাগার ও রাসায়নিক শিল্পে অজৈব রসায়ন",
+          "q": "অসওয়াল্ড পদ্ধতিতে কোন অ্যাসিড শিল্পোৎপাদন করা হয়?",
+          "options": [
+            "সালফিউরিক অ্যাসিড",
+            "নাইট্রিক অ্যাসিড (HNO₃)",
+            "হাইড্রোক্লোরিক অ্যাসিড",
+            "অ্যাসিটিক অ্যাসিড"
+          ],
+          "ans": 1,
+          "exp": "অ্যামোনিয়ার অনুঘটকীয় জারণে অসওয়াল্ড পদ্ধতিতে HNO₃ তৈরি হয়।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_psc_m29",
+          "chapter": "অধ্যায় ৮.৫: ধাতুবিদ্যা",
+          "q": "কপার বা তামার প্রধান আকরিক কোনটি?",
+          "options": [
+            "বক্সাইট",
+            "হেমাটাইট",
+            "কপার পাইরাইটিস (CuFeS₂)",
+            "জিঙ্ক ব্লেন্ড"
+          ],
+          "ans": 2,
+          "exp": "কপার পাইরাইটিস থেকে তামা এবং হেমাটাইট থেকে লোহা নিষ্কাশিত হয়।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_psc_m30",
+          "chapter": "অধ্যায় ৮.৬: জৈব রসায়ন (Organic Chemistry)",
+          "q": "ইথানলের (C₂H₅OH) কার্যকরী মূলক কোনটি?",
+          "options": [
+            "-CHO",
+            "-OH",
+            "-COOH",
+            "-CO-"
+          ],
+          "ans": 1,
+          "exp": "অ্যালকোহল শ্রেণির কার্যকরী মূলক হলো হাইড্রক্সিল মূলক (-OH)।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "MCQ"
+        }
+      ],
+      "saq": [
+        {
+          "id": "sm_psc_s01",
+          "chapter": "অধ্যায় ১: পরিবেশের জন্য ভাবনা",
+          "q": "ফায়ার আইস (Fire Ice) বা দাহ্য বরফের রাসায়নিক নাম কী?",
+          "ans": "মিথেন হাইড্রেট।",
+          "keywords": [
+            "মিথেন",
+            "হাইড্রেট",
+            "methane"
+          ],
+          "exp": "সমুদ্রতলের বরফের খাঁচায় আবদ্ধ মিথেন গ্যাসকে মিথেন হাইড্রেট বলে।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_psc_s02",
+          "chapter": "অধ্যায় ২: গ্যাসের আচরণ",
+          "q": "PV = nRT সমীকরণে কোন রাশিটি স্থির (ধ্রুবক)?",
+          "ans": "সর্বজনীন গ্যাস ধ্রুবক R।",
+          "keywords": [
+            "R",
+            "ধ্রুবক",
+            "গ্যাস ধ্রুবক"
+          ],
+          "exp": "R হলো মোলার সর্বজনীন গ্যাস ধ্রুবক।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_psc_s03",
+          "chapter": "অধ্যায় ৪: তাপের ঘটনাসমূহ",
+          "q": "তাপ পরিবাহিতাঙ্কের SI একক লেখো।",
+          "ans": "W·m⁻¹·K⁻¹ (ওয়াট পার মিটার কেলভিন)।",
+          "keywords": [
+            "W",
+            "ওয়াট",
+            "m",
+            "K"
+          ],
+          "exp": "SI একক W·m⁻¹·K⁻¹ বা J·s⁻¹·m⁻¹·K⁻¹।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_psc_s04",
+          "chapter": "অধ্যায় ৫: আলো (Light)",
+          "q": "প্রতিসরণের দ্বিতীয় সূত্রটিকে কী সূত্র বলা হয়?",
+          "ans": "স্নেলের সূত্র (Snell's Law)।",
+          "keywords": [
+            "স্নেল",
+            "snell"
+          ],
+          "exp": "sin i / sin r = μ (ধ্রুবক)।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_psc_s05",
+          "chapter": "অধ্যায় ৬: চলতড়িৎ (Current Electricity)",
+          "q": "তড়িৎ আধানের SI একক কী?",
+          "ans": "কুলম্ব (C)।",
+          "keywords": [
+            "কুলম্ব",
+            "coulomb",
+            "C"
+          ],
+          "exp": "1 কুলম্ব = 1 অ্যাম্পিয়ার × 1 সেকেন্ড।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_psc_s06",
+          "chapter": "অধ্যায় ৬: চলতড়িৎ (Current Electricity)",
+          "q": "বৈদ্যুতিক হিটারের কুণ্ডলী কোন সংকর ধাতু দিয়ে তৈরি?",
+          "ans": "নাইক্রোম (Ni + Cr + Fe)।",
+          "keywords": [
+            "নাইক্রোম",
+            "nichrome"
+          ],
+          "exp": "নাইক্রোমের রোধাঙ্ক ও গলনাঙ্ক উভয়ই খুব উচ্চ।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_psc_s07",
+          "chapter": "অধ্যায় ৭: পরমাণুর নিউক্লিয়াস",
+          "q": "সূর্যের বিপুল শক্তির উৎস কোন নিউক্লীয় বিক্রিয়া?",
+          "ans": "নিউক্লীয় সংযোজন (Nuclear Fusion)।",
+          "keywords": [
+            "সংযোজন",
+            "fusion"
+          ],
+          "exp": "হাইড্রোজেন নিউক্লিয়াস যুক্ত হয়ে হিলিয়াম তৈরি করে বিপুল শক্তি মুক্ত করে।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_psc_s08",
+          "chapter": "অধ্যায় ৮.১: পর্যায় সারণি ও মৌলদের ধর্মের পর্যাবৃত্ততা",
+          "q": "সর্বাধিক তড়িৎঋণাত্মক মৌল কোনটি?",
+          "ans": "ফ্লুরিন (F)।",
+          "keywords": [
+            "ফ্লুরিন",
+            "fluorine",
+            "F"
+          ],
+          "exp": "পাউলিং স্কেলে ফ্লুরিনের তড়িৎঋণাত্মকতা সর্বোচ্চ (4.0)।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_psc_s09",
+          "chapter": "অধ্যায় ৮.২: আয়নীয় ও সমযোজী বন্ধন",
+          "q": "দুটি সমযোজী ত্রিবন্ধনযুক্ত অণুর একটির নাম লেখো।",
+          "ans": "নাইট্রোজেন (N₂) বা অ্যাসিটিলিন (C₂H₂)।",
+          "keywords": [
+            "নাইট্রোজেন",
+            "অ্যাসিটিলিন",
+            "N2",
+            "C2H2"
+          ],
+          "exp": "N≡N এবং H-C≡C-H অণুতে ত্রিবন্ধন বর্তমান।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_psc_s10",
+          "chapter": "অধ্যায় ৮.৫: ধাতুবিদ্যা",
+          "q": "অ্যালুমিনিয়ামের প্রধান আকরিকের নাম কী?",
+          "ans": "বক্সাইট (Al₂O₃·2H₂O)।",
+          "keywords": [
+            "বক্সাইট",
+            "bauxite"
+          ],
+          "exp": "বক্সাইট থেকে তড়িৎ বিশ্লেষণ পদ্ধতিতে অ্যালুমিনিয়াম নিষ্কাশন করা হয়।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_psc_s11",
+          "chapter": "অধ্যায় ৮.৪: পরীক্ষাগার ও রাসায়নিক শিল্পে অজৈব রসায়ন",
+          "q": "নেসলার বিকারকের সংস্পর্শে কোন গ্যাস বাদামি বর্ণ ধারণ করে?",
+          "ans": "অ্যামোনিয়া (NH₃)।",
+          "keywords": [
+            "অ্যামোনিয়া",
+            "ammonia",
+            "NH3"
+          ],
+          "exp": "ক্ষারীয় পটাশিয়াম মারকিউরিক আয়োডাইডকে নেসলার বিকারক বলে।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_psc_s12",
+          "chapter": "অধ্যায় ৮.৪: পরীক্ষাগার ও রাসায়নিক শিল্পে অজৈব রসায়ন",
+          "q": "ওলিয়ামের রাসায়নিক সংকেত লেখো।",
+          "ans": "H₂S₂O₇ (পাইরোসালফিউরিক অ্যাসিড)।",
+          "keywords": [
+            "H2S2O7",
+            "H₂S₂O₇",
+            "পাইরোসালফিউরিক"
+          ],
+          "exp": "স্পর্শ পদ্ধতিতে গাঢ় H₂SO₄-এ SO₃ শোষিত করে ওলিয়াম পাওয়া যায়।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_psc_s13",
+          "chapter": "অধ্যায় ৮.৬: জৈব রসায়ন (Organic Chemistry)",
+          "q": "কার্বক্সিলিক অ্যাসিডের কার্যকরী মূলকের সংকেত কী?",
+          "ans": "-COOH",
+          "keywords": [
+            "COOH",
+            "-COOH",
+            "কার্বক্সিল"
+          ],
+          "exp": "যেমন অ্যাসিটিক অ্যাসিড (CH₃COOH)।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_psc_s14",
+          "chapter": "অধ্যায় ৮.৬: জৈব রসায়ন (Organic Chemistry)",
+          "q": "PVC-এর মনোমারের নাম কী?",
+          "ans": "ভিনাইল ক্লোরাইড (CH₂=CHCl)।",
+          "keywords": [
+            "ভিনাইল",
+            "vinyl"
+          ],
+          "exp": "ভিনাইল ক্লোরাইডের বহুলীভবনে পলিভিনাইল ক্লোরাইড (PVC) তৈরি হয়।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_psc_s15",
+          "chapter": "অধ্যায় ৬: চলতড়িৎ (Current Electricity)",
+          "q": "ডায়নামোতে কোন শক্তি কোন শক্তিতে রূপান্তরিত হয়?",
+          "ans": "যান্ত্রিক শক্তি তড়িৎ শক্তিতে রূপান্তরিত হয়।",
+          "keywords": [
+            "যান্ত্রিক",
+            "তড়িৎ"
+          ],
+          "exp": "ফ্যারাডের তড়িৎচুম্বকীয় আবেশ নীতিতে ডায়নামো কাজ করে।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_psc_s16",
+          "chapter": "অধ্যায় ৩: রাসায়নিক গণনা",
+          "q": "বাষ্পঘনত্ব (D) ও আণবিক গুরুত্ব (M)-এর সম্পর্কটি লেখো।",
+          "ans": "M = 2D",
+          "keywords": [
+            "M=2D",
+            "2D",
+            "M = 2D"
+          ],
+          "exp": "আণবিক ভর বাষ্পঘনত্বের দ্বিগুণ।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_psc_s17",
+          "chapter": "অধ্যায় ৮.৩: তড়িৎপ্রবাহ ও রাসায়নিক বিক্রিয়া",
+          "q": "তড়িৎ লেপনের (Electroplating) সময় যে ধাতুর প্রলেপ দিতে হবে তাকে কোন তড়িৎদ্বার হিসেবে রাখা হয়?",
+          "ans": "অ্যানোড (Anode) হিসেবে।",
+          "keywords": [
+            "অ্যানোড",
+            "anode"
+          ],
+          "exp": "যার ওপর প্রলেপ দিতে হবে তাকে ক্যাথোড এবং যে ধাতুর প্রলেপ দেব তাকে অ্যানোড করা হয়।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_psc_s18",
+          "chapter": "অধ্যায় ৮.৩: তড়িৎপ্রবাহ ও রাসায়নিক বিক্রিয়া",
+          "q": "বিশুদ্ধ জলে সামান্য সালফিউরিক অ্যাসিড মেশানো হয় কেন?",
+          "ans": "জলের তড়িৎ পরিবাহিতা বৃদ্ধি করার জন্য।",
+          "keywords": [
+            "পরিবাহিতা",
+            "আয়ন"
+          ],
+          "exp": "বিশুদ্ধ জল তড়িতের কুপরিবাহী, সামান্য অ্যাসিড আয়ন বৃদ্ধি করে।",
+          "subject": "ভৌত বিজ্ঞান",
+          "type": "SAQ"
+        }
+      ],
+      "subject": "ভৌত বিজ্ঞান",
+      "subjectAliases": [
+        "ভৌত বিজ্ঞান",
+        "ভৌতবিজ্ঞান",
+        "physical_science",
+        "PSC"
+      ]
+    },
+    "life_science": {
+      "bankCapacity": 1000,
+      "officialChapters": [
+        "অধ্যায় ১: জীবজগতে নিয়ন্ত্রণ ও সমন্বয়",
+        "অধ্যায় ২: জীবনের প্রবহমানতা",
+        "অধ্যায় ৩: বংশগতি এবং কয়েকটি সাধারণ জিনগত রোগ",
+        "অধ্যায় ৪: অভিব্যক্তি ও অভিযোজন",
+        "অধ্যায় ৫: পরিবেশ, তার সম্পদ এবং তাদের সংরক্ষণ"
+      ],
+      "mcq": [
+        {
+          "id": "sm_lsc_m01",
+          "chapter": "অধ্যায় ১: জীবজগতে নিয়ন্ত্রণ ও সমন্বয়",
+          "q": "লজ্জাবতী লতার পাতা স্পর্শ করলে মুদে যায়—এটি কোন প্রকারের চলন?",
+          "options": [
+            "ফোটোন্যাস্টিক",
+            "সিসমোন্যাস্টিক",
+            "থার্মোন্যাস্টিক",
+            "কেমোন্যাস্টিক"
+          ],
+          "ans": 1,
+          "exp": "স্পর্শ বা আঘাতের প্রভাবে রসস্ফীতি চাপের পরিবর্তনে সিসমোন্যাস্টিক চলন ঘটে।",
+          "subject": "জীবন বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_lsc_m02",
+          "chapter": "অধ্যায় ১: জীবজগতে নিয়ন্ত্রণ ও সমন্বয়",
+          "q": "কোন উদ্ভিদ হরমোন বীজের সুপ্তাবস্থা ভঙ্গ করে ও পর্বমধ্যের দৈর্ঘ্য বাড়ায়?",
+          "options": [
+            "অক্সিন",
+            "জিব্বেরেলিন",
+            "সাইটোকাইনিন",
+            "ইথিলিন"
+          ],
+          "ans": 1,
+          "exp": "জিব্বেরেলিন (GA) বীজের অঙ্কুরোদ্গম ঘটায় ও খর্বাকার উদ্ভিদের দৈর্ঘ্য বৃদ্ধি করে।",
+          "subject": "জীবন বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_lsc_m03",
+          "chapter": "অধ্যায় ১: জীবজগতে নিয়ন্ত্রণ ও সমন্বয়",
+          "q": "নিচের কোনটি একটি কৃত্রিম (সংশ্লেষিত) অক্সিন?",
+          "options": [
+            "IAA",
+            "NAA",
+            "GA₃",
+            "ABA"
+          ],
+          "ans": 1,
+          "exp": "NAA, IBA এবং 2,4-D হলো কৃত্রিম অক্সিন; IAA হলো প্রাকৃতিক অক্সিন।",
+          "subject": "জীবন বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_lsc_m04",
+          "chapter": "অধ্যায় ১: জীবজগতে নিয়ন্ত্রণ ও সমন্বয়",
+          "q": "কোন গ্রন্থিকে ‘প্রভুগ্রন্থি’ (Master Gland) বলা হয়?",
+          "options": [
+            "থাইরয়েড",
+            "পিটুইটারি",
+            "অ্যাড্রিনাল",
+            "অগ্ন্যাশয়"
+          ],
+          "ans": 1,
+          "exp": "পিটুইটারি গ্রন্থি নিঃসৃত ট্রপিক হরমোন অন্যান্য অন্তঃক্ষরা গ্রন্থির ক্ষরণ নিয়ন্ত্রণ করে।",
+          "subject": "জীবন বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_lsc_m05",
+          "chapter": "অধ্যায় ১: জীবজগতে নিয়ন্ত্রণ ও সমন্বয়",
+          "q": "রক্তে শর্করার পরিমাণ কমিয়ে ডায়াবেটিস মেলিটাস নিয়ন্ত্রণ করে কোন হরমোন?",
+          "options": [
+            "গ্লুকাগন",
+            "ইনসুলিন",
+            "থাইরক্সিন",
+            "অ্যাড্রিনালিন"
+          ],
+          "ans": 1,
+          "exp": "অগ্ন্যাশয়ের আইলেটস অব ল্যাঙ্গারহ্যান্স-এর বিটা (β) কোষ থেকে ইনসুলিন ক্ষরিত হয়।",
+          "subject": "জীবন বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_lsc_m06",
+          "chapter": "অধ্যায় ১: জীবজগতে নিয়ন্ত্রণ ও সমন্বয়",
+          "q": "মানব মস্তিষ্কের কোন অংশ দেহের ভারসাম্য নিয়ন্ত্রণ করে?",
+          "options": [
+            "সেরিব্রাম",
+            "সেরিবেলাম (লঘুমস্তিষ্ক)",
+            "মেডালা অবলংগাটা",
+            "থ্যালামাস"
+          ],
+          "ans": 1,
+          "exp": "পশ্চাৎ মস্তিষ্কের সেরিবেলাম দেহের ভঙ্গি ও ভারসাম্য রক্ষা করে।",
+          "subject": "জীবন বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_lsc_m07",
+          "chapter": "অধ্যায় ১: জীবজগতে নিয়ন্ত্রণ ও সমন্বয়",
+          "q": "দুটি নিউরোনের সংযোগস্থলকে কী বলা হয়?",
+          "options": [
+            "অ্যাক্সন",
+            "সাইন্যাপস (প্রান্তসন্নিকর্ষ)",
+            "ডেনড্রন",
+            "মায়েলিন সিদ"
+          ],
+          "ans": 1,
+          "exp": "সাইন্যাপসের মধ্য দিয়ে নিউরোট্রান্সমিটারের সাহায্যে স্নায়ুস্পন্দন বাহিত হয়।",
+          "subject": "জীবন বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_lsc_m08",
+          "chapter": "অধ্যায় ২: জীবনের প্রবহমানতা",
+          "q": "DNA-তে অ্যাডেনিনের (A) পরিপূরক নাইট্রোজেন ক্ষারক কোনটি?",
+          "options": [
+            "গুয়ানিন (G)",
+            "সাইটোসিন (C)",
+            "থাইমিন (T)",
+            "ইউরাসিল (U)"
+          ],
+          "ans": 2,
+          "exp": "DNA-তে A=T (দুটি H-বন্ধন) এবং G≡C (তিনটি H-বন্ধন) জোড় বাঁধে।",
+          "subject": "জীবন বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_lsc_m09",
+          "chapter": "অধ্যায় ২: জীবনের প্রবহমানতা",
+          "q": "মাইটোসিস কোষ বিভাজনের কোন দশায় ক্রোমোজোমগুলি বিষুব অঞ্চলে সজ্জিত হয়?",
+          "options": [
+            "প্রোফেজ",
+            "মেটাফেজ",
+            "অ্যানাফেজ",
+            "টেলোফেজ"
+          ],
+          "ans": 1,
+          "exp": "মেটাফেজ দশায় ক্রোমোজোমগুলি সবচেয়ে স্পষ্ট দেখা যায় এবং মেটাফেজ প্লেট গঠন করে।",
+          "subject": "জীবন বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_lsc_m10",
+          "chapter": "অধ্যায় ২: জীবনের প্রবহমানতা",
+          "q": "ইস্ট (Yeast)-এর অযৌন জনন কোন পদ্ধতিতে ঘটে?",
+          "options": [
+            "বিভাজন",
+            "কোরকোদ্গম (Budding)",
+            "পুনরুৎপাদন",
+            "খণ্ডীভবন"
+          ],
+          "ans": 1,
+          "exp": "ইস্ট ও হাইড্রাতে কোরকোদ্গম বা বাডিং পদ্ধতিতে অযৌন জনন সম্পন্ন হয়।",
+          "subject": "জীবন বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_lsc_m11",
+          "chapter": "অধ্যায় ৩: বংশগতি এবং কয়েকটি সাধারণ জিনগত রোগ",
+          "q": "মেন্ডেলের একসংকর জননের F₂ জনুর ফিনোটাইপিক অনুপাত কত?",
+          "options": [
+            "1 : 2 : 1",
+            "3 : 1",
+            "9 : 3 : 3 : 1",
+            "2 : 1"
+          ],
+          "ans": 1,
+          "exp": "একসংকর জননে F₂ ফিনোটাইপ অনুপাত 3 : 1 এবং জিনোটাইপ অনুপাত 1 : 2 : 1।",
+          "subject": "জীবন বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_lsc_m12",
+          "chapter": "অধ্যায় ৩: বংশগতি এবং কয়েকটি সাধারণ জিনগত রোগ",
+          "q": "নিচের কোনটি অটোজোমাল প্রচ্ছন্ন জিনঘটিত রোগ?",
+          "options": [
+            "হিমোফিলিয়া",
+            "বর্ণান্ধতা",
+            "থ্যালাসেমিয়া",
+            "ম্যালেরিয়া"
+          ],
+          "ans": 2,
+          "exp": "থ্যালাসেমিয়া অটোজোমবাহিত; হিমোফিলিয়া ও বর্ণান্ধতা X-ক্রোমোজোমবাহিত রোগ।",
+          "subject": "জীবন বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_lsc_m13",
+          "chapter": "অধ্যায় ৪: অভিব্যক্তি ও অভিযোজন",
+          "q": "‘প্রাকৃতিক নির্বাচনবাদ’ (Natural Selection) তত্ত্বের প্রবক্তা কে?",
+          "options": [
+            "ল্যামার্ক",
+            "চার্লস ডারউইন",
+            "হুগো দ্য ভ্রিস",
+            "মেন্ডেল"
+          ],
+          "ans": 1,
+          "exp": "ডারউইন তাঁর ‘On the Origin of Species’ (1859) গ্রন্থে এই তত্ত্ব প্রকাশ করেন।",
+          "subject": "জীবন বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_lsc_m14",
+          "chapter": "অধ্যায় ৪: অভিব্যক্তি ও অভিযোজন",
+          "q": "ঘোড়ার প্রাচীনতম আদি পূর্বপুরুষ কোনটি?",
+          "options": [
+            "ইক্যুয়াস",
+            "মেসোহিপ্পাস",
+            "ইওহিপ্পাস",
+            "প্লায়োহিপ্পাস"
+          ],
+          "ans": 2,
+          "exp": "ইওসিন যুগের ইওহিপ্পাস (Eohippus) হলো ঘোড়ার আদি পূর্বপুরুষ।",
+          "subject": "জীবন বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_lsc_m15",
+          "chapter": "অধ্যায় ৪: অভিব্যক্তি ও অভিযোজন",
+          "q": "পায়রার দেহে বায়ুথলির (Air Sacs) সংখ্যা কয়টি?",
+          "options": [
+            "৫টি",
+            "৭টি",
+            "৯টি",
+            "১১টি"
+          ],
+          "ans": 2,
+          "exp": "খেচর অভিযোজনের জন্য পায়রার ফুসফুসের সঙ্গে ৯টি বায়ুথলি যুক্ত থাকে।",
+          "subject": "জীবন বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_lsc_m16",
+          "chapter": "অধ্যায় ৪: অভিব্যক্তি ও অভিযোজন",
+          "q": "উটের লোহিত রক্তকণিকার (RBC) আকৃতি কেমন?",
+          "options": [
+            "গোলাকার",
+            "ডিম্বাকার ও নিউক্লিয়াসবিহীন",
+            "কাস্তে আকৃতির",
+            "অনিয়মিত"
+          ],
+          "ans": 1,
+          "exp": "ডিম্বাকার হওয়ায় জলশূন্য অবস্থাতেও উটের RBC সহজে রক্তবাহের মধ্য দিয়ে প্রবাহিত হয়।",
+          "subject": "জীবন বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_lsc_m17",
+          "chapter": "অধ্যায় ৫: পরিবেশ, তার সম্পদ এবং তাদের সংরক্ষণ",
+          "q": "নাইট্রোজেন চক্রে কোন ব্যাকটেরিয়া নাইট্রেটকে মুক্ত নাইট্রোজেনে পরিণত করে?",
+          "options": [
+            "রাইজোবিয়াম",
+            "নাইট্রোসোমোনাস",
+            "সিউডোমোনাস (Pseudomonas)",
+            "অ্যাজোটোব্যাক্টর"
+          ],
+          "ans": 2,
+          "exp": "সিউডোমোনাস ও থায়োব্যাসিলাস হলো ডিনাইট্রিফাইং ব্যাকটেরিয়া।",
+          "subject": "জীবন বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_lsc_m18",
+          "chapter": "অধ্যায় ৫: পরিবেশ, তার সম্পদ এবং তাদের সংরক্ষণ",
+          "q": "কোন দূষণের ফলে জলাশয়ে ইউট্রোফিকেশন (অ্যালগাল ব্লুম) ঘটে?",
+          "options": [
+            "বায়ু দূষণ",
+            "জল দূষণ (ফসফেট ও নাইট্রেট)",
+            "শব্দ দূষণ",
+            "তেজস্ক্রিয় দূষণ"
+          ],
+          "ans": 1,
+          "exp": "ফসফেটসমৃদ্ধ ডিটারজেন্ট ও সার জলে মিশে শৈবালের অতিরিক্ত বৃদ্ধি ঘটায়।",
+          "subject": "জীবন বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_lsc_m19",
+          "chapter": "অধ্যায় ৫: পরিবেশ, তার সম্পদ এবং তাদের সংরক্ষণ",
+          "q": "পশ্চিমবঙ্গের সুন্দরবন কোন ধরনের সংরক্ষিত অঞ্চল?",
+          "options": [
+            "বায়োস্ফিয়ার রিজার্ভ",
+            "শুধুমাত্র চিড়িয়াখানা",
+            "বোটানিক্যাল গার্ডেন",
+            "ক্রায়োসংরক্ষণ"
+          ],
+          "ans": 0,
+          "exp": "সুন্দরবন একটি ইউনেস্কো বিশ্ব ঐতিহ্যবাহী বায়োস্ফিয়ার রিজার্ভ ও ব্যাঘ্র প্রকল্প।",
+          "subject": "জীবন বিজ্ঞান",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_lsc_m20",
+          "chapter": "অধ্যায় ৫: পরিবেশ, তার সম্পদ এবং তাদের সংরক্ষণ",
+          "q": "নিচের কোনটি এক্স-সিটু (Ex-situ) সংরক্ষণের উদাহরণ?",
+          "options": [
+            "জাতীয় উদ্যান",
+            "অভয়ারণ্য",
+            "বোটানিক্যাল গার্ডেন ও ক্রায়োসংরক্ষণ",
+            "বায়োস্ফিয়ার রিজার্ভ"
+          ],
+          "ans": 2,
+          "exp": "প্রাকৃতিক বাসস্থানের বাইরে সংরক্ষণকে এক্স-সিটু সংরক্ষণ বলে।",
+          "subject": "জীবন বিজ্ঞান",
+          "type": "MCQ"
+        }
+      ],
+      "saq": [
+        {
+          "id": "sm_lsc_s01",
+          "chapter": "অধ্যায় ১: জীবজগতে নিয়ন্ত্রণ ও সমন্বয়",
+          "q": "ডাবের জলে কোন উদ্ভিদ হরমোন প্রচুর পরিমাণে থাকে?",
+          "ans": "সাইটোকাইনিন (কাইনিন)।",
+          "keywords": [
+            "সাইটোকাইনিন",
+            "কাইনিন",
+            "cytokinin"
+          ],
+          "exp": "সাইটোকাইনিন কোষ বিভাজনে সাহায্য করে ও পত্রমোচন বিলম্বিত করে।",
+          "subject": "জীবন বিজ্ঞান",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_lsc_s02",
+          "chapter": "অধ্যায় ১: জীবজগতে নিয়ন্ত্রণ ও সমন্বয়",
+          "q": "কোন হরমোনকে ‘জরুরীকালীন হরমোন’ (Emergency Hormone) বলে?",
+          "ans": "অ্যাড্রিনালিন হরমোন।",
+          "keywords": [
+            "অ্যাড্রিনালিন",
+            "adrenaline"
+          ],
+          "exp": "ভয়, রাগ বা উত্তেজনায় অ্যাড্রিনাল মেডালা থেকে এটি ক্ষরিত হয়।",
+          "subject": "জীবন বিজ্ঞান",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_lsc_s03",
+          "chapter": "অধ্যায় ১: জীবজগতে নিয়ন্ত্রণ ও সমন্বয়",
+          "q": "মানুষের চোখের আলোকসুবেদী স্তরটির নাম কী?",
+          "ans": "রেটিনা (অক্ষিপট)।",
+          "keywords": [
+            "রেটিনা",
+            "অক্ষিপট",
+            "retina"
+          ],
+          "exp": "রেটিনায় রড ও কোণ কোষ উপস্থিত থাকে।",
+          "subject": "জীবন বিজ্ঞান",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_lsc_s04",
+          "chapter": "অধ্যায় ২: জীবনের প্রবহমানতা",
+          "q": "কোন কোষ বিভাজনকে ‘হ্রাস বিভাজন’ বলা হয়?",
+          "ans": "মিয়োসিস (Meiosis)।",
+          "keywords": [
+            "মিয়োসিস",
+            "meiosis"
+          ],
+          "exp": "মিয়োসিসে অপত্য কোষের ক্রোমোজোম সংখ্যা মাতৃকোষের অর্ধেক (n) হয়ে যায়।",
+          "subject": "জীবন বিজ্ঞান",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_lsc_s05",
+          "chapter": "অধ্যায় ২: জীবনের প্রবহমানতা",
+          "q": "মানুষের দেহকোষে মোট অটোজোমের সংখ্যা কয়টি?",
+          "ans": "৪৪টি (২২ জোড়া)।",
+          "keywords": [
+            "44",
+            "৪৪",
+            "২২ জোড়া",
+            "22"
+          ],
+          "exp": "মোট ৪৬টি ক্রোমোজোমের মধ্যে ৪৪টি অটোজোম ও ২টি সেক্স ক্রোমোজোম।",
+          "subject": "জীবন বিজ্ঞান",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_lsc_s06",
+          "chapter": "অধ্যায় ২: জীবনের প্রবহমানতা",
+          "q": "পাথরকুচি পাতায় কোন প্রকারের অঙ্গজ জনন দেখা যায়?",
+          "ans": "পত্রজ মুকুলের সাহায্যে প্রাকৃতিক অঙ্গজ জনন।",
+          "keywords": [
+            "পত্রজ",
+            "মুকুল",
+            "অঙ্গজ"
+          ],
+          "exp": "পাথরকুচির পাতার কিনারা থেকে অস্থানিক মুকুল ও মূল সৃষ্টি হয়।",
+          "subject": "জীবন বিজ্ঞান",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_lsc_s07",
+          "chapter": "অধ্যায় ৩: বংশগতি এবং কয়েকটি সাধারণ জিনগত রোগ",
+          "q": "মেন্ডেল তাঁর বংশগতি পরীক্ষার জন্য কোন উদ্ভিদ নির্বাচন করেছিলেন?",
+          "ans": "মটর গাছ (Pisum sativum)।",
+          "keywords": [
+            "মটর",
+            "pisum"
+          ],
+          "exp": "স্বল্প জীবনকাল ও ৭ জোড়া বিপরীত বৈশিষ্ট্যের জন্য মটর গাছ সেরা ছিল।",
+          "subject": "জীবন বিজ্ঞান",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_lsc_s08",
+          "chapter": "অধ্যায় ৩: বংশগতি এবং কয়েকটি সাধারণ জিনগত রোগ",
+          "q": "দ্বিসংকর জননের F₂ জনুর ফিনোটাইপিক অনুপাত লেখো।",
+          "ans": "9 : 3 : 3 : 1",
+          "keywords": [
+            "9:3:3:1",
+            "9 : 3 : 3 : 1",
+            "৯:৩:৩:১"
+          ],
+          "exp": "স্বাধীন বিন্যাস সূত্র থেকে এই অনুপাত পাওয়া যায়।",
+          "subject": "জীবন বিজ্ঞান",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_lsc_s09",
+          "chapter": "অধ্যায় ৪: অভিব্যক্তি ও অভিযোজন",
+          "q": "মানুষের একটি নিষ্ক্রিয় অঙ্গের (Vestigial Organ) নাম লেখো।",
+          "ans": "ভার্মিফর্ম অ্যাপেনডিক্স (বা কক্সিস)।",
+          "keywords": [
+            "অ্যাপেনডিক্স",
+            "appendix",
+            "কক্সিস"
+          ],
+          "exp": "অ্যাপেনডিক্স মানুষের পৌষ্টিকতন্ত্রে অবস্থিত নিষ্ক্রিয় অঙ্গ।",
+          "subject": "জীবন বিজ্ঞান",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_lsc_s10",
+          "chapter": "অধ্যায় ৪: অভিব্যক্তি ও অভিযোজন",
+          "q": "মিলার ও উরে তাঁদের পরীক্ষায় কোন কোন গ্যাস ব্যবহার করেছিলেন?",
+          "ans": "মিথেন (CH₄), অ্যামোনিয়া (NH₃) ও হাইড্রোজেন (H₂) ২:১:২ অনুপাতে।",
+          "keywords": [
+            "মিথেন",
+            "অ্যামোনিয়া",
+            "হাইড্রোজেন",
+            "CH4"
+          ],
+          "exp": "এই পরীক্ষায় কৃত্রিমভাবে অ্যামিনো অ্যাসিড সংশ্লেষিত হয়।",
+          "subject": "জীবন বিজ্ঞান",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_lsc_s11",
+          "chapter": "অধ্যায় ৪: অভিব্যক্তি ও অভিযোজন",
+          "q": "সুন্দরী গাছের শ্বাসমূলে (Pneumatophore) অবস্থিত ছিদ্রের নাম কী?",
+          "ans": "লেন্টিসেল বা শ্বাসছিদ্র।",
+          "keywords": [
+            "লেন্টিসেল",
+            "শ্বাসছিদ্র"
+          ],
+          "exp": "লবণাক্ত কাদামাটিতে অক্সিজেন গ্রহণের জন্য শ্বাসমূল মাটির ওপরে উঠে আসে।",
+          "subject": "জীবন বিজ্ঞান",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_lsc_s12",
+          "chapter": "অধ্যায় ৪: অভিব্যক্তি ও অভিযোজন",
+          "q": "মৌমাছির ওয়াগল (Waggle) নৃত্যের আকৃতি কোন ইংরেজি অক্ষরের মতো?",
+          "ans": "ইংরেজি ‘8’ সংখ্যার মতো।",
+          "keywords": [
+            "8",
+            "৮",
+            "আট"
+          ],
+          "exp": "খাদ্যের উৎস ১০০ মিটারের বেশি দূরে থাকলে মৌমাছি ওয়াগল নৃত্য করে।",
+          "subject": "জীবন বিজ্ঞান",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_lsc_s13",
+          "chapter": "অধ্যায় ৫: পরিবেশ, তার সম্পদ এবং তাদের সংরক্ষণ",
+          "q": "SPM-এর পুরো নাম কী?",
+          "ans": "Suspended Particulate Matter।",
+          "keywords": [
+            "suspended",
+            "particulate"
+          ],
+          "exp": "বায়ুতে ভাসমান সূক্ষ্ম ধূলিকণা ও ধোঁয়ার কণা যা শ্বাসরোগ ঘটায়।",
+          "subject": "জীবন বিজ্ঞান",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_lsc_s14",
+          "chapter": "অধ্যায় ৫: পরিবেশ, তার সম্পদ এবং তাদের সংরক্ষণ",
+          "q": "পশ্চিমবঙ্গে একশৃঙ্গ গণ্ডার সংরক্ষণের জন্য বিখ্যাত দুটি অভয়ারণ্যের একটির নাম লেখো।",
+          "ans": "জলদাপাড়া বা গোরুমারা জাতীয় উদ্যান।",
+          "keywords": [
+            "জলদাপাড়া",
+            "গোরুমারা",
+            "jaldapara"
+          ],
+          "exp": "উত্তরবঙ্গের জলদাপাড়া ও গোরুমারা একশৃঙ্গ গণ্ডারের প্রধান আবাস।",
+          "subject": "জীবন বিজ্ঞান",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_lsc_s15",
+          "chapter": "অধ্যায় ৫: পরিবেশ, তার সম্পদ এবং তাদের সংরক্ষণ",
+          "q": "JFM (Joint Forest Management) পশ্চিমবঙ্গের কোন জেলায় প্রথম শুরু হয়?",
+          "ans": "পশ্চিম মেদিনীপুর জেলার আরাবাড়ি অরণ্যে (১৯৭১ সালে)।",
+          "keywords": [
+            "আরাবাড়ি",
+            "মেদিনীপুর",
+            "arabari"
+          ],
+          "exp": "ড. অজিত কুমার ব্যানার্জির উদ্যোগে আরাবাড়িতে JFM সূচিত হয়।",
+          "subject": "জীবন বিজ্ঞান",
+          "type": "SAQ"
+        }
+      ],
+      "subject": "জীবন বিজ্ঞান",
+      "subjectAliases": [
+        "জীবন বিজ্ঞান",
+        "জীবনবিজ্ঞান",
+        "life_science",
+        "LSC"
+      ]
+    },
+    "history": {
+      "bankCapacity": 1000,
+      "officialChapters": [
+        "অধ্যায় ১: ইতিহাসের ধারণা",
+        "অধ্যায় ২: সংস্কার — বৈশিষ্ট্য ও পর্যালোচনা",
+        "অধ্যায় ৩: প্রতিরোধ ও বিদ্রোহ — বৈশিষ্ট্য ও বিশ্লেষণ",
+        "অধ্যায় ৪: সংঘবদ্ধতার গোড়ার কথা — বৈশিষ্ট্য ও বিশ্লেষণ",
+        "অধ্যায় ৫: বিকল্প চিন্তা ও উদ্যোগ — বৈশিষ্ট্য ও পর্যালোচনা",
+        "অধ্যায় ৬: বিশ শতকের ভারতে কৃষক, শ্রমিক ও বামপন্থী আন্দোলন",
+        "অধ্যায় ৭: বিশ শতকের ভারতে নারী, ছাত্র ও প্রান্তিক জনগোষ্ঠীর আন্দোলন",
+        "অধ্যায় ৮: উত্তর-ঔপনিবেশিক ভারত (১৯৪৭-১৯৬৪)",
+        "ইতিহাস ম্যাপ পয়েন্টিং (Madhyamik Map Pointing — ৪ নম্বর)"
+      ],
+      "mcq": [
+        {
+          "id": "sm_his_m01",
+          "chapter": "অধ্যায় ১: ইতিহাসের ধারণা",
+          "q": "ভারতে নিম্নবর্গের ইতিহাস চর্চার (Subaltern Studies) জনক কাকে বলা হয়?",
+          "options": [
+            "রমেশচন্দ্র মজুমদার",
+            "রণজিৎ গুহ",
+            "ইরফান হাবিব",
+            "বিপান চন্দ্র"
+          ],
+          "ans": 1,
+          "exp": "রণজিৎ গুহ ১৯৮২ সালে সাবঅল্টার্ন স্টাডিজ ধারার সূচনা করেন।",
+          "subject": "ইতিহাস",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_his_m02",
+          "chapter": "অধ্যায় ১: ইতিহাসের ধারণা",
+          "q": "‘সোমপ্রকাশ’ পত্রিকার সম্পাদক কে ছিলেন?",
+          "options": [
+            "ঈশ্বরচন্দ্র বিদ্যাসাগর",
+            "দ্বারকানাথ বিদ্যাভূষণ",
+            "হরিশচন্দ্র মুখোপাধ্যায়",
+            "বঙ্কিমচন্দ্র চট্টোপাধ্যায়"
+          ],
+          "ans": 1,
+          "exp": "১৮৫৮ সালে বিদ্যাসাগরের অনুপ্রেরণায় দ্বারকানাথ বিদ্যাভূষণ ‘সোমপ্রকাশ’ প্রকাশ করেন।",
+          "subject": "ইতিহাস",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_his_m03",
+          "chapter": "অধ্যায় ২: সংস্কার — বৈশিষ্ট্য ও পর্যালোচনা",
+          "q": "‘বামাবোধিনী’ পত্রিকার প্রথম সম্পাদক কে ছিলেন?",
+          "options": [
+            "উমেশচন্দ্র দত্ত",
+            "কেশবচন্দ্র সেন",
+            "দেবেন্দ্রনাথ ঠাকুর",
+            "অক্ষয়কুমার দত্ত"
+          ],
+          "ans": 0,
+          "exp": "১৮৬৩ সালে নারীশিক্ষা ও কল্যাণের উদ্দেশ্যে উমেশচন্দ্র দত্ত এটি প্রকাশ করেন।",
+          "subject": "ইতিহাস",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_his_m04",
+          "chapter": "অধ্যায় ২: সংস্কার — বৈশিষ্ট্য ও পর্যালোচনা",
+          "q": "কলকাতা মেডিকেল কলেজ কত খ্রিস্টাব্দে প্রতিষ্ঠিত হয়?",
+          "options": [
+            "১৮১৭",
+            "১৮৩৫",
+            "১৮৫৭",
+            "১৮৮৫"
+          ],
+          "ans": 1,
+          "exp": "১৮৩৫ সালের ২৮ জানুয়ারি লর্ড উইলিয়াম বেন্টিঙ্কের আমলে এটি প্রতিষ্ঠিত হয়।",
+          "subject": "ইতিহাস",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_his_m05",
+          "chapter": "অধ্যায় ২: সংস্কার — বৈশিষ্ট্য ও পর্যালোচনা",
+          "q": "‘হুতোম প্যাঁচার নকশা’ গ্রন্থটির রচয়িতা কে?",
+          "options": [
+            "প্যারীচাঁদ মিত্র",
+            "কালীপ্রসন্ন সিংহ",
+            "দীনবন্ধু মিত্র",
+            "মাইকেল মধুসূদন দত্ত"
+          ],
+          "ans": 1,
+          "exp": "কালীপ্রসন্ন সিংহ উনিশ শতকের কলকাতার বাবু সমাজের ব্যঙ্গচিত্র এতে ফুটিয়ে তোলেন।",
+          "subject": "ইতিহাস",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_his_m06",
+          "chapter": "অধ্যায় ২: সংস্কার — বৈশিষ্ট্য ও পর্যালোচনা",
+          "q": "‘সর্বধর্ম সমন্বয়’-এর আদর্শ প্রচার করেছিলেন —",
+          "options": [
+            "রাজা রামমোহন রায়",
+            "শ্রীরামকৃষ্ণ পরমহংসদেব",
+            "স্বামী দয়ানন্দ সরস্বতী",
+            "ডিরোজিও"
+          ],
+          "ans": 1,
+          "exp": "শ্রীরামকৃষ্ণের বাণী ‘যত মত তত পথ’ সর্বধর্ম সমন্বয়ের মূলমন্ত্র।",
+          "subject": "ইতিহাস",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_his_m07",
+          "chapter": "অধ্যায় ৩: প্রতিরোধ ও বিদ্রোহ — বৈশিষ্ট্য ও বিশ্লেষণ",
+          "q": "সাঁওতাল বিদ্রোহ (হুল) কত খ্রিস্টাব্দে সংঘটিত হয়েছিল?",
+          "options": [
+            "১৮৩১–৩২",
+            "১৮৫৫–৫৬",
+            "১৮৫৭",
+            "১৮৫৯–৬০"
+          ],
+          "ans": 1,
+          "exp": "১৮৫৫ সালে সিধু ও কানুর নেতৃত্বে ভগনাডিহির মাঠে সাঁওতাল বিদ্রোহ শুরু হয়।",
+          "subject": "ইতিহাস",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_his_m08",
+          "chapter": "অধ্যায় ৩: প্রতিরোধ ও বিদ্রোহ — বৈশিষ্ট্য ও বিশ্লেষণ",
+          "q": "‘উলগুলান’ শব্দের অর্থ কী?",
+          "options": [
+            "পবিত্র যুদ্ধ",
+            "ভয়ংকর বিশৃঙ্খলা বা মহাবিদ্রোহ",
+            "জমি দখল",
+            "শান্তিপূর্ণ ধর্মঘট"
+          ],
+          "ans": 1,
+          "exp": "১৮৯৯–১৯০০ সালে বিরসা মুন্ডার নেতৃত্বে মুন্ডা বিদ্রোহ ‘উলগুলান’ নামে পরিচিত।",
+          "subject": "ইতিহাস",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_his_m09",
+          "chapter": "অধ্যায় ৩: প্রতিরোধ ও বিদ্রোহ — বৈশিষ্ট্য ও বিশ্লেষণ",
+          "q": "‘নীলদর্পণ’ নাটকের ইংরেজি অনুবাদ কার নামে প্রকাশিত হয়?",
+          "options": [
+            "দীনবন্ধু মিত্র",
+            "রেভারেন্ড জেমস লং",
+            "মাইকেল মধুসূদন দত্ত",
+            "হরিশচন্দ্র মুখোপাধ্যায়"
+          ],
+          "ans": 1,
+          "exp": "মাইকেল মধুসূদন দত্ত অনুবাদ করলেও প্রকাশক জেমস লং-এর নামে ১৮৬১ সালে প্রকাশিত হয়।",
+          "subject": "ইতিহাস",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_his_m10",
+          "chapter": "অধ্যায় ৪: সংঘবদ্ধতার গোড়ার কথা — বৈশিষ্ট্য ও বিশ্লেষণ",
+          "q": "১৮৫৭ সালের মহাবিদ্রোহকে ‘ভারতের প্রথম স্বাধীনতা যুদ্ধ’ বলেছেন —",
+          "options": [
+            "রমেশচন্দ্র মজুমদার",
+            "বিনায়ক দামোদর সাভারকর",
+            "সুরেন্দ্রনাথ সেন",
+            "ড. তারাচাঁদ"
+          ],
+          "ans": 1,
+          "exp": "ভি. ডি. সাভারকর তাঁর ‘The Indian War of Independence’ গ্রন্থে এই আখ্যা দেন।",
+          "subject": "ইতিহাস",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_his_m11",
+          "chapter": "অধ্যায় ৪: সংঘবদ্ধতার গোড়ার কথা — বৈশিষ্ট্য ও বিশ্লেষণ",
+          "q": "‘ভারতসভা’ (Indian Association) কত সালে প্রতিষ্ঠিত হয়?",
+          "options": [
+            "১৮৩৮",
+            "১৮৫১",
+            "১৮৭৬",
+            "১৮৮৫"
+          ],
+          "ans": 2,
+          "exp": "১৮৭৬ সালের ২৬ জুলাই সুরেন্দ্রনাথ বন্দ্যোপাধ্যায় ও আনন্দমোহন বসু ভারতসভা প্রতিষ্ঠা করেন।",
+          "subject": "ইতিহাস",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_his_m12",
+          "chapter": "অধ্যায় ৪: সংঘবদ্ধতার গোড়ার কথা — বৈশিষ্ট্য ও বিশ্লেষণ",
+          "q": "‘ভারতমাতা’ চিত্রটি কে অঙ্কন করেছিলেন?",
+          "options": [
+            "রবীন্দ্রনাথ ঠাকুর",
+            "অবনীন্দ্রনাথ ঠাকুর",
+            "নন্দলাল বসু",
+            "গগনেন্দ্রনাথ ঠাকুর"
+          ],
+          "ans": 1,
+          "exp": "১৯০৫ সালের বঙ্গভঙ্গ বিরোধী স্বদেশি আন্দোলনের প্রেক্ষাপটে অবনীন্দ্রনাথ এটি আঁকেন।",
+          "subject": "ইতিহাস",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_his_m13",
+          "chapter": "অধ্যায় ৫: বিকল্প চিন্তা ও উদ্যোগ — বৈশিষ্ট্য ও পর্যালোচনা",
+          "q": "বাংলা ভাষায় প্রথম ছাপা বই ‘A Grammar of the Bengal Language’ (১৭৭৮)-এর লেখক কে?",
+          "options": [
+            "উইলিয়াম কেরি",
+            "নাথানিয়েল ব্র্যাসি হ্যালহেড",
+            "চার্লস উইলকিন্স",
+            "পঞ্চানন কর্মকার"
+          ],
+          "ans": 1,
+          "exp": "হ্যালহেড রচিত এই গ্রন্থের বাংলা হরফ নির্মাণ করেন চার্লস উইলকিন্স ও পঞ্চানন কর্মকার।",
+          "subject": "ইতিহাস",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_his_m14",
+          "chapter": "অধ্যায় ৫: বিকল্প চিন্তা ও উদ্যোগ — বৈশিষ্ট্য ও পর্যালোচনা",
+          "q": "‘বেঙ্গল টেকনিক্যাল ইনস্টিটিউট’ (বর্তমান যাদবপুর বিশ্ববিদ্যালয়) কে প্রতিষ্ঠা করেন?",
+          "options": [
+            "তারকনাথ পালিত",
+            "সতীশচন্দ্র মুখোপাধ্যায়",
+            "আশুতোষ মুখোপাধ্যায়",
+            "মহেন্দ্রলাল সরকার"
+          ],
+          "ans": 0,
+          "exp": "১৯০৬ সালে তারকনাথ পালিত কারিগরি শিক্ষার প্রসারে BTI প্রতিষ্ঠা করেন।",
+          "subject": "ইতিহাস",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_his_m15",
+          "chapter": "অধ্যায় ৬: বিশ শতকের ভারতে কৃষক, শ্রমিক ও বামপন্থী আন্দোলন",
+          "q": "‘বারদৌলি সত্যাগ্রহ’ (১৯২৮)-এ নেতৃত্ব দিয়েছিলেন —",
+          "options": [
+            "মহাত্মা গান্ধি",
+            "বল্লভভাই প্যাটেল",
+            "বাবা রামচন্দ্র",
+            "মাদারি পাসি"
+          ],
+          "ans": 1,
+          "exp": "এই আন্দোলনের সাফল্যে বারদৌলির মহিলারা প্যাটেলকে ‘সর্দার’ উপাধি দেন।",
+          "subject": "ইতিহাস",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_his_m16",
+          "chapter": "অধ্যায় ৬: বিশ শতকের ভারতে কৃষক, শ্রমিক ও বামপন্থী আন্দোলন",
+          "q": "‘মিরাট ষড়যন্ত্র মামলা’ (১৯২৯) কাদের বিরুদ্ধে দায়ের করা হয়েছিল?",
+          "options": [
+            "কৃষক নেতাদের",
+            "শ্রমিক ও কমিউনিস্ট নেতাদের",
+            "ছাত্রদের",
+            "সন্ত্রাসবাদীদের"
+          ],
+          "ans": 1,
+          "exp": "ব্রিটিশ সরকার ৩৩ জন বামপন্থী শ্রমিক নেতার বিরুদ্ধে এই মামলা করে।",
+          "subject": "ইতিহাস",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_his_m17",
+          "chapter": "অধ্যায় ৭: বিশ শতকের ভারতে নারী, ছাত্র ও প্রান্তিক জনগোষ্ঠীর আন্দোলন",
+          "q": "‘দীপালি সংঘ’ কে প্রতিষ্ঠা করেন?",
+          "options": [
+            "প্রীতিলতা ওয়াদ্দেদার",
+            "লীলা নাগ (রায়)",
+            "কল্পনা দত্ত",
+            "বীণা দাস"
+          ],
+          "ans": 1,
+          "exp": "১৯২৩ সালে ঢাকায় নারীশিক্ষা ও স্বদেশি চেতনার জন্য লীলা নাগ দীপালি সংঘ গড়েন।",
+          "subject": "ইতিহাস",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_his_m18",
+          "chapter": "অধ্যায় ৭: বিশ শতকের ভারতে নারী, ছাত্র ও প্রান্তিক জনগোষ্ঠীর আন্দোলন",
+          "q": "‘অলিন্দ যুদ্ধ’ (৮ ডিসেম্বর ১৯৩০) কোথায় সংঘটিত হয়েছিল?",
+          "options": [
+            "চট্টগ্রাম অস্ত্রাগারে",
+            "কলকাতার রাইটার্স বিল্ডিংয়ে",
+            "ঢাকা বিশ্ববিদ্যালয়ে",
+            "মেদিনীপুর কোর্টে"
+          ],
+          "ans": 1,
+          "exp": "বিনয়, বাদল ও দীনেশ রাইটার্স বিল্ডিংয়ের অলিন্দে ব্রিটিশ বাহিনীর সঙ্গে লড়াই করেন।",
+          "subject": "ইতিহাস",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_his_m19",
+          "chapter": "অধ্যায় ৮: উত্তর-ঔপনিবেশিক ভারত (১৯৪৭-১৯৬৪)",
+          "q": "ভারতের ‘লৌহমানব’ কাকে বলা হয়?",
+          "options": [
+            "জওহরলাল নেহরু",
+            "সর্দার বল্লভভাই প্যাটেল",
+            "সুভাষচন্দ্র বসু",
+            "বি. আর. আম্বেদকর"
+          ],
+          "ans": 1,
+          "exp": "৫৬০টির বেশি দেশীয় রাজ্যকে ভারতভুক্ত করার অসামান্য কৃতিত্বের জন্য তিনি ‘লৌহমানব’।",
+          "subject": "ইতিহাস",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_his_m20",
+          "chapter": "অধ্যায় ৮: উত্তর-ঔপনিবেশিক ভারত (১৯৪৭-১৯৬৪)",
+          "q": "ভাষাভিত্তিক প্রথম গঠিত ভারতীয় রাজ্য কোনটি?",
+          "options": [
+            "পশ্চিমবঙ্গ",
+            "অন্ধ্রপ্রদেশ",
+            "মহারাষ্ট্র",
+            "গুজরাট"
+          ],
+          "ans": 1,
+          "exp": "পট্টি শ্রীরামালুর অনশন ও আন্দোলনের পর ১৯৫৩ সালে অন্ধ্রপ্রদেশ গঠিত হয়।",
+          "subject": "ইতিহাস",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_his_m21",
+          "chapter": "ইতিহাস ম্যাপ পয়েন্টিং (Madhyamik Map Pointing — ৪ নম্বর)",
+          "q": "১৮৫৭ সালের মহাবিদ্রোহের অন্যতম প্রধান কেন্দ্র ‘মিরাট’ ভারতের কোন রাজ্যে অবস্থিত?",
+          "options": [
+            "মধ্যপ্রদেশ",
+            "উত্তরপ্রদেশ",
+            "বিহার",
+            "পাঞ্জাব"
+          ],
+          "ans": 1,
+          "exp": "১৮৫৭ সালের ১০ মে উত্তরপ্রদেশের মিরাটে সিপাহি বিদ্রোহের সূচনা হয়েছিল।",
+          "subject": "ইতিহাস",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_his_m22",
+          "chapter": "ইতিহাস ম্যাপ পয়েন্টিং (Madhyamik Map Pointing — ৪ নম্বর)",
+          "q": "১৮৫৫ সালের সাঁওতাল বিদ্রোহ এলাকা ‘দামিন-ই-কোহ’ মানচিত্রে কোন অঞ্চলে চিহ্নিত করা হয়?",
+          "options": [
+            "রাজমহল পাহাড় ও সাঁওতাল পরগনা (ঝাড়খণ্ড-বাংলা সীমান্ত)",
+            "গুজরাট উপকূল",
+            "তামিলনাড়ু",
+            "কাশ্মীর"
+          ],
+          "ans": 0,
+          "exp": "সাঁওতাল বিদ্রোহের কেন্দ্র দামিন-ই-কোহ বর্তমান ঝাড়খণ্ডের রাজমহল-ভাগলপুর অঞ্চলে অবস্থিত।",
+          "subject": "ইতিহাস",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_his_m23",
+          "chapter": "ইতিহাস ম্যাপ পয়েন্টিং (Madhyamik Map Pointing — ৪ নম্বর)",
+          "q": "দেশীয় রাজ্য ‘জুনাগড়’ ভারতের মানচিত্রে কোন রাজ্যে অবস্থিত?",
+          "options": [
+            "মহারাষ্ট্র",
+            "গুজরাট",
+            "রাজস্থান",
+            "অন্ধ্রপ্রদেশ"
+          ],
+          "ans": 1,
+          "exp": "১৯৪৮ সালে গণভোটের মাধ্যমে গুজরাটের সৌরাষ্ট্র অঞ্চলের জুনাগড় ভারতভুক্ত হয়।",
+          "subject": "ইতিহাস",
+          "type": "MCQ"
+        }
+      ],
+      "saq": [
+        {
+          "id": "sm_his_s01",
+          "chapter": "অধ্যায় ১: ইতিহাসের ধারণা",
+          "q": "‘জীবনের ঝরাপাতা’ আত্মজীবনীটি কার লেখা?",
+          "ans": "সরলাদেবী চৌধুরানী।",
+          "keywords": [
+            "সরলাদেবী",
+            "চৌধুরানী"
+          ],
+          "exp": "এটি ‘দেশ’ পত্রিকায় ধারাবাহিকভাবে প্রকাশিত হয়েছিল।",
+          "subject": "ইতিহাস",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_his_s02",
+          "chapter": "অধ্যায় ১: ইতিহাসের ধারণা",
+          "q": "ভারতের প্রথম নির্বাক চলচ্চিত্রটির নাম কী?",
+          "ans": "রাজা হরিশচন্দ্র (১৯১৩, দাদাসাহেব ফালকে)।",
+          "keywords": [
+            "হরিশচন্দ্র",
+            "রাজা হরিশচন্দ্র"
+          ],
+          "exp": "দাদাসাহেব ফালকে পরিচালিত প্রথম ভারতীয় পূর্ণদৈর্ঘ্য নির্বাক ছবি।",
+          "subject": "ইতিহাস",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_his_s03",
+          "chapter": "অধ্যায় ২: সংস্কার — বৈশিষ্ট্য ও পর্যালোচনা",
+          "q": "সতীদাহ প্রথা কত খ্রিস্টাব্দে আইন করে নিষিদ্ধ হয়?",
+          "ans": "১৮২৯ খ্রিস্টাব্দে (লর্ড উইলিয়াম বেন্টিঙ্ক, রেগুলেশন XVII)।",
+          "keywords": [
+            "১৮২৯",
+            "1829"
+          ],
+          "exp": "রাজা রামমোহন রায়ের দীর্ঘ আন্দোলনের ফলে এই আইন পাস হয়।",
+          "subject": "ইতিহাস",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_his_s04",
+          "chapter": "অধ্যায় ২: সংস্কার — বৈশিষ্ট্য ও পর্যালোচনা",
+          "q": "কলকাতা বিশ্ববিদ্যালয়ের প্রথম উপাচার্য কে ছিলেন?",
+          "ans": "স্যার জেমস উইলিয়াম কোলভিল।",
+          "keywords": [
+            "কোলভিল",
+            "colvile"
+          ],
+          "exp": "১৮৫৭ সালের ২৪ জানুয়ারি কলকাতা বিশ্ববিদ্যালয় স্থাপিত হয়।",
+          "subject": "ইতিহাস",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_his_s05",
+          "chapter": "অধ্যায় ৩: প্রতিরোধ ও বিদ্রোহ — বৈশিষ্ট্য ও বিশ্লেষণ",
+          "q": "তিতুমীরের প্রকৃত নাম কী ছিল?",
+          "ans": "মীর নিসার আলি।",
+          "keywords": [
+            "মীর নিসার",
+            "নিসার আলি"
+          ],
+          "exp": "তিনি বারাসত বিদ্রোহে নারকেলবেড়িয়ায় বাঁশের কেল্লা নির্মাণ করেন।",
+          "subject": "ইতিহাস",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_his_s06",
+          "chapter": "অধ্যায় ৩: প্রতিরোধ ও বিদ্রোহ — বৈশিষ্ট্য ও বিশ্লেষণ",
+          "q": "নীল বিদ্রোহের দুজন প্রধান নেতার নাম লেখো।",
+          "ans": "দিগম্বর বিশ্বাস ও বিষ্ণুচরণ বিশ্বাস।",
+          "keywords": [
+            "দিগম্বর",
+            "বিষ্ণুচরণ"
+          ],
+          "exp": "নদিয়ার চৌগাছা গ্রাম থেকে তাঁদের নেতৃত্বে নীল বিদ্রোহ শুরু হয়।",
+          "subject": "ইতিহাস",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_his_s07",
+          "chapter": "অধ্যায় ৪: সংঘবদ্ধতার গোড়ার কথা — বৈশিষ্ট্য ও বিশ্লেষণ",
+          "q": "মহারানির ঘোষণাপত্র কত সালে প্রকাশিত হয়?",
+          "ans": "১৮৫৮ সালের ১ নভেম্বর (লর্ড ক্যানিং এলাহাবাদে পাঠ করেন)।",
+          "keywords": [
+            "১৮৫৮",
+            "1858"
+          ],
+          "exp": "এর ফলে কোম্পানির শাসনের অবসান হয়ে ব্রিটিশ রাজশাসন শুরু হয়।",
+          "subject": "ইতিহাস",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_his_s08",
+          "chapter": "অধ্যায় ৪: সংঘবদ্ধতার গোড়ার কথা — বৈশিষ্ট্য ও বিশ্লেষণ",
+          "q": "‘বর্তমান ভারত’ গ্রন্থটির রচয়িতা কে?",
+          "ans": "স্বামী বিবেকানন্দ।",
+          "keywords": [
+            "বিবেকানন্দ",
+            "স্বামী বিবেকানন্দ"
+          ],
+          "exp": "এটি ‘উদ্বোধন’ পত্রিকায় প্রকাশিত হয়েছিল।",
+          "subject": "ইতিহাস",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_his_s09",
+          "chapter": "অধ্যায় ৫: বিকল্প চিন্তা ও উদ্যোগ — বৈশিষ্ট্য ও পর্যালোচনা",
+          "q": "IACS (ইন্ডিয়ান অ্যাসোসিয়েশন ফর দ্য কালটিভেশন অব সায়েন্স) কে প্রতিষ্ঠা করেন?",
+          "ans": "ড. মহেন্দ্রলাল সরকার (১৮৭৬ সালে)।",
+          "keywords": [
+            "মহেন্দ্রলাল",
+            "সরকার"
+          ],
+          "exp": "এখান থেকেই সি. ভি. রমন পদার্থবিজ্ঞানে নোবেল পুরস্কার পান।",
+          "subject": "ইতিহাস",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_his_s10",
+          "chapter": "অধ্যায় ৫: বিকল্প চিন্তা ও উদ্যোগ — বৈশিষ্ট্য ও পর্যালোচনা",
+          "q": "বিশ্বভারতী বিশ্ববিদ্যালয় কত সালে প্রতিষ্ঠিত হয়?",
+          "ans": "১৯২১ সালে (রবীন্দ্রনাথ ঠাকুর)।",
+          "keywords": [
+            "১৯২১",
+            "1921"
+          ],
+          "exp": "শান্তিনিকেতনে প্রকৃতির কোলে মুক্ত শিক্ষার আদর্শে এটি গড়ে ওঠে।",
+          "subject": "ইতিহাস",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_his_s11",
+          "chapter": "অধ্যায় ৬: বিশ শতকের ভারতে কৃষক, শ্রমিক ও বামপন্থী আন্দোলন",
+          "q": "‘একা আন্দোলন’ কোথায় ও কার নেতৃত্বে হয়েছিল?",
+          "ans": "উত্তরপ্রদেশের অযোধ্যা অঞ্চলে মাদারি পাসির নেতৃত্বে (১৯২১–২২)।",
+          "keywords": [
+            "মাদারি",
+            "পাসি",
+            "অযোধ্যা"
+          ],
+          "exp": "অতিরিক্ত খাজনা আদায়ের বিরুদ্ধে এই কৃষক আন্দোলন ঘটে।",
+          "subject": "ইতিহাস",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_his_s12",
+          "chapter": "অধ্যায় ৬: বিশ শতকের ভারতে কৃষক, শ্রমিক ও বামপন্থী আন্দোলন",
+          "q": "AITUC (নিখিল ভারত ট্রেড ইউনিয়ন কংগ্রেস)-এর প্রথম সভাপতি কে ছিলেন?",
+          "ans": "লালা লাজপত রায় (১৯২০ সালে)।",
+          "keywords": [
+            "লাজপত",
+            "লালা"
+          ],
+          "exp": "১৯২০ সালের ৩১ অক্টোবর বোম্বাইয়ে AITUC প্রতিষ্ঠিত হয়।",
+          "subject": "ইতিহাস",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_his_s13",
+          "chapter": "অধ্যায় ৭: বিশ শতকের ভারতে নারী, ছাত্র ও প্রান্তিক জনগোষ্ঠীর আন্দোলন",
+          "q": "‘রশিদ আলি দিবস’ কবে পালিত হয়েছিল?",
+          "ans": "১৯৪৬ সালের ১২ ফেব্রুয়ারি।",
+          "keywords": [
+            "১২ ফেব্রুয়ারি",
+            "1946",
+            "১৯৪৬"
+          ],
+          "exp": "আজাদ হিন্দ বাহিনীর ক্যাপ্টেন রশিদ আলির কারাদণ্ডের প্রতিবাদে ছাত্ররা এই দিবস পালন করে।",
+          "subject": "ইতিহাস",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_his_s14",
+          "chapter": "অধ্যায় ৭: বিশ শতকের ভারতে নারী, ছাত্র ও প্রান্তিক জনগোষ্ঠীর আন্দোলন",
+          "q": "মাতঙ্গিনী হাজরা কোন আন্দোলনে শহিদ হন?",
+          "ans": "১৯৪২ সালের ভারত ছাড়ো আন্দোলনে (তমলুক থানা অভিযানে)।",
+          "keywords": [
+            "ভারত ছাড়ো",
+            "তমলুক",
+            "১৯৪২",
+            "1942"
+          ],
+          "exp": "তিনি ‘গান্ধি বুড়ি’ নামে পরিচিত ছিলেন।",
+          "subject": "ইতিহাস",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_his_s15",
+          "chapter": "অধ্যায় ৮: উত্তর-ঔপনিবেশিক ভারত (১৯৪৭-১৯৬৪)",
+          "q": "‘ছেড়ে আসা গ্রাম’ স্মৃতিকথাটির লেখক কে?",
+          "ans": "দক্ষিণারঞ্জন বসু।",
+          "keywords": [
+            "দক্ষিণারঞ্জন",
+            "বসু"
+          ],
+          "exp": "দেশভাগের পর উদ্বাস্তু মানুষের বেদনার ছবি এতে ফুটে উঠেছে।",
+          "subject": "ইতিহাস",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_his_s16",
+          "chapter": "ইতিহাস ম্যাপ পয়েন্টিং (Madhyamik Map Pointing — ৪ নম্বর)",
+          "q": "১৮৫৭ সালের মহাবিদ্রোহে ‘ঝাঁসি’ কেন্দ্রের নেতৃত্ব কে দিয়েছিলেন?",
+          "ans": "রানি লক্ষ্মীবাঈ।",
+          "keywords": [
+            "লক্ষ্মীবাঈ",
+            "রানি"
+          ],
+          "exp": "উত্তরপ্রদেশ-মধ্যপ্রদেশ সীমান্তের ঝাঁসি কেন্দ্রের নেত্রী ছিলেন রানি লক্ষ্মীবাঈ।",
+          "subject": "ইতিহাস",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_his_s17",
+          "chapter": "ইতিহাস ম্যাপ পয়েন্টিং (Madhyamik Map Pointing — ৪ নম্বর)",
+          "q": "‘চৌরিচৌরা’ স্থানটি ভারতের কোন রাজ্যে অবস্থিত?",
+          "ans": "উত্তরপ্রদেশের গোরখপুর জেলায়।",
+          "keywords": [
+            "উত্তরপ্রদেশ",
+            "গোরখপুর"
+          ],
+          "exp": "১৯২২ সালের চৌরিচৌরা ঘটনার পর গান্ধীজি অসহযোগ আন্দোলন প্রত্যাহার করেন।",
+          "subject": "ইতিহাস",
+          "type": "SAQ"
+        }
+      ],
+      "subject": "ইতিহাস",
+      "subjectAliases": [
+        "ইতিহাস",
+        "history",
+        "HIS"
+      ]
+    },
+    "geography": {
+      "bankCapacity": 1000,
+      "officialChapters": [
+        "অধ্যায় ১: বহির্জাত প্রক্রিয়া ও তাদের দ্বারা সৃষ্ট ভূমিরূপ",
+        "অধ্যায় ২: বায়ুমণ্ডল (Atmosphere)",
+        "অধ্যায় ৩: বারিমণ্ডল (Hydrosphere)",
+        "অধ্যায় ৪: বর্জ্য ব্যবস্থাপনা (Waste Management)",
+        "অধ্যায় ৫: ভারত — প্রাকৃতিক ও অর্থনৈতিক পরিবেশ",
+        "অধ্যায় ৬: উপগ্রহ চিত্র ও ভূ-বৈচিত্র্যসূচক মানচিত্র",
+        "ভূগোল ম্যাপ পয়েন্টিং (ভারতের মানচিত্র চিহ্নিতকরণ — ১০ নম্বর)"
+      ],
+      "mcq": [
+        {
+          "id": "sm_geo_m01",
+          "chapter": "অধ্যায় ১: বহির্জাত প্রক্রিয়া ও তাদের দ্বারা সৃষ্ট ভূমিরূপ",
+          "q": "যেই প্রক্রিয়ায় ভূমিভাগের উচ্চতা হ্রাস পায় তাকে কী বলে?",
+          "options": [
+            "আরোহণ",
+            "অবরোহণ",
+            "নগ্নীভবন",
+            "পুঞ্জিত ক্ষয়"
+          ],
+          "ans": 1,
+          "exp": "ক্ষয়কার্যের ফলে উঁচু ভূমি নিচু হওয়ার প্রক্রিয়াকে অবরোহণ (Degradation) বলে।",
+          "subject": "ভূগোল",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_geo_m02",
+          "chapter": "অধ্যায় ১: বহির্জাত প্রক্রিয়া ও তাদের দ্বারা সৃষ্ট ভূমিরূপ",
+          "q": "শুষ্ক অঞ্চলে নদীর ক্ষয়কার্যে গঠিত গভীর গিরিখাতকে কী বলে?",
+          "options": [
+            "গিরিখাত",
+            "ক্যানিয়ন",
+            "মন্থকূপ",
+            "প্রপাতকূপ"
+          ],
+          "ans": 1,
+          "exp": "শুষ্ক অঞ্চলে পার্শ্বক্ষয় কম ও নিম্নক্ষয় বেশি হওয়ায় I-আকৃতির ক্যানিয়ন (যেমন গ্র্যান্ড ক্যানিয়ন) গড়ে ওঠে।",
+          "subject": "ভূগোল",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_geo_m03",
+          "chapter": "অধ্যায় ১: বহির্জাত প্রক্রিয়া ও তাদের দ্বারা সৃষ্ট ভূমিরূপ",
+          "q": "হিমবাহের ক্ষয়কার্যে সৃষ্ট আরামকেদারার মতো ভূমিরূপকে কী বলে?",
+          "options": [
+            "এরিত",
+            "সার্ক বা করি",
+            "পিরামিড চূড়া",
+            "ড্রামলিন"
+          ],
+          "ans": 1,
+          "exp": "ফরাসি ভাষায় সার্ক (Cirque) এবং স্কটিশ ভাষায় করি (Corrie) বলে।",
+          "subject": "ভূগোল",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_geo_m04",
+          "chapter": "অধ্যায় ১: বহির্জাত প্রক্রিয়া ও তাদের দ্বারা সৃষ্ট ভূমিরূপ",
+          "q": "‘বাস্কেট অব এগস টপোগ্রাফি’ (ডিমের ঝুড়ি ভূমিরূপ) কোন ভূমিরূপকে বলা হয়?",
+          "options": [
+            "এসকার",
+            "ড্রামলিন",
+            "কেম",
+            "গ্রাবরেখা"
+          ],
+          "ans": 1,
+          "exp": "উল্টানো নৌকা বা চামচের মতো অসংখ্য ড্রামলিন একসাথে থাকলে এমন দেখায়।",
+          "subject": "ভূগোল",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_geo_m05",
+          "chapter": "অধ্যায় ১: বহির্জাত প্রক্রিয়া ও তাদের দ্বারা সৃষ্ট ভূমিরূপ",
+          "q": "অর্ধচন্দ্রাকার বালিয়াড়িকে কী বলে?",
+          "options": [
+            "সিফ বালিয়াড়ি",
+            "বার্খান",
+            "লোয়েস",
+            "ইয়ারদাং"
+          ],
+          "ans": 1,
+          "exp": "বায়ুপ্রবাহের সাথে আড়াআড়িভাবে দুটি শিং-যুক্ত অর্ধচন্দ্রাকার বালিয়াড়ি হলো বার্খান।",
+          "subject": "ভূগোল",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_geo_m06",
+          "chapter": "অধ্যায় ২: বায়ুমণ্ডল (Atmosphere)",
+          "q": "বায়ুমণ্ডলের কোন স্তরে ঝড়-বৃষ্টি, মেঘ ইত্যাদি প্রাকৃতিক ঘটনা ঘটে?",
+          "options": [
+            "ট্রপোস্ফিয়ার",
+            "স্ট্র্যাটোস্ফিয়ার",
+            "মেসোস্ফিয়ার",
+            "এক্সোস্ফিয়ার"
+          ],
+          "ans": 0,
+          "exp": "ক্ষুব্ধমণ্ডল বা ট্রপোস্ফিয়ারে বায়ুমণ্ডলের ৭৫% গ্যাস ও জলীয় বাষ্প থাকে।",
+          "subject": "ভূগোল",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_geo_m07",
+          "chapter": "অধ্যায় ২: বায়ুমণ্ডল (Atmosphere)",
+          "q": "‘গর্জনশীল চল্লিশা’ (Roaring Forties) কোন গোলার্ধে প্রবাহিত হয়?",
+          "options": [
+            "উত্তর গোলার্ধে",
+            "দক্ষিণ গোলার্ধে",
+            "নিরক্ষীয় অঞ্চলে",
+            "মেরু অঞ্চলে"
+          ],
+          "ans": 1,
+          "exp": "দক্ষিণ গোলার্ধে ৪০° দক্ষিণ অক্ষরেখা বরাবর স্থলভাগ কম থাকায় পশ্চিমা বায়ু প্রবল বেগে বয়।",
+          "subject": "ভূগোল",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_geo_m08",
+          "chapter": "অধ্যায় ২: বায়ুমণ্ডল (Atmosphere)",
+          "q": "বৃষ্টিচ্ছায় অঞ্চল কোন ধরনের বৃষ্টিপাতের সঙ্গে যুক্ত?",
+          "options": [
+            "পরিচলন বৃষ্টি",
+            "শৈলোৎক্ষেপ বৃষ্টি",
+            "ঘূর্ণবাত বৃষ্টি",
+            "সীমান্ত বৃষ্টি"
+          ],
+          "ans": 1,
+          "exp": "পর্বতের অনুবাত ঢালে জলীয় বাষ্পহীন বায়ু নামায় বৃষ্টিচ্ছায় অঞ্চল (যেমন শিলং) তৈরি হয়।",
+          "subject": "ভূগোল",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_geo_m09",
+          "chapter": "অধ্যায় ৩: বারিমণ্ডল (Hydrosphere)",
+          "q": "পৃথিবীর বৃহত্তম মগ্নচড়া ‘গ্র্যান্ড ব্যাঙ্ক’ কোন মহাসাগরে অবস্থিত?",
+          "options": [
+            "প্রশান্ত মহাসাগর",
+            "আটলান্টিক মহাসাগর",
+            "ভারত মহাসাগর",
+            "সুমেরু মহাসাগর"
+          ],
+          "ans": 1,
+          "exp": "উষ্ণ উপসাগরীয় স্রোত ও শীতল ল্যাব্রাডর স্রোতের মিলনস্থলে গ্র্যান্ড ব্যাঙ্ক অবস্থিত।",
+          "subject": "ভূগোল",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_geo_m10",
+          "chapter": "অধ্যায় ৩: বারিমণ্ডল (Hydrosphere)",
+          "q": "কোন তিথিতে মরা কোটাল (Neap Tide) হয়?",
+          "options": [
+            "অমাবস্যা",
+            "পূর্ণিমা",
+            "শুক্ল ও কৃষ্ণপক্ষের অষ্টমী তিথিতে",
+            "প্রতিপদ"
+          ],
+          "ans": 2,
+          "exp": "চাঁদ, সূর্য ও পৃথিবী সমকোণে অবস্থান করলে আকর্ষণ বল ভাগ হয়ে মরা কোটাল হয়।",
+          "subject": "ভূগোল",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_geo_m11",
+          "chapter": "অধ্যায় ৪: বর্জ্য ব্যবস্থাপনা (Waste Management)",
+          "q": "নিচের কোনটি জৈব-ভঙ্গুর (Biodegradable) বর্জ্য?",
+          "options": [
+            "প্লাস্টিক",
+            "কাচ",
+            "সবজির খোসা",
+            "ডিডিটি (DDT)"
+          ],
+          "ans": 2,
+          "exp": "অণুজীব দ্বারা বিয়োজিত হয়ে মাটিতে মিশে যায় বলে সবজির খোসা জৈব-ভঙ্গুর বর্জ্য।",
+          "subject": "ভূগোল",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_geo_m12",
+          "chapter": "অধ্যায় ৫: ভারত — প্রাকৃতিক ও অর্থনৈতিক পরিবেশ",
+          "q": "ভারতের সর্বোচ্চ শৃঙ্গের নাম কী?",
+          "options": [
+            "কাঞ্চনজঙ্ঘা",
+            "গডউইন অস্টিন (K₂)",
+            "নন্দাদেবী",
+            "আনাইমুদি"
+          ],
+          "ans": 1,
+          "exp": "কারাকোরাম পর্বতশ্রেণির গডউইন অস্টিন বা K₂ (8,611 মি) ভারতের সর্বোচ্চ শৃঙ্গ।",
+          "subject": "ভূগোল",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_geo_m13",
+          "chapter": "অধ্যায় ৫: ভারত — প্রাকৃতিক ও অর্থনৈতিক পরিবেশ",
+          "q": "দক্ষিণ ভারতের দীর্ঘতম নদী কোনটি?",
+          "options": [
+            "কৃষ্ণা",
+            "কাবেরী",
+            "গোদাবরী",
+            "নর্মদা"
+          ],
+          "ans": 2,
+          "exp": "গোদাবরী (১,৪৬৫ কিমি)-কে ‘দক্ষিণ ভারতের গঙ্গা’ বলা হয়।",
+          "subject": "ভূগোল",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_geo_m14",
+          "chapter": "অধ্যায় ৫: ভারত — প্রাকৃতিক ও অর্থনৈতিক পরিবেশ",
+          "q": "ভারতের কোন উপকূলে বছরে দু-বার বৃষ্টিপাত হয়?",
+          "options": [
+            "মালাবার উপকূল",
+            "করমণ্ডল উপকূল",
+            "কোঙ্কণ উপকূল",
+            "উৎকল উপকূল"
+          ],
+          "ans": 1,
+          "exp": "তামিলনাড়ুর করমণ্ডল উপকূলে গ্রীষ্মকালে ও শীতকালে (প্রত্যাবর্তনকারী মৌসুমি বায়ুতে) বৃষ্টি হয়।",
+          "subject": "ভূগোল",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_geo_m15",
+          "chapter": "অধ্যায় ৫: ভারত — প্রাকৃতিক ও অর্থনৈতিক পরিবেশ",
+          "q": "কোন মৃত্তিকা কার্পাস (তুলা) চাষের জন্য সর্বশ্রেষ্ঠ?",
+          "options": [
+            "পলি মাটি",
+            "কৃষ্ণ মৃত্তিকা (রেগুর)",
+            "ল্যাটেরাইট মাটি",
+            "মরু মাটি"
+          ],
+          "ans": 1,
+          "exp": "দাক্ষিণাত্যের ব্যাসল্ট শিলা থেকে সৃষ্ট রেগুর বা কৃষ্ণ মাটির জলধারণ ক্ষমতা খুব বেশি।",
+          "subject": "ভূগোল",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_geo_m16",
+          "chapter": "অধ্যায় ৫: ভারত — প্রাকৃতিক ও অর্থনৈতিক পরিবেশ",
+          "q": "ভারতের বৃহত্তম ধান্য গবেষণাগার কোথায় অবস্থিত?",
+          "options": [
+            "লখনউ",
+            "কটক (ওড়িশা)",
+            "দিল্লি",
+            "দেহরাদূন"
+          ],
+          "ans": 1,
+          "exp": "কেন্দ্রীয় ধান গবেষণা সংস্থা (CRRI) ওড়িশার কটকে অবস্থিত।",
+          "subject": "ভূগোল",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_geo_m17",
+          "chapter": "অধ্যায় ৫: ভারত — প্রাকৃতিক ও অর্থনৈতিক পরিবেশ",
+          "q": "‘ভারতের রুঢ়’ (Ruhr of India) কোন শিল্পাঞ্চলকে বলা হয়?",
+          "options": [
+            "জামশেদপুর",
+            "দুর্গাপুর",
+            "ভিলাই",
+            "আমেদাবাদ"
+          ],
+          "ans": 1,
+          "exp": "কয়লা ও লৌহ-ইস্পাত শিল্পের প্রাচুর্যের জন্য দুর্গাপুরকে ভারতের রুঢ় বলে।",
+          "subject": "ভূগোল",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_geo_m18",
+          "chapter": "অধ্যায় ৫: ভারত — প্রাকৃতিক ও অর্থনৈতিক পরিবেশ",
+          "q": "‘ভারতের ম্যানচেস্টার’ কোন শহরকে বলা হয়?",
+          "options": [
+            "মুম্বাই",
+            "আমেদাবাদ",
+            "কানপুর",
+            "কোয়েম্বাটুর"
+          ],
+          "ans": 1,
+          "exp": "কার্পাস বয়ন শিল্পের বিশাল কেন্দ্র হওয়ায় আমেদাবাদকে ভারতের ম্যানচেস্টার বলা হয়।",
+          "subject": "ভূগোল",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_geo_m19",
+          "chapter": "অধ্যায় ৫: ভারত — প্রাকৃতিক ও অর্থনৈতিক পরিবেশ",
+          "q": "সোনালী চতুর্ভুজ (Golden Quadrilateral) কোন চারটি মেট্রো শহরকে যুক্ত করেছে?",
+          "options": [
+            "দিল্লি-মুম্বাই-চেন্নাই-কলকাতা",
+            "দিল্লি-পুণে-হায়দ্রাবাদ-কলকাতা",
+            "জয়পুর-মুম্বাই-কোচি-গুয়াহাটি",
+            "কোনোটিই নয়"
+          ],
+          "ans": 0,
+          "exp": "চার মহানগরী যুক্তকারী ৫,৮৪৬ কিমি দীর্ঘ জাতীয় সড়ক প্রকল্প হলো সোনালী চতুর্ভুজ।",
+          "subject": "ভূগোল",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_geo_m20",
+          "chapter": "অধ্যায় ৬: উপগ্রহ চিত্র ও ভূ-বৈচিত্র্যসূচক মানচিত্র",
+          "q": "ভারতের টোপোগ্রাফিক্যাল মানচিত্র কোন সংস্থা প্রকাশ করে?",
+          "options": [
+            "ISRO",
+            "NATMO",
+            "Survey of India (SOI)",
+            "NRSC"
+          ],
+          "ans": 2,
+          "exp": "দেহরাদূন সদর দপ্তরযুক্ত ‘সার্ভে অব ইন্ডিয়া’ ভূবৈচিত্র্যসূচক মানচিত্র প্রকাশ করে।",
+          "subject": "ভূগোল",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_geo_m21",
+          "chapter": "অধ্যায় ৪: বর্জ্য ব্যবস্থাপনা (Waste Management)",
+          "q": "নিচের কোনটি জৈব-ভঙ্গুর (Biodegradable) বর্জ্যের উদাহরণ?",
+          "options": [
+            "প্লাস্টিক বোতল",
+            "কাচের টুকরো",
+            "সবজির খোসা ও কাগজ",
+            "অ্যালুমিনিয়াম ফয়েল"
+          ],
+          "ans": 2,
+          "exp": "সবজির খোসা ও কাগজ জীবাণু দ্বারা সহজেই মাটিতে মিশে যায়।",
+          "subject": "ভূগোল",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_geo_m22",
+          "chapter": "অধ্যায় ৬: উপগ্রহ চিত্র ও ভূ-বৈচিত্র্যসূচক মানচিত্র",
+          "q": "ভূ-বৈচিত্র্যসূচক মানচিত্রে (Toposheet) নিত্যবহ নদী ও জলাশয় কোন রঙে দেখানো হয়?",
+          "options": [
+            "লাল",
+            "কালো",
+            "নীল",
+            "সবুজ"
+          ],
+          "ans": 2,
+          "exp": "টোপোশিটে জলভাগ নীল, বনভূমি সবুজ, বসতি লাল এবং অক্ষাংশ-দ্রাঘিমা কালো রঙে দেখানো হয়।",
+          "subject": "ভূগোল",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_geo_m23",
+          "chapter": "ভূগোল ম্যাপ পয়েন্টিং (ভারতের মানচিত্র চিহ্নিতকরণ — ১০ নম্বর)",
+          "q": "ভারতের বৃহত্তম উপহ্রদ ‘চিল্কা’ কোন রাজ্যের উপকূলে অবস্থিত?",
+          "options": [
+            "পশ্চিমবঙ্গ",
+            "ওড়িশা",
+            "কেরালা",
+            "গুজরাট"
+          ],
+          "ans": 1,
+          "exp": "ওড়িশা উপকূলে অবস্থিত চিল্কা ভারতের বৃহত্তম লবণাক্ত জলের উপহ্রদ (ল্যাগুন)।",
+          "subject": "ভূগোল",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_geo_m24",
+          "chapter": "ভূগোল ম্যাপ পয়েন্টিং (ভারতের মানচিত্র চিহ্নিতকরণ — ১০ নম্বর)",
+          "q": "ভারতের ‘শুল্কমুক্ত বন্দর’ কান্ডালা মানচিত্রে কোন রাজ্যে চিহ্নিত করতে হয়?",
+          "options": [
+            "মহারাষ্ট্র",
+            "গুজরাট",
+            "তামিলনাড়ু",
+            "অন্ধ্রপ্রদেশ"
+          ],
+          "ans": 1,
+          "exp": "গুজরাটের কচ্ছ উপসাগরের তীরে ভারতের শুল্কমুক্ত বন্দর কান্ডালা অবস্থিত।",
+          "subject": "ভূগোল",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_geo_m25",
+          "chapter": "ভূগোল ম্যাপ পয়েন্টিং (ভারতের মানচিত্র চিহ্নিতকরণ — ১০ নম্বর)",
+          "q": "ভারতের সর্বোচ্চ শৃঙ্গ ‘গডউইন অস্টিন (K2)’ কোন পর্বতশ্রেণিতে অবস্থিত?",
+          "options": [
+            "শিবালিক",
+            "কারাকোরাম",
+            "আরাবল্লী",
+            "নীলগিরি"
+          ],
+          "ans": 1,
+          "exp": "লাদাখ-কাশ্মীর অঞ্চলের কারাকোরাম পর্বতশ্রেণিতে K2 (৮৬১১ মিটার) অবস্থিত।",
+          "subject": "ভূগোল",
+          "type": "MCQ"
+        }
+      ],
+      "saq": [
+        {
+          "id": "sm_geo_s01",
+          "chapter": "অধ্যায় ১: বহির্জাত প্রক্রিয়া ও তাদের দ্বারা সৃষ্ট ভূমিরূপ",
+          "q": "পৃথিবীর বৃহত্তম নদী দ্বীপ কোনটি?",
+          "ans": "মাজুলি (অসমের ব্রহ্মপুত্র নদে)।",
+          "keywords": [
+            "মাজুলি",
+            "majuli"
+          ],
+          "exp": "ব্রহ্মপুত্র নদের সঞ্চয়কার্যে মাজুলি দ্বীপ গঠিত হয়েছে।",
+          "subject": "ভূগোল",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_geo_s02",
+          "chapter": "অধ্যায় ১: বহির্জাত প্রক্রিয়া ও তাদের দ্বারা সৃষ্ট ভূমিরূপ",
+          "q": "পৃথিবীর দ্রুততম হিমবাহের নাম কী?",
+          "ans": "গ্রিনল্যান্ডের জ্যাকবশাভন (Jakobshavn)।",
+          "keywords": [
+            "জ্যাকবশাভন",
+            "jakobshavn"
+          ],
+          "exp": "আবার ভারতের দীর্ঘতম হিমবাহ হলো সিয়াচেন।",
+          "subject": "ভূগোল",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_geo_s03",
+          "chapter": "অধ্যায় ১: বহির্জাত প্রক্রিয়া ও তাদের দ্বারা সৃষ্ট ভূমিরূপ",
+          "q": "রাজস্থানের চলমান বালিয়াড়িকে স্থানীয় ভাষায় কী বলে?",
+          "ans": "ধ্রিয়ান (Dhrian)।",
+          "keywords": [
+            "ধ্রিয়ান",
+            "dhrian"
+          ],
+          "exp": "থর মরুভূমিতে বায়ুর প্রভাবে স্থান পরিবর্তনকারী বালিয়াড়ি হলো ধ্রিয়ান।",
+          "subject": "ভূগোল",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_geo_s04",
+          "chapter": "অধ্যায় ২: বায়ুমণ্ডল (Atmosphere)",
+          "q": "বায়ুর গতিবেগ মাপার যন্ত্রের নাম কী?",
+          "ans": "অ্যানিমোমিটার (Anemometer)।",
+          "keywords": [
+            "অ্যানিমোমিটার",
+            "anemometer"
+          ],
+          "exp": "আর বায়ুর দিক মাপা হয় বাতপতাকা (Wind Vane) দিয়ে।",
+          "subject": "ভূগোল",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_geo_s05",
+          "chapter": "অধ্যায় ২: বায়ুমণ্ডল (Atmosphere)",
+          "q": "উচ্চতা বৃদ্ধির সঙ্গে ট্রপোস্ফিয়ারে প্রতি ১ কিমি-এ উষ্ণতা কত কমে?",
+          "ans": "৬.৪°C বা ৬.৫°C।",
+          "keywords": [
+            "6.4",
+            "6.5",
+            "৬.৪",
+            "৬.৫"
+          ],
+          "exp": "একে উষ্ণতা হ্রাসের স্বাভাবিক হার (Normal Lapse Rate) বলে।",
+          "subject": "ভূগোল",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_geo_s06",
+          "chapter": "অধ্যায় ৩: বারিমণ্ডল (Hydrosphere)",
+          "q": "দুটি মুখ্য জোয়ারের মধ্যে সময়ের ব্যবধান কত?",
+          "ans": "২৪ ঘণ্টা ৫২ মিনিট।",
+          "keywords": [
+            "২৪",
+            "৫২",
+            "24",
+            "52"
+          ],
+          "exp": "চাঁদের পরিক্রমণের জন্য প্রতিদিন ৫২ মিনিট দেরিতে জোয়ার হয়।",
+          "subject": "ভূগোল",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_geo_s07",
+          "chapter": "অধ্যায় ৪: বর্জ্য ব্যবস্থাপনা (Waste Management)",
+          "q": "বর্জ্য ব্যবস্থাপনার 4R-এর প্রথম দুটি R কী কী?",
+          "ans": "Reduce (হ্রাস), Reuse (পুনর্ব্যবহার), Recycle, Refuse।",
+          "keywords": [
+            "reduce",
+            "reuse",
+            "recycle",
+            "হ্রাস",
+            "পুনর্ব্যবহার"
+          ],
+          "exp": "বর্জ্য কমানোর মূল সূত্র হলো 4R পদ্ধতি।",
+          "subject": "ভূগোল",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_geo_s08",
+          "chapter": "অধ্যায় ৫: ভারত — প্রাকৃতিক ও অর্থনৈতিক পরিবেশ",
+          "q": "পশ্চিমঘাট পর্বতের সর্বোচ্চ শৃঙ্গের নাম কী?",
+          "ans": "আনাইমুদি (দক্ষিণ ভারতেরও সর্বোচ্চ শৃঙ্গ)।",
+          "keywords": [
+            "আনাইমুদি",
+            "anaimudi"
+          ],
+          "exp": "আন্নামালাই পর্বতে অবস্থিত আনাইমুদির উচ্চতা ২,৬৯৫ মিটার।",
+          "subject": "ভূগোল",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_geo_s09",
+          "chapter": "অধ্যায় ৫: ভারত — প্রাকৃতিক ও অর্থনৈতিক পরিবেশ",
+          "q": "ভারতের একটি অন্তর্বাহিনী নদীর নাম লেখো।",
+          "ans": "লুনি নদী।",
+          "keywords": [
+            "লুনি",
+            "luni"
+          ],
+          "exp": "লুনি নদী আরাবল্লী থেকে উৎপন্ন হয়ে কচ্ছের রণে মিশেছে।",
+          "subject": "ভূগোল",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_geo_s10",
+          "chapter": "অধ্যায় ৫: ভারত — প্রাকৃতিক ও অর্থনৈতিক পরিবেশ",
+          "q": "দক্ষিণ ভারতে গ্রীষ্মকালীন আম পাকানো বৃষ্টিকে কী বলে?",
+          "ans": "আম্রবৃষ্টি (Mango Shower)।",
+          "keywords": [
+            "আম্রবৃষ্টি",
+            "mango"
+          ],
+          "exp": "কেরালা ও কর্ণাটকে এই ঝড়বৃষ্টি আম পাকতে সাহায্য করে।",
+          "subject": "ভূগোল",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_geo_s11",
+          "chapter": "অধ্যায় ৫: ভারত — প্রাকৃতিক ও অর্থনৈতিক পরিবেশ",
+          "q": "ভারতের অরণ্য গবেষণাগার কোথায় অবস্থিত?",
+          "ans": "দেহরাদূন (উত্তরাখণ্ড)।",
+          "keywords": [
+            "দেহরাদূন",
+            "dehradun"
+          ],
+          "exp": "Forest Research Institute (FRI) দেহরাদূনে অবস্থিত।",
+          "subject": "ভূগোল",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_geo_s12",
+          "chapter": "অধ্যায় ৫: ভারত — প্রাকৃতিক ও অর্থনৈতিক পরিবেশ",
+          "q": "জায়িদ (Zaid) শস্যের একটি উদাহরণ দাও।",
+          "ans": "আউশ ধান, তরমুজ, শসা বা বাদাম।",
+          "keywords": [
+            "আউশ",
+            "তরমুজ",
+            "শসা",
+            "বাদাম"
+          ],
+          "exp": "গ্রীষ্মকালে (মার্চ–জুন) জায়িদ ফসল চাষ করা হয়।",
+          "subject": "ভূগোল",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_geo_s13",
+          "chapter": "অধ্যায় ৫: ভারত — প্রাকৃতিক ও অর্থনৈতিক পরিবেশ",
+          "q": "‘ভারতের সিলিকন ভ্যালি’ কোন শহরকে বলে?",
+          "ans": "বেঙ্গালুরু।",
+          "keywords": [
+            "বেঙ্গালুরু",
+            "bengaluru",
+            "bangalore"
+          ],
+          "exp": "তথ্যপ্রযুক্তি (IT) শিল্পের প্রধান কেন্দ্র হওয়ায় বেঙ্গালুরু এই নামে পরিচিত।",
+          "subject": "ভূগোল",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_geo_s14",
+          "chapter": "অধ্যায় ৫: ভারত — প্রাকৃতিক ও অর্থনৈতিক পরিবেশ",
+          "q": "২০১১ সালের আদমশুমারি অনুযায়ী ভারতের সর্বাধিক জনঘনত্বপূর্ণ রাজ্য কোনটি?",
+          "ans": "বিহার (১,১০৬ জন/বর্গকিমি)।",
+          "keywords": [
+            "বিহার",
+            "bihar"
+          ],
+          "exp": "পশ্চিমবঙ্গ দ্বিতীয় সর্বাধিক জনঘনত্বপূর্ণ রাজ্য (১,০২৮ জন/বর্গকিমি)।",
+          "subject": "ভূগোল",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_geo_s15",
+          "chapter": "অধ্যায় ৬: উপগ্রহ চিত্র ও ভূ-বৈচিত্র্যসূচক মানচিত্র",
+          "q": "টোপোশিটে ‘মিলিয়ন শিট’-এর R.F. (স্কেল) কত?",
+          "ans": "1 : 10,00,000 (১ : ১০ লক্ষ)।",
+          "keywords": [
+            "10,00,000",
+            "1000000",
+            "১০ লক্ষ",
+            "1:10"
+          ],
+          "exp": "মিলিয়ন শিটের বিস্তার ৪° × ৪° অক্ষাংশ ও দ্রাঘিমাংশ।",
+          "subject": "ভূগোল",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_geo_s16",
+          "chapter": "ভূগোল ম্যাপ পয়েন্টিং (ভারতের মানচিত্র চিহ্নিতকরণ — ১০ নম্বর)",
+          "q": "ভারতের ‘ম্যানচেস্টার’ নামে পরিচিত শহরটি কোন রাজ্যে অবস্থিত?",
+          "ans": "গুজরাটের আহমেদাবাদ।",
+          "keywords": [
+            "আহমেদাবাদ",
+            "গুজরাট"
+          ],
+          "exp": "কার্পাস বয়ন শিল্পের জন্য আহমেদাবাদকে ভারতের ম্যানচেস্টার বলা হয়।",
+          "subject": "ভূগোল",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_geo_s17",
+          "chapter": "ভূগোল ম্যাপ পয়েন্টিং (ভারতের মানচিত্র চিহ্নিতকরণ — ১০ নম্বর)",
+          "q": "দক্ষিণ ভারতের সর্বোচ্চ শৃঙ্গ কোনটি?",
+          "ans": "আনাইমুদি (২৬৯৫ মিটার, কেরালা)।",
+          "keywords": [
+            "আনাইমুদি",
+            "anaimudi"
+          ],
+          "exp": "পশ্চিমঘাট পর্বতের আনাইমালাই পাহাড়ে আনাইমুদি অবস্থিত।",
+          "subject": "ভূগোল",
+          "type": "SAQ"
+        }
+      ],
+      "subject": "ভূগোল",
+      "subjectAliases": [
+        "ভূগোল",
+        "geography",
+        "GEO"
+      ]
+    }
+  }
+}

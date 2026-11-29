@@ -86,6 +86,9 @@ import com.example.model.RecoveryKeyBackupUiState
 import com.example.model.SavedPdfLibraryUiState
 import com.example.model.ScorePredictorSummary
 import com.example.model.SectionChatUiState
+import com.example.model.ShortMasterScopeMode
+import com.example.model.ShortMasterTestMode
+import com.example.model.ShortMasterUiState
 import com.example.model.SpacedRevisionUiState
 import com.example.model.StepByStepMemoryUiState
 import com.example.model.SubjectMediaVaultUiState
@@ -398,6 +401,14 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
 
     val brandingState: StateFlow<AppBrandingUiState> = brandingAndLockController.brandingState
     val appLockState: StateFlow<AppLockUiState> = brandingAndLockController.appLockState
+
+    private val shortMasterController = ShortMasterController(
+        appContext = appContext,
+        scope = viewModelScope,
+        studyRepository = studyRepository,
+        getMasterNotes = { uiState.value.masterNotes }
+    )
+    val shortMasterState: StateFlow<ShortMasterUiState> = shortMasterController.state
 
     private val localState = MutableStateFlow(LocalUiNavigationState())
     private var generationJob: Job? = null
@@ -2149,6 +2160,7 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
         masterUpgradeController.closeMathSolver()
         masterUpgradeController.closeFeynmanMode()
         masterUpgradeController.closeBoardExaminer()
+        shortMasterController.close()
     }
 
     // ==================== Fast Learning Hub & Section Chats ====================
@@ -2548,6 +2560,58 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
     fun closeDateStudyWorkspace() {
         dateStudyHubController.closeWorkspace()
     }
+
+    // ==================== Short Master ("শর্ট মাস্টার") Exam Module ====================
+
+    fun openShortMaster() {
+        setDailyPlannerSheetOpen(false)
+        closeMindMap()
+        closeAllOverlaysForShortcut()
+        shortMasterController.openHub()
+    }
+
+    fun closeShortMaster() = shortMasterController.close()
+
+    fun selectShortMasterSubject(subject: WbbseSubject) =
+        shortMasterController.selectSubjectForConfig(subject)
+
+    fun selectShortMasterScopeMode(scopeMode: ShortMasterScopeMode) =
+        shortMasterController.selectScopeMode(scopeMode)
+
+    fun selectShortMasterChapter(chapterName: String) =
+        shortMasterController.selectChapter(chapterName)
+
+    fun selectShortMasterMode(mode: ShortMasterTestMode) =
+        shortMasterController.selectMode(mode)
+
+    fun selectShortMasterCount(count: Int) =
+        shortMasterController.selectQuestionCount(count)
+
+    fun startShortMasterTest() = shortMasterController.startTest()
+
+    fun selectShortMasterMcqOption(questionId: String, optionIndex: Int) =
+        shortMasterController.selectMcqOption(questionId, optionIndex)
+
+    fun updateShortMasterSaqAnswer(questionId: String, text: String) =
+        shortMasterController.updateSaqTypedAnswer(questionId, text)
+
+    fun checkShortMasterSaqAnswer(questionId: String) =
+        shortMasterController.checkSaqAnswer(questionId)
+
+    fun setShortMasterSaqSelfCheck(questionId: String, isCorrect: Boolean) =
+        shortMasterController.setSaqSelfCheck(questionId, isCorrect)
+
+    fun prevShortMasterQuestion() = shortMasterController.goToPreviousQuestion()
+
+    fun nextShortMasterQuestion() = shortMasterController.goToNextQuestion()
+
+    fun jumpToShortMasterQuestion(index: Int) = shortMasterController.jumpToQuestion(index)
+
+    fun submitShortMasterTest() = shortMasterController.submitTest()
+
+    fun backShortMasterToHub() = shortMasterController.backToHub()
+
+    fun backShortMasterToConfig() = shortMasterController.backToConfig()
 
     private data class DataBundle(
         val settings: StoredAppSettings,

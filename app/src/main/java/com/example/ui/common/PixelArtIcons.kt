@@ -856,6 +856,26 @@ enum class PixelToolIcon(val sprite: PixelSprite) {
             ),
             palette = BasePixelPalette
         )
+    ),
+    SHORT_MASTER_TARGET(
+        // Golden Trophy + Royal Blue & Coral Red Bullseye Target for Short Master
+        PixelSprite(
+            rows = listOf(
+                "..KKKKKKKK..",
+                ".KYYYYYYYYK.",
+                "KAKBBBBBBKAK",
+                "KAKBWWWWBKAK",
+                ".KKBWRRWBKK.",
+                "..KBWRRWBK..",
+                "..KBBWWBBK..",
+                "...KAAAAK...",
+                "....KAAK....",
+                "..KKYYYYKK..",
+                ".KOOOOOOOOOK",
+                "..KKKKKKKK.."
+            ),
+            palette = BasePixelPalette
+        )
     )
 }
 
