@@ -643,7 +643,7 @@ fun ModelManagerScreen(
                                                 modifier = Modifier.size(16.dp)
                                             )
                                             Text(
-                                                text = "সেভ করা Key (${activeProvider.displayName}): ${onlineAiConfig.activeMaskedKey}",
+                                                text = "সেভ করা Key (${onlineAiConfig.activeProviderBadge}): ${onlineAiConfig.activeMaskedKey}",
                                                 style = MaterialTheme.typography.labelMedium,
                                                 color = SageOffline,
                                                 maxLines = 1,
@@ -667,6 +667,10 @@ fun ModelManagerScreen(
                                 }
                             }
 
+                            val detectedInputProvider = remember(apiKeyInput) {
+                                OnlineAiProvider.detectFromApiKey(apiKeyInput)
+                            }
+
                             OutlinedTextField(
                                 value = apiKeyInput,
                                 onValueChange = { apiKeyInput = it },
@@ -683,6 +687,17 @@ fun ModelManagerScreen(
                                         text = "${activeProvider.chipLabel} Key (${activeProvider.placeholderHint})",
                                         style = MaterialTheme.typography.bodySmall.copy(fontFamily = MonoFontFamily)
                                     )
+                                },
+                                supportingText = if (detectedInputProvider != null && detectedInputProvider != activeProvider) {
+                                    {
+                                        Text(
+                                            text = "অটো-ডিটেক্ট: ${detectedInputProvider.chipLabel} Key — সেভ করলে স্বয়ংক্রিয়ভাবে নির্বাচিত হবে",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = OnlineCobalt
+                                        )
+                                    }
+                                } else {
+                                    null
                                 },
                                 visualTransformation = if (showApiKeyPlain) {
                                     VisualTransformation.None

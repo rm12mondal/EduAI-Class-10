@@ -33,39 +33,60 @@ private const val KEY_ACTIVE_PROVIDER = "active_online_provider"
 private const val KEY_GEMINI_API = "api_key_gemini"
 private const val KEY_OPENAI_API = "api_key_openai"
 private const val KEY_CLAUDE_API = "api_key_claude"
+private const val KEY_GEMINI_MODEL = "cached_model_gemini"
+private const val KEY_OPENAI_MODEL = "cached_model_openai"
+private const val KEY_CLAUDE_MODEL = "cached_model_claude"
 
 enum class OnlineAiProvider(
     val id: String,
     val displayName: String,
     val chipLabel: String,
-    val modelId: String,
+    val defaultModelLabel: String,
     val placeholderHint: String
 ) {
     GEMINI(
         id = "gemini",
         displayName = "Gemini",
         chipLabel = "Gemini",
-        modelId = "gemini-2.5-flash",
+        defaultModelLabel = "Auto-Flash",
         placeholderHint = "AIzaSy..."
     ),
     OPENAI(
         id = "openai",
         displayName = "ChatGPT",
         chipLabel = "ChatGPT (OpenAI)",
-        modelId = "gpt-4o-mini",
+        defaultModelLabel = "Auto-GPT",
         placeholderHint = "sk-..."
     ),
     CLAUDE(
         id = "claude",
         displayName = "Claude",
         chipLabel = "Claude (Anthropic)",
-        modelId = "claude-3-5-haiku-latest",
+        defaultModelLabel = "Auto-Claude",
         placeholderHint = "sk-ant-..."
     );
 
     companion object {
         fun fromId(id: String?): OnlineAiProvider =
             entries.firstOrNull { it.id.equals(id, ignoreCase = true) } ?: GEMINI
+
+        /**
+         * Automatically detects the provider from the API key prefix so students never fail
+         * even if they forget to tap the matching provider chip first:
+         * - `AIza...` -> Google Gemini
+         * - `sk-ant-...` -> Anthropic Claude
+         * - `sk-...` -> OpenAI / ChatGPT
+         */
+        fun detectFromApiKey(rawKey: String): OnlineAiProvider? {
+            val clean = rawKey.trim()
+            if (clean.length < 4) return null
+            return when {
+                clean.startsWith("AIza", ignoreCase = false) -> GEMINI
+                clean.startsWith("sk-ant-", ignoreCase = true) -> CLAUDE
+                clean.startsWith("sk-", ignoreCase = true) -> OPENAI
+                else -> null
+            }
+        }
     }
 }
 
@@ -78,6 +99,9 @@ data class OnlineAiConfigState(
     val geminiKeyMasked: String = "",
     val openAiKeyMasked: String = "",
     val claudeKeyMasked: String = "",
+    val geminiCachedModel: String = "",
+    val openAiCachedModel: String = "",
+    val claudeCachedModel: String = "",
     val isVerifying: Boolean = false,
     val verificationMessage: String? = null,
     val verificationSucceeded: Boolean? = null
@@ -88,8 +112,11 @@ data class OnlineAiConfigState(
     val activeMaskedKey: String
         get() = maskedKeyFor(activeProvider)
 
+    val activeModelId: String
+        get() = resolvedModelIdFor(activeProvider)
+
     val activeProviderBadge: String
-        get() = "${activeProvider.displayName} (${activeProvider.modelId})"
+        get() = "${activeProvider.displayName} ($activeModelId)"
 
     fun hasKeyFor(provider: OnlineAiProvider): Boolean = when (provider) {
         OnlineAiProvider.GEMINI -> hasGeminiKey
@@ -102,6 +129,15 @@ data class OnlineAiConfigState(
         OnlineAiProvider.OPENAI -> openAiKeyMasked
         OnlineAiProvider.CLAUDE -> claudeKeyMasked
     }
+
+    fun resolvedModelIdFor(provider: OnlineAiProvider): String {
+        val cached = when (provider) {
+            OnlineAiProvider.GEMINI -> geminiCachedModel
+            OnlineAiProvider.OPENAI -> openAiCachedModel
+            OnlineAiProvider.CLAUDE -> claudeCachedModel
+        }
+        return cached.ifBlank { provider.defaultModelLabel }
+    }
 }
 
 class MissingOnlineApiKeyException(
@@ -110,8 +146,45 @@ class MissingOnlineApiKeyException(
     "অনলাইন AI চালু করতে ${provider.chipLabel}-এর API Key প্রয়োজন। 'মডেল' ট্যাবের 'ইনফারেন্স ও হাইব্রিড সেটিংস' থেকে তোমার API Key সেভ করো।"
 )
 
+internal class ProviderHttpException(
+    val statusCode: Int,
+    val serverMessage: String,
+    val provider: OnlineAiProvider,
+    val attemptedModelId: String,
+    val friendlyMessage: String
+) : IllegalStateException(friendlyMessage) {
+
+    /**
+     * Returns true when the server error indicates an invalid/unauthorized API key or quota limit
+     * (where retrying different models would be pointless).
+     */
+    fun isAuthOrQuotaError(): Boolean {
+        if (statusCode == 401 || statusCode == 403 || statusCode == 429) return true
+        val msg = serverMessage.lowercase()
+        return msg.contains("api key not valid") ||
+            msg.contains("api_key_invalid") ||
+            msg.contains("invalid api key") ||
+            msg.contains("incorrect api key") ||
+            msg.contains("invalid x-api-key") ||
+            msg.contains("authentication") ||
+            msg.contains("billing") ||
+            msg.contains("quota") ||
+            msg.contains("rate limit")
+    }
+
+    /**
+     * Returns true when HTTP 404 or 400 indicates a retired, deprecated, renamed,
+     * or unsupported model ID so the client can seamlessly clear cache, re-discover, and retry.
+     */
+    fun isModelRetirementOrUnsupportedError(): Boolean {
+        if (isAuthOrQuotaError()) return false
+        return statusCode == 404 || statusCode == 400
+    }
+}
+
 /**
- * Local SharedPreferences store for Multi-Provider API Keys (Gemini, OpenAI ChatGPT, Anthropic Claude).
+ * Local SharedPreferences store for Multi-Provider API Keys AND dynamically discovered active Model IDs
+ * (Gemini, OpenAI ChatGPT, Anthropic Claude).
  * Zero Firebase dependency, zero main-thread blocking, instant reactive StateFlow updates.
  */
 object OnlineApiKeyStore {
@@ -143,6 +216,23 @@ object OnlineApiKeyStore {
 
     fun hasActiveApiKey(): Boolean = getActiveApiKey().isNotBlank()
 
+    fun getCachedModelId(provider: OnlineAiProvider): String? {
+        val p = prefs ?: return null
+        return p.getString(modelPrefKeyFor(provider), null)?.trim()?.takeIf { it.isNotBlank() }
+    }
+
+    fun saveCachedModelId(provider: OnlineAiProvider, modelId: String) {
+        val clean = modelId.trim()
+        if (clean.isBlank()) return
+        prefs?.edit()?.putString(modelPrefKeyFor(provider), clean)?.apply()
+        refreshState(preserveStatus = true)
+    }
+
+    fun clearCachedModelId(provider: OnlineAiProvider) {
+        prefs?.edit()?.remove(modelPrefKeyFor(provider))?.apply()
+        refreshState(preserveStatus = true)
+    }
+
     fun selectProvider(provider: OnlineAiProvider) {
         prefs?.edit()?.putString(KEY_ACTIVE_PROVIDER, provider.id)?.apply()
         _state.value = _state.value.copy(
@@ -152,17 +242,27 @@ object OnlineApiKeyStore {
         )
     }
 
-    fun saveApiKey(provider: OnlineAiProvider, rawKey: String) {
+    /**
+     * Saves the API key (auto-detecting provider from key prefix if applicable) and clears
+     * any previously cached model ID for that provider so fresh active discovery runs cleanly.
+     */
+    fun saveApiKey(provider: OnlineAiProvider, rawKey: String): OnlineAiProvider {
         val clean = rawKey.trim()
+        val resolvedProvider = OnlineAiProvider.detectFromApiKey(clean) ?: provider
         prefs?.edit()
-            ?.putString(KEY_ACTIVE_PROVIDER, provider.id)
-            ?.putString(prefKeyFor(provider), clean)
+            ?.putString(KEY_ACTIVE_PROVIDER, resolvedProvider.id)
+            ?.putString(prefKeyFor(resolvedProvider), clean)
+            ?.remove(modelPrefKeyFor(resolvedProvider))
             ?.apply()
         refreshState(preserveStatus = false)
+        return resolvedProvider
     }
 
     fun clearApiKey(provider: OnlineAiProvider) {
-        prefs?.edit()?.remove(prefKeyFor(provider))?.apply()
+        prefs?.edit()
+            ?.remove(prefKeyFor(provider))
+            ?.remove(modelPrefKeyFor(provider))
+            ?.apply()
         refreshState(preserveStatus = false)
         _state.value = _state.value.copy(
             verificationMessage = "${provider.displayName} API Key মুছে ফেলা হয়েছে।",
@@ -170,10 +270,14 @@ object OnlineApiKeyStore {
         )
     }
 
-    fun setVerifying(verifying: Boolean) {
+    fun setVerifying(verifying: Boolean, provider: OnlineAiProvider = getActiveProvider()) {
         _state.value = _state.value.copy(
             isVerifying = verifying,
-            verificationMessage = if (verifying) "API Key যাচাই করা হচ্ছে..." else _state.value.verificationMessage,
+            verificationMessage = if (verifying) {
+                "${provider.displayName}-এর সর্বশেষ সক্রিয় মডেল খোঁজা ও Key যাচাই করা হচ্ছে..."
+            } else {
+                _state.value.verificationMessage
+            },
             verificationSucceeded = if (verifying) null else _state.value.verificationSucceeded
         )
     }
@@ -192,6 +296,9 @@ object OnlineApiKeyStore {
         val gemini = p.getString(KEY_GEMINI_API, "").orEmpty().trim()
         val openai = p.getString(KEY_OPENAI_API, "").orEmpty().trim()
         val claude = p.getString(KEY_CLAUDE_API, "").orEmpty().trim()
+        val geminiModel = p.getString(KEY_GEMINI_MODEL, "").orEmpty().trim()
+        val openaiModel = p.getString(KEY_OPENAI_MODEL, "").orEmpty().trim()
+        val claudeModel = p.getString(KEY_CLAUDE_MODEL, "").orEmpty().trim()
         val prev = _state.value
         _state.value = OnlineAiConfigState(
             activeProvider = provider,
@@ -201,6 +308,9 @@ object OnlineApiKeyStore {
             geminiKeyMasked = maskKey(gemini),
             openAiKeyMasked = maskKey(openai),
             claudeKeyMasked = maskKey(claude),
+            geminiCachedModel = geminiModel,
+            openAiCachedModel = openaiModel,
+            claudeCachedModel = claudeModel,
             isVerifying = if (preserveStatus) prev.isVerifying else false,
             verificationMessage = if (preserveStatus) prev.verificationMessage else null,
             verificationSucceeded = if (preserveStatus) prev.verificationSucceeded else null
@@ -211,6 +321,12 @@ object OnlineApiKeyStore {
         OnlineAiProvider.GEMINI -> KEY_GEMINI_API
         OnlineAiProvider.OPENAI -> KEY_OPENAI_API
         OnlineAiProvider.CLAUDE -> KEY_CLAUDE_API
+    }
+
+    private fun modelPrefKeyFor(provider: OnlineAiProvider): String = when (provider) {
+        OnlineAiProvider.GEMINI -> KEY_GEMINI_MODEL
+        OnlineAiProvider.OPENAI -> KEY_OPENAI_MODEL
+        OnlineAiProvider.CLAUDE -> KEY_CLAUDE_MODEL
     }
 
     private fun maskKey(key: String): String {
@@ -224,11 +340,12 @@ object OnlineApiKeyStore {
 }
 
 /**
- * Direct HTTPS Multi-Provider REST AI Client supporting:
- * - Google Gemini (`generativelanguage.googleapis.com` - `gemini-2.5-flash`)
- * - OpenAI ChatGPT (`api.openai.com/v1/chat/completions` - `gpt-4o-mini`)
- * - Anthropic Claude (`api.anthropic.com/v1/messages` - `claude-3-5-haiku-latest`)
+ * Future-Proof, Model-Agnostic Direct HTTPS Multi-Provider REST AI Client supporting:
+ * - Google Gemini (dynamic `/v1beta/models` discovery -> latest active Flash-Lite / Flash)
+ * - OpenAI ChatGPT (dynamic `/v1/models` discovery -> latest active `gpt-*-mini` / `gpt-4o`)
+ * - Anthropic Claude (dynamic `/v1/models` + resilient active Haiku/Sonnet alias chain)
  *
+ * Automatically clears cache, re-discovers active models, and retries seamlessly on 404/400 retirement errors.
  * Enforces an unbypassable WBBSE Class 10 Study-Only System Instruction on EVERY request
  * plus a local keyword pre-filter to block obvious non-study queries without wasting tokens.
  */
@@ -242,13 +359,15 @@ object MultiProviderOnlineAiClient {
 
     private const val CONNECT_TIMEOUT_MS = 20_000
     private const val READ_TIMEOUT_MS = 60_000
+    private const val MAX_DISCOVERY_FALLBACK_ATTEMPTS = 4
 
     fun activeProviderLabel(): String = OnlineApiKeyStore.getActiveProvider().displayName
 
     fun activeProviderBadge(): String = OnlineApiKeyStore.state.value.activeProviderBadge
 
     /**
-     * Executes a text or multimodal (Vision) prompt on the currently selected online provider.
+     * Executes a text or multimodal (Vision) prompt on the currently selected online provider
+     * with automatic model discovery & seamless 400/404 retirement fallback.
      * Always enforces the strict WBBSE Class 10 Study-Only guardrail.
      */
     suspend fun generateText(
@@ -266,23 +385,27 @@ object MultiProviderOnlineAiClient {
             return@withContext WbbseSyllabusGuard.STUDY_ONLY_REFUSAL_BN
         }
 
-        val provider = OnlineApiKeyStore.getActiveProvider()
-        val apiKey = OnlineApiKeyStore.getApiKeyFor(provider)
-        if (apiKey.isBlank()) {
-            throw MissingOnlineApiKeyException(provider)
+        val activeProvider = OnlineApiKeyStore.getActiveProvider()
+        val rawApiKey = OnlineApiKeyStore.getApiKeyFor(activeProvider)
+        if (rawApiKey.isBlank()) {
+            throw MissingOnlineApiKeyException(activeProvider)
         }
+        // Extra safety: if key prefix explicitly belongs to a provider, route to that provider
+        val provider = OnlineAiProvider.detectFromApiKey(rawApiKey) ?: activeProvider
 
         val fullSystemInstruction = buildSystemInstruction(roleInstruction, jsonMode)
-        callProviderApi(
+        val (reply, _) = callProviderWithAutoDiscovery(
             provider = provider,
-            apiKey = apiKey,
+            apiKey = rawApiKey,
             systemInstruction = fullSystemInstruction,
             userPrompt = userPrompt,
             images = images,
             jsonMode = jsonMode,
             temperature = temperature,
-            maxTokens = maxTokens
+            maxTokens = maxTokens,
+            forceRediscover = false
         )
+        reply
     }
 
     /**
@@ -309,7 +432,8 @@ object MultiProviderOnlineAiClient {
     }
 
     /**
-     * Verifies a user-provided API key live against the chosen provider's HTTPS endpoint.
+     * Verifies a user-provided API key live by dynamically discovering the latest active model
+     * for that key (auto-detecting provider from key prefix if needed) and caching the verified model ID.
      */
     suspend fun verifyApiKey(
         provider: OnlineAiProvider,
@@ -321,26 +445,32 @@ object MultiProviderOnlineAiClient {
                 IllegalArgumentException("সঠিক API Key দাও (খুব ছোট বা ফাঁকা)।")
             )
         }
+        val detectedProvider = OnlineAiProvider.detectFromApiKey(cleanKey)
+        val effectiveProvider = detectedProvider ?: provider
+        val wasAutoDetected = detectedProvider != null && detectedProvider != provider
+
         try {
-            val reply = callProviderApi(
-                provider = provider,
+            val (reply, activeModelId) = callProviderWithAutoDiscovery(
+                provider = effectiveProvider,
                 apiKey = cleanKey,
                 systemInstruction = MANDATORY_WBBSE_SYSTEM_INSTRUCTION,
                 userPrompt = "WBBSE Class 10 connection test. Reply briefly with: Ready for WBBSE Class 10.",
                 images = emptyList(),
                 jsonMode = false,
                 temperature = 0.0,
-                maxTokens = 32
+                maxTokens = 32,
+                forceRediscover = true
             )
             if (reply.isNotBlank()) {
-                Result.success("✅ ${provider.chipLabel} (${provider.modelId}) সফলভাবে যাচাই ও সেভ হয়েছে!")
+                val prefix = if (wasAutoDetected) "✅ অটো-ডিটেক্ট: " else "✅ "
+                Result.success("$prefix${effectiveProvider.chipLabel} ($activeModelId) সফলভাবে যাচাই ও সেভ হয়েছে!")
             } else {
                 Result.failure(IllegalStateException("সার্ভার থেকে খালি উত্তর এসেছে। আবার চেষ্টা করো।"))
             }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.w(MULTI_AI_TAG, "API Key verification failed for ${provider.id}", e)
+            Log.w(MULTI_AI_TAG, "API Key verification failed for ${effectiveProvider.id}", e)
             Result.failure(e)
         }
     }
@@ -423,8 +553,102 @@ object MultiProviderOnlineAiClient {
         }
     }
 
-    private fun callProviderApi(
+    /**
+     * Core future-proof execution pipeline:
+     * 1. Fast path: tries locally cached working model ID (unless `forceRediscover = true`).
+     * 2. If cached model returns 404/400 (retired/deprecated/unsupported), clears cache silently.
+     * 3. Dynamically discovers currently active models from the provider's `/models` endpoint,
+     *    tries ranked candidates in order, caches the first working model, and returns seamlessly.
+     */
+    private fun callProviderWithAutoDiscovery(
         provider: OnlineAiProvider,
+        apiKey: String,
+        systemInstruction: String,
+        userPrompt: String,
+        images: List<Bitmap>,
+        jsonMode: Boolean,
+        temperature: Double,
+        maxTokens: Int,
+        forceRediscover: Boolean
+    ): Pair<String, String> {
+        var failedCachedModel: String? = null
+        val cachedModel = if (forceRediscover) null else OnlineApiKeyStore.getCachedModelId(provider)
+
+        // 1. Fast path using cached active model
+        if (!cachedModel.isNullOrBlank()) {
+            try {
+                val reply = callProviderApiForModel(
+                    provider = provider,
+                    modelId = cachedModel,
+                    apiKey = apiKey,
+                    systemInstruction = systemInstruction,
+                    userPrompt = userPrompt,
+                    images = images,
+                    jsonMode = jsonMode,
+                    temperature = temperature,
+                    maxTokens = maxTokens
+                )
+                return reply to cachedModel
+            } catch (e: ProviderHttpException) {
+                if (e.isModelRetirementOrUnsupportedError()) {
+                    Log.w(
+                        MULTI_AI_TAG,
+                        "Cached ${provider.id} model '$cachedModel' returned HTTP ${e.statusCode}; clearing cache & rediscovering active models"
+                    )
+                    OnlineApiKeyStore.clearCachedModelId(provider)
+                    failedCachedModel = cachedModel
+                } else {
+                    throw e
+                }
+            }
+        }
+
+        // 2. Dynamic model discovery + seamless multi-candidate retry
+        val discoveredCandidates = DynamicModelDiscovery.discoverActiveModels(provider, apiKey)
+            .filterNot { it.equals(failedCachedModel, ignoreCase = true) }
+            .take(MAX_DISCOVERY_FALLBACK_ATTEMPTS)
+
+        var lastError: Exception? = null
+        for (candidateModelId in discoveredCandidates) {
+            try {
+                val reply = callProviderApiForModel(
+                    provider = provider,
+                    modelId = candidateModelId,
+                    apiKey = apiKey,
+                    systemInstruction = systemInstruction,
+                    userPrompt = userPrompt,
+                    images = images,
+                    jsonMode = jsonMode,
+                    temperature = temperature,
+                    maxTokens = maxTokens
+                )
+                OnlineApiKeyStore.saveCachedModelId(provider, candidateModelId)
+                return reply to candidateModelId
+            } catch (e: ProviderHttpException) {
+                lastError = e
+                if (e.isModelRetirementOrUnsupportedError()) {
+                    Log.w(
+                        MULTI_AI_TAG,
+                        "Candidate ${provider.id} model '$candidateModelId' failed (HTTP ${e.statusCode}); trying next active model..."
+                    )
+                    continue
+                } else {
+                    throw e
+                }
+            } catch (e: Exception) {
+                lastError = e
+                throw e
+            }
+        }
+
+        throw lastError ?: IllegalStateException(
+            "${provider.displayName}-এর কোনো সক্রিয় মডেল পাওয়া যায়নি। API Key ও ইন্টারনেট সংযোগ যাচাই করো।"
+        )
+    }
+
+    private fun callProviderApiForModel(
+        provider: OnlineAiProvider,
+        modelId: String,
         apiKey: String,
         systemInstruction: String,
         userPrompt: String,
@@ -435,6 +659,7 @@ object MultiProviderOnlineAiClient {
     ): String {
         return when (provider) {
             OnlineAiProvider.GEMINI -> callGeminiRest(
+                modelId = modelId,
                 apiKey = apiKey,
                 systemInstruction = systemInstruction,
                 userPrompt = userPrompt,
@@ -445,6 +670,7 @@ object MultiProviderOnlineAiClient {
             )
 
             OnlineAiProvider.OPENAI -> callOpenAiRest(
+                modelId = modelId,
                 apiKey = apiKey,
                 systemInstruction = systemInstruction,
                 userPrompt = userPrompt,
@@ -455,6 +681,7 @@ object MultiProviderOnlineAiClient {
             )
 
             OnlineAiProvider.CLAUDE -> callClaudeRest(
+                modelId = modelId,
                 apiKey = apiKey,
                 systemInstruction = systemInstruction,
                 userPrompt = userPrompt,
@@ -465,9 +692,10 @@ object MultiProviderOnlineAiClient {
         }
     }
 
-    // ==================== 1. Google Gemini REST (gemini-2.5-flash) ====================
+    // ==================== 1. Google Gemini REST (Dynamic Model-Agnostic) ====================
 
     private fun callGeminiRest(
+        modelId: String,
         apiKey: String,
         systemInstruction: String,
         userPrompt: String,
@@ -476,22 +704,26 @@ object MultiProviderOnlineAiClient {
         temperature: Double,
         maxTokens: Int
     ): String {
+        val cleanModel = modelId.removePrefix("models/").trim()
         val encodedKey = URLEncoder.encode(apiKey, "UTF-8")
         val endpoint =
-            "https://generativelanguage.googleapis.com/v1beta/models/${OnlineAiProvider.GEMINI.modelId}:generateContent?key=$encodedKey"
+            "https://generativelanguage.googleapis.com/v1beta/models/$cleanModel:generateContent?key=$encodedKey"
 
-        val parts = JSONArray()
+        // Modern Gemini spec: last content turn strictly has role = "user" with non-empty parts
+        val userParts = JSONArray()
         images.take(4).forEach { bmp ->
             val inlineData = JSONObject()
                 .put("mime_type", "image/jpeg")
                 .put("data", encodeBitmapToJpegBase64(bmp))
-            parts.put(JSONObject().put("inline_data", inlineData))
+            userParts.put(JSONObject().put("inline_data", inlineData))
         }
-        parts.put(JSONObject().put("text", userPrompt))
+        val safeUserText = userPrompt.trim().ifBlank { "Please help with this WBBSE Class 10 question." }
+        userParts.put(JSONObject().put("text", safeUserText))
 
+        // Strictly modern generationConfig: NO unsupported penalty parameters (presencePenalty/frequencyPenalty)
         val genConfig = JSONObject()
-            .put("temperature", temperature)
-            .put("maxOutputTokens", maxTokens)
+            .put("temperature", temperature.coerceIn(0.0, 2.0))
+            .put("maxOutputTokens", maxTokens.coerceIn(16, 8192))
         if (jsonMode) {
             genConfig.put("responseMimeType", "application/json")
         }
@@ -509,7 +741,7 @@ object MultiProviderOnlineAiClient {
                 JSONArray().put(
                     JSONObject()
                         .put("role", "user")
-                        .put("parts", parts)
+                        .put("parts", userParts)
                 )
             )
             .put("generationConfig", genConfig)
@@ -518,7 +750,8 @@ object MultiProviderOnlineAiClient {
             urlStr = endpoint,
             headers = mapOf("Content-Type" to "application/json; charset=utf-8"),
             body = payload.toString(),
-            provider = OnlineAiProvider.GEMINI
+            provider = OnlineAiProvider.GEMINI,
+            modelId = cleanModel
         )
 
         val root = JSONObject(responseStr)
@@ -528,7 +761,10 @@ object MultiProviderOnlineAiClient {
         val out = StringBuilder()
         if (contentParts != null) {
             for (i in 0 until contentParts.length()) {
-                val partText = contentParts.optJSONObject(i)?.optString("text").orEmpty()
+                val partObj = contentParts.optJSONObject(i) ?: continue
+                // Skip internal reasoning/thought blocks emitted by newer Gemini 2.5/3+ thinking models
+                if (partObj.optBoolean("thought", false)) continue
+                val partText = partObj.optString("text").orEmpty()
                 if (partText.isNotEmpty()) out.append(partText)
             }
         }
@@ -537,9 +773,10 @@ object MultiProviderOnlineAiClient {
         }
     }
 
-    // ==================== 2. OpenAI ChatGPT REST (gpt-4o-mini) ====================
+    // ==================== 2. OpenAI ChatGPT REST (Dynamic Model-Agnostic) ====================
 
     private fun callOpenAiRest(
+        modelId: String,
         apiKey: String,
         systemInstruction: String,
         userPrompt: String,
@@ -557,18 +794,19 @@ object MultiProviderOnlineAiClient {
                 .put("content", systemInstruction)
         )
 
+        val safeUserText = userPrompt.trim().ifBlank { "Please help with this WBBSE Class 10 question." }
         if (images.isEmpty()) {
             messages.put(
                 JSONObject()
                     .put("role", "user")
-                    .put("content", userPrompt)
+                    .put("content", safeUserText)
             )
         } else {
             val contentArr = JSONArray()
             contentArr.put(
                 JSONObject()
                     .put("type", "text")
-                    .put("text", userPrompt)
+                    .put("text", safeUserText)
             )
             images.take(4).forEach { bmp ->
                 val b64 = encodeBitmapToJpegBase64(bmp)
@@ -588,24 +826,68 @@ object MultiProviderOnlineAiClient {
             )
         }
 
-        val payload = JSONObject()
-            .put("model", OnlineAiProvider.OPENAI.modelId)
-            .put("messages", messages)
-            .put("temperature", temperature)
-            .put("max_tokens", maxTokens)
-        if (jsonMode) {
-            payload.put("response_format", JSONObject().put("type", "json_object"))
+        val lowerModel = modelId.lowercase()
+        val usesCompletionTokensParam = lowerModel.startsWith("gpt-5") ||
+            lowerModel.startsWith("o1") ||
+            lowerModel.startsWith("o3") ||
+            lowerModel.startsWith("o4")
+
+        fun buildOpenAiPayload(useMaxCompletionTokens: Boolean, includeTemperature: Boolean): String {
+            val payload = JSONObject()
+                .put("model", modelId)
+                .put("messages", messages)
+            if (includeTemperature) {
+                payload.put("temperature", temperature.coerceIn(0.0, 2.0))
+            }
+            if (useMaxCompletionTokens) {
+                payload.put("max_completion_tokens", maxTokens.coerceIn(16, 8192))
+            } else {
+                payload.put("max_tokens", maxTokens.coerceIn(16, 8192))
+            }
+            if (jsonMode) {
+                payload.put("response_format", JSONObject().put("type", "json_object"))
+            }
+            return payload.toString()
         }
 
-        val responseStr = executeHttpsPost(
-            urlStr = endpoint,
-            headers = mapOf(
-                "Content-Type" to "application/json; charset=utf-8",
-                "Authorization" to "Bearer $apiKey"
-            ),
-            body = payload.toString(),
-            provider = OnlineAiProvider.OPENAI
+        val headers = mapOf(
+            "Content-Type" to "application/json; charset=utf-8",
+            "Authorization" to "Bearer $apiKey"
         )
+
+        val responseStr = try {
+            executeHttpsPost(
+                urlStr = endpoint,
+                headers = headers,
+                body = buildOpenAiPayload(
+                    useMaxCompletionTokens = usesCompletionTokensParam,
+                    includeTemperature = !usesCompletionTokensParam
+                ),
+                provider = OnlineAiProvider.OPENAI,
+                modelId = modelId
+            )
+        } catch (e: ProviderHttpException) {
+            val msgLower = e.serverMessage.lowercase()
+            // Seamless compatibility retry if a future OpenAI model requires max_completion_tokens or default temperature
+            if (
+                e.statusCode == 400 &&
+                !e.isAuthOrQuotaError() &&
+                (msgLower.contains("max_completion_tokens") || msgLower.contains("max_tokens") || msgLower.contains("temperature"))
+            ) {
+                executeHttpsPost(
+                    urlStr = endpoint,
+                    headers = headers,
+                    body = buildOpenAiPayload(
+                        useMaxCompletionTokens = true,
+                        includeTemperature = false
+                    ),
+                    provider = OnlineAiProvider.OPENAI,
+                    modelId = modelId
+                )
+            } else {
+                throw e
+            }
+        }
 
         val root = JSONObject(responseStr)
         val choice = root.optJSONArray("choices")?.optJSONObject(0)
@@ -615,9 +897,10 @@ object MultiProviderOnlineAiClient {
         }
     }
 
-    // ==================== 3. Anthropic Claude REST (claude-3-5-haiku-latest) ====================
+    // ==================== 3. Anthropic Claude REST (Dynamic Model-Agnostic) ====================
 
     private fun callClaudeRest(
+        modelId: String,
         apiKey: String,
         systemInstruction: String,
         userPrompt: String,
@@ -642,16 +925,17 @@ object MultiProviderOnlineAiClient {
                     )
             )
         }
+        val safeUserText = userPrompt.trim().ifBlank { "Please help with this WBBSE Class 10 question." }
         contentArr.put(
             JSONObject()
                 .put("type", "text")
-                .put("text", userPrompt)
+                .put("text", safeUserText)
         )
 
         val payload = JSONObject()
-            .put("model", OnlineAiProvider.CLAUDE.modelId)
-            .put("max_tokens", maxTokens)
-            .put("temperature", temperature)
+            .put("model", modelId)
+            .put("max_tokens", maxTokens.coerceIn(16, 8192))
+            .put("temperature", temperature.coerceIn(0.0, 1.0))
             .put("system", systemInstruction)
             .put(
                 "messages",
@@ -670,7 +954,8 @@ object MultiProviderOnlineAiClient {
                 "anthropic-version" to "2023-06-01"
             ),
             body = payload.toString(),
-            provider = OnlineAiProvider.CLAUDE
+            provider = OnlineAiProvider.CLAUDE,
+            modelId = modelId
         )
 
         val root = JSONObject(responseStr)
@@ -695,7 +980,8 @@ object MultiProviderOnlineAiClient {
         urlStr: String,
         headers: Map<String, String>,
         body: String,
-        provider: OnlineAiProvider
+        provider: OnlineAiProvider,
+        modelId: String
     ): String {
         var conn: HttpURLConnection? = null
         try {
@@ -724,13 +1010,21 @@ object MultiProviderOnlineAiClient {
                 val friendlyBn = when (code) {
                     400 -> "${provider.displayName} অনুরোধ ত্রুটি (400): ${serverMsg.ifBlank { "API Key বা অনুরোধের ফরম্যাট যাচাই করো।" }}"
                     401, 403 -> "❌ ${provider.displayName} API Key সঠিক নয় বা অনুমতি নেই ($code)। 'মডেল' সেটিংসে সঠিক Key দাও।"
-                    404 -> "${provider.displayName} মডেল পাওয়া যায়নি (404): ${serverMsg.ifBlank { provider.modelId }}"
+                    404 -> "${provider.displayName} মডেল পাওয়া যায়নি (404): ${serverMsg.ifBlank { modelId }}"
                     429 -> "⏳ ${provider.displayName} API কোটা বা রেট লিমিট পূর্ণ হয়েছে (429)। কিছুক্ষণ পর আবার চেষ্টা করো।"
                     else -> "${provider.displayName} সার্ভার ত্রুটি (HTTP $code): ${serverMsg.ifBlank { "ইন্টারনেট সংযোগ যাচাই করো।" }}"
                 }
-                throw IllegalStateException(friendlyBn)
+                throw ProviderHttpException(
+                    statusCode = code,
+                    serverMessage = serverMsg,
+                    provider = provider,
+                    attemptedModelId = modelId,
+                    friendlyMessage = friendlyBn
+                )
             }
             return text
+        } catch (e: ProviderHttpException) {
+            throw e
         } catch (e: IllegalStateException) {
             throw e
         } catch (e: Exception) {

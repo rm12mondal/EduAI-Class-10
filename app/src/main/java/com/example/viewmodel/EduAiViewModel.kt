@@ -548,8 +548,8 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
             )
             return
         }
-        OnlineApiKeyStore.saveApiKey(provider, clean)
-        OnlineApiKeyStore.setVerifying(true)
+        val resolvedProvider = OnlineApiKeyStore.saveApiKey(provider, clean)
+        OnlineApiKeyStore.setVerifying(true, resolvedProvider)
         viewModelScope.launch {
             val result = MultiProviderOnlineAiClient.verifyApiKey(provider, clean)
             result.onSuccess { msg ->
@@ -558,7 +558,7 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
                 OnlineApiKeyStore.setVerificationResult(
                     succeeded = false,
                     message = err.localizedMessage
-                        ?: "❌ ${provider.displayName} API Key যাচাই ব্যর্থ হয়েছে। Key ও ইন্টারনেট চেক করো।"
+                        ?: "❌ ${resolvedProvider.displayName} API Key যাচাই ব্যর্থ হয়েছে। Key ও ইন্টারনেট চেক করো।"
                 )
             }
         }
