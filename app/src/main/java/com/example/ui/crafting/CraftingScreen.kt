@@ -38,6 +38,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.data.ai.OnlineAiConfigState
 import com.example.data.gguf.GgufManagerState
 import com.example.model.CraftingAiEngine
 import com.example.model.CraftingTab
@@ -65,6 +66,7 @@ import com.example.ui.theme.WarmAmberQuiz
 fun CraftingScreen(
     state: CraftingUiState,
     ggufState: GgufManagerState,
+    onlineAiConfig: OnlineAiConfigState = OnlineAiConfigState(),
     onSelectEngine: (CraftingAiEngine) -> Unit,
     onSelectTab: (CraftingTab) -> Unit,
     onSelectCraftSubject: (WbbseSubject) -> Unit,
@@ -212,6 +214,54 @@ fun CraftingScreen(
                                             overflow = TextOverflow.Ellipsis
                                         )
                                     }
+                                }
+                            }
+                        }
+                    }
+
+                    // Online API Key Hint when Online AI is selected without a saved API key
+                    if (state.selectedEngine == CraftingAiEngine.ONLINE && !onlineAiConfig.hasActiveApiKey) {
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = WarmAmberContainer.copy(alpha = 0.65f),
+                            border = BorderStroke(1.dp, WarmAmberQuiz.copy(alpha = 0.70f)),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp)
+                                .testTag("crafting_missing_api_key_banner")
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 11.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.WarningAmber,
+                                    contentDescription = null,
+                                    tint = WarmAmberQuiz,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Text(
+                                    text = "অনলাইন AI ব্যবহার করতে 'মডেল' সেটিংসে Gemini / ChatGPT / Claude API Key সেভ করো।",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = OffWhiteText,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Surface(
+                                    onClick = onOpenModelHub,
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = WarmAmberQuiz,
+                                    modifier = Modifier.testTag("crafting_set_api_key_btn")
+                                ) {
+                                    Text(
+                                        text = "API Key দিন",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = DeepNavyBackground,
+                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp)
+                                    )
                                 }
                             }
                         }

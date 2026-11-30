@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -37,17 +38,23 @@ import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -55,15 +62,23 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.data.ai.OnlineAiConfigState
+import com.example.data.ai.OnlineAiProvider
 import com.example.data.gguf.GgufFileInspector
 import com.example.model.AppBrandingUiState
 import com.example.model.AppLockUiState
@@ -87,6 +102,10 @@ import kotlin.math.roundToInt
 @Composable
 fun ModelManagerScreen(
     uiState: EduAiUiState,
+    onlineAiConfig: OnlineAiConfigState = OnlineAiConfigState(),
+    onSelectOnlineProvider: (OnlineAiProvider) -> Unit = {},
+    onSaveAndVerifyApiKey: (OnlineAiProvider, String) -> Unit = { _, _ -> },
+    onClearApiKey: (OnlineAiProvider) -> Unit = {},
     onImportGgufUri: (android.net.Uri) -> Unit,
     onScanModels: () -> Unit,
     onCreateDiagnosticGguf: () -> Unit,
@@ -521,7 +540,11 @@ fun ModelManagerScreen(
                                 )
                                 Text(
                                     text = if (isOnlineMode) {
-                                        "লাইভ Firebase AI Logic (Gemini 3.8 Flash) সক্রিয়"
+                                        if (onlineAiConfig.hasActiveApiKey) {
+                                            "অনলাইন AI সক্রিয় • ${onlineAiConfig.activeProviderBadge}"
+                                        } else {
+                                            "অনলাইন মোড চালু • নিচে API Key সেভ করো"
+                                        }
                                     } else {
                                         "সম্পূর্ণ অফলাইন WBBSE + Llama-3.2 GGUF মোড সক্রিয়"
                                     },
@@ -533,6 +556,221 @@ fun ModelManagerScreen(
                                 checked = isOnlineMode,
                                 onCheckedChange = onToggleInferenceMode,
                                 modifier = Modifier.testTag("settings_hybrid_switch")
+                            )
+                        }
+
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+                        // Multi-Provider Online AI API Key Setup (Gemini / ChatGPT / Claude)
+                        var apiKeyInput by remember(onlineAiConfig.activeProvider) { mutableStateOf("") }
+                        var showApiKeyPlain by remember { mutableStateOf(false) }
+                        val activeProvider = onlineAiConfig.activeProvider
+
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("multi_provider_api_key_section")
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Key,
+                                    contentDescription = null,
+                                    tint = OnlineCobalt,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Text(
+                                    text = "অনলাইন AI প্রোভাইডার ও API Key সেটআপ",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+
+                            LazyRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                items(OnlineAiProvider.entries, key = { it.id }) { provider ->
+                                    val selected = provider == activeProvider
+                                    val hasSavedKey = onlineAiConfig.hasKeyFor(provider)
+                                    FilterChip(
+                                        selected = selected,
+                                        onClick = { onSelectOnlineProvider(provider) },
+                                        label = {
+                                            Text(
+                                                text = if (hasSavedKey) "${provider.chipLabel} ✓" else provider.chipLabel,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                                            )
+                                        },
+                                        colors = FilterChipDefaults.filterChipColors(
+                                            selectedContainerColor = OnlineCobalt.copy(alpha = 0.20f),
+                                            selectedLabelColor = OnlineCobalt
+                                        ),
+                                        modifier = Modifier.testTag("ai_provider_chip_${provider.id}")
+                                    )
+                                }
+                            }
+
+                            if (onlineAiConfig.hasActiveApiKey) {
+                                Surface(
+                                    color = SageOfflineContainer,
+                                    shape = RoundedCornerShape(10.dp),
+                                    border = BorderStroke(1.dp, SageOffline.copy(alpha = 0.35f)),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                            modifier = Modifier.weight(1f)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Rounded.CheckCircle,
+                                                contentDescription = null,
+                                                tint = SageOffline,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                            Text(
+                                                text = "সেভ করা Key (${activeProvider.displayName}): ${onlineAiConfig.activeMaskedKey}",
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = SageOffline,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
+                                        TextButton(
+                                            onClick = {
+                                                apiKeyInput = ""
+                                                onClearApiKey(activeProvider)
+                                            },
+                                            modifier = Modifier.testTag("clear_online_api_key_btn")
+                                        ) {
+                                            Text(
+                                                text = "মুছুন",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.error
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            OutlinedTextField(
+                                value = apiKeyInput,
+                                onValueChange = { apiKeyInput = it },
+                                singleLine = true,
+                                label = {
+                                    Text(
+                                        text = "আপনার API Key দিন (Gemini / OpenAI / Claude)",
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                },
+                                placeholder = {
+                                    Text(
+                                        text = "${activeProvider.chipLabel} Key (${activeProvider.placeholderHint})",
+                                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = MonoFontFamily)
+                                    )
+                                },
+                                visualTransformation = if (showApiKeyPlain) {
+                                    VisualTransformation.None
+                                } else {
+                                    PasswordVisualTransformation()
+                                },
+                                trailingIcon = {
+                                    IconButton(
+                                        onClick = { showApiKeyPlain = !showApiKeyPlain },
+                                        modifier = Modifier.testTag("toggle_api_key_visibility_btn")
+                                    ) {
+                                        Icon(
+                                            imageVector = if (showApiKeyPlain) {
+                                                Icons.Rounded.VisibilityOff
+                                            } else {
+                                                Icons.Rounded.Visibility
+                                            },
+                                            contentDescription = if (showApiKeyPlain) "Hide API Key" else "Show API Key"
+                                        )
+                                    }
+                                },
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("online_api_key_input")
+                            )
+
+                            Button(
+                                onClick = {
+                                    onSaveAndVerifyApiKey(activeProvider, apiKeyInput)
+                                },
+                                enabled = !onlineAiConfig.isVerifying && apiKeyInput.isNotBlank(),
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .minimumInteractiveComponentSize()
+                                    .testTag("save_verify_api_key_btn")
+                            ) {
+                                if (onlineAiConfig.isVerifying) {
+                                    CircularProgressIndicator(
+                                        strokeWidth = 2.dp,
+                                        color = MaterialTheme.colorScheme.onPrimary,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text("যাচাই করা হচ্ছে...")
+                                } else {
+                                    Icon(
+                                        imageVector = Icons.Rounded.CheckCircle,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text("সেভ ও যাচাই করুন")
+                                }
+                            }
+
+                            onlineAiConfig.verificationMessage?.let { statusMsg ->
+                                val isOk = onlineAiConfig.verificationSucceeded == true
+                                val isErr = onlineAiConfig.verificationSucceeded == false
+                                Surface(
+                                    color = when {
+                                        isOk -> SageOfflineContainer
+                                        isErr -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.75f)
+                                        else -> MaterialTheme.colorScheme.surfaceVariant
+                                    },
+                                    shape = RoundedCornerShape(10.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("api_key_verification_status")
+                                ) {
+                                    Text(
+                                        text = statusMsg,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = when {
+                                            isOk -> SageOffline
+                                            isErr -> MaterialTheme.colorScheme.onErrorContainer
+                                            else -> MaterialTheme.colorScheme.onSurfaceVariant
+                                        },
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
+                                    )
+                                }
+                            }
+
+                            Text(
+                                text = "🔒 WBBSE স্টাডি-অনলি গার্ডরেল সক্রিয়: শুধুমাত্র মাধ্যমিক সিলেবাস, পাঠ্যবই ও খাতা যাচাইয়ের উত্তর দেবে। API Key কেবল তোমার ফোনেই সুরক্ষিত থাকে।",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
 

@@ -2,6 +2,8 @@ package com.example.data.master
 
 import android.graphics.Bitmap
 import android.util.Log
+import com.example.data.ai.MissingOnlineApiKeyException
+import com.example.data.ai.MultiProviderOnlineAiClient
 import com.example.data.gguf.GgufManagerState
 import com.example.data.gguf.LlamaNativeBridge
 import com.example.data.local.MasterDataEntity
@@ -13,11 +15,6 @@ import com.example.model.CraftingPhotoCheckResult
 import com.example.model.GgufModelStatus
 import com.example.model.LlamaInferenceConfig
 import com.example.model.WbbseSubject
-import com.google.firebase.Firebase
-import com.google.firebase.ai.ai
-import com.google.firebase.ai.type.Schema
-import com.google.firebase.ai.type.content
-import com.google.firebase.ai.type.generationConfig
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
@@ -28,89 +25,14 @@ import org.json.JSONObject
 import kotlin.math.roundToInt
 
 private const val CRAFT_TAG = "CraftingAiService"
-private const val CRAFT_MODEL_NAME = "gemini-3.8-flash"
 private const val CRAFT_TIMEOUT_MS = 60_000L
 
 /**
  * Dual-engine AI service powering the "ক্রাফটিং (Crafting)" study module:
- * - Online Engine: Firebase AI Logic (`Firebase.ai` with `gemini-3.8-flash` & structured JSON schemas)
+ * - Online Engine: Multi-Provider Direct REST AI (Gemini / ChatGPT / Claude via `MultiProviderOnlineAiClient`)
  * - Offline Engine: Local C++ Llama GGUF engine (`LlamaNativeBridge.generateNativeIfLoaded`)
  */
 class CraftingAiService {
-
-    private val formulaSchema = Schema.obj(
-        properties = mapOf(
-            "introHookBn" to Schema.string("1-2 engaging introductory lines in Bengali for WBBSE exam answer"),
-            "keyPointsBn" to Schema.array(
-                items = Schema.string("Easy-to-remember bullet point with bold WBBSE keyword in Bengali")
-            ),
-            "conclusionBn" to Schema.string("Smart 1-2 line concluding summary in Bengali"),
-            "secretTipsBn" to Schema.string("Actionable Bengali tip on how to expand these points cleanly in the exam hall")
-        )
-    )
-
-    private val formulaModel by lazy {
-        Firebase.ai.generativeModel(
-            modelName = CRAFT_MODEL_NAME,
-            generationConfig = generationConfig {
-                responseMimeType = "application/json"
-                responseSchema = formulaSchema
-                temperature = 0.3f
-            }
-        )
-    }
-
-    private val photoCheckSchema = Schema.obj(
-        properties = mapOf(
-            "accuracyPercent" to Schema.integer("Estimated accuracy percentage from 0 to 100"),
-            "estimatedMarks" to Schema.double("Estimated WBBSE score out of 5 in 0.5 increments"),
-            "strengthsBn" to Schema.array(
-                items = Schema.string("What the student wrote accurately in their handwritten answer in Bengali")
-            ),
-            "correctionsAndMissingBn" to Schema.array(
-                items = Schema.string("Exact mistakes, spelling issues, or missing WBBSE keywords in Bengali")
-            )
-        )
-    )
-
-    private val photoCheckModel by lazy {
-        Firebase.ai.generativeModel(
-            modelName = CRAFT_MODEL_NAME,
-            generationConfig = generationConfig {
-                responseMimeType = "application/json"
-                responseSchema = photoCheckSchema
-                temperature = 0.2f
-            }
-        )
-    }
-
-    private val masterAnswerSchema = Schema.obj(
-        properties = mapOf(
-            "titleBn" to Schema.string("Clear Bengali master title covering all merged WBBSE questions"),
-            "sections" to Schema.array(
-                items = Schema.obj(
-                    properties = mapOf(
-                        "headingBn" to Schema.string("Clear Bengali subheading for this unified section"),
-                        "bodyBn" to Schema.string("Rich, board-ready Bengali explanation paragraph/points for WBBSE full marks")
-                    )
-                )
-            ),
-            "examHallGuideBn" to Schema.array(
-                items = Schema.string("Mapping line in Bengali explaining which paragraph/subheading to write if Question 1, 2, 3, or 4 appears in the exam")
-            )
-        )
-    )
-
-    private val masterAnswerModel by lazy {
-        Firebase.ai.generativeModel(
-            modelName = CRAFT_MODEL_NAME,
-            generationConfig = generationConfig {
-                responseMimeType = "application/json"
-                responseSchema = masterAnswerSchema
-                temperature = 0.3f
-            }
-        )
-    }
 
     // ==================== Tab 1 Action 1: Answer Crafting Formula ====================
 
@@ -149,7 +71,7 @@ class CraftingAiService {
         ragContext: String
     ): Result<CraftingFormulaResult> {
         return try {
-            val response = withTimeout(CRAFT_TIMEOUT_MS) {
+            val raw = withTimeout(CRAFT_TIMEOUT_MS) {
                 val prompt = """
                     You are a veteran WBBSE (West Bengal Board of Secondary Education, Madhyamik Class 10) Topper Writing Coach.
                     Teach the student how to craft a full-marks answer in their own words ("বানিয়ে লেখার কৌশল") for this question:
@@ -157,20 +79,30 @@ class CraftingAiService {
                     - Question: "$question"
                     - Reference Syllabus Context (if relevant): ${ragContext.ifBlank { "Use authentic WBBSE Class 10 Madhyamik syllabus." }}
 
-                    Generate a crystal-clear, student-friendly Bengali writing formula strictly matching the JSON schema:
-                    1. introHookBn: "সূচনা" — 1-2 catchy, board-standard opening lines in Bengali (for English subject, include English quote/line with Bengali guidance).
-                    2. keyPointsBn: "মূল পয়েন্টসমূহ ও কী-ওয়ার্ড" — 4 to 5 concise, super-easy bullet points containing the exact WBBSE keywords, dates, terms, or formulas to remember.
-                    3. conclusionBn: "উপসংহার" — a smart 1-2 line closing statement that leaves a strong impression on the board examiner.
-                    4. secretTipsBn: "বানিয়ে লেখার গোপন টিপস" — practical exam-hall trick explaining how to turn those 4-5 points into a clean, high-scoring answer without rote memorization.
+                    Generate a crystal-clear, student-friendly Bengali writing formula strictly as a valid JSON object with exact keys:
+                    {
+                      "introHookBn": "1-2 catchy, board-standard opening lines in Bengali",
+                      "keyPointsBn": ["4 to 5 concise bullet points with exact WBBSE keywords/dates/formulas"],
+                      "conclusionBn": "Smart 1-2 line closing statement in Bengali",
+                      "secretTipsBn": "Practical exam-hall trick explaining how to expand these points into a full-marks answer"
+                    }
                     Use Unicode symbols (², ³, ₂, ₄, ×, ÷, √, π, Δ) instead of LaTeX.
                 """.trimIndent()
 
-                formulaModel.generateContent(content { text(prompt) })
+                MultiProviderOnlineAiClient.generateJsonObject(
+                    userPrompt = prompt,
+                    roleInstruction = "You are a WBBSE Class 10 Topper Writing Coach.",
+                    temperature = 0.3,
+                    maxTokens = 2048,
+                    rawUserQueryForPreFilter = question
+                )
             }
 
-            val raw = response.text?.trim().orEmpty()
             if (raw.isBlank()) {
                 return Result.failure(IllegalStateException("অনলাইন AI থেকে উত্তর পাওয়া যায়নি। আবার চেষ্টা করো।"))
+            }
+            if (!raw.trimStart().startsWith("{")) {
+                return Result.failure(IllegalStateException(raw))
             }
             val json = JSONObject(raw)
             val intro = MathUnicodeFormatter.format(json.optString("introHookBn").trim())
@@ -190,9 +122,11 @@ class CraftingAiService {
                     keyPointsBn = points.ifEmpty { listOf("পাঠ্যবইয়ের ৪–৫টি মূল কী-ওয়ার্ড পয়েন্ট আকারে সাজিয়ে লেখো।") },
                     conclusionBn = conclusion.ifBlank { "সর্বশেষে এক লাইনে প্রশ্নের মূল সিদ্ধান্ত টেনে দাও।" },
                     secretTipsBn = tips.ifBlank { "প্রতিটি মূল পয়েন্টের সাথে ১টি কারণ ও ১টি উদাহরণ জুড়ে দিলেই উত্তর বড় ও মানসম্মত হবে।" },
-                    engineSourceLabel = "🌐 অনলাইন AI (Gemini 3.8 Flash)"
+                    engineSourceLabel = "🌐 অনলাইন AI (${MultiProviderOnlineAiClient.activeProviderBadge()})"
                 )
             )
+        } catch (e: MissingOnlineApiKeyException) {
+            Result.failure(e)
         } catch (e: TimeoutCancellationException) {
             Log.e(CRAFT_TAG, "Online crafting formula timed out", e)
             Result.failure(Exception("অনলাইন AI রেসপন্স সময়সীমা (৬০ সেকেন্ড) অতিক্রম করেছে। আবার চেষ্টা করো।"))
@@ -287,7 +221,7 @@ class CraftingAiService {
         }
 
         try {
-            val response = withTimeout(CRAFT_TIMEOUT_MS) {
+            val raw = withTimeout(CRAFT_TIMEOUT_MS) {
                 val prompt = """
                     You are a strict, encouraging WBBSE (West Bengal Board of Secondary Education, Madhyamik Class 10) Answer Sheet Checker inside "ক্রাফটিং (Crafting)".
                     Carefully read the student's handwritten answer in the attached image and evaluate it out of 5 marks.
@@ -295,23 +229,25 @@ class CraftingAiService {
                     - Subject: ${subject.bengaliName} (${subject.englishName})
                     - Question (if provided by student; otherwise detect from image): ${cleanQuestion.ifBlank { "Detect directly from the handwritten image" }}
 
-                    Respond strictly in JSON matching the schema:
-                    1. accuracyPercent: integer 0-100 reflecting conceptual and WBBSE board accuracy.
-                    2. estimatedMarks: double 0.0-5.0 in 0.5 steps (e.g., 4.0, 3.5, 4.5).
-                    3. strengthsBn: 2-4 clear Bengali bullet points listing "কী কী ঠিক হয়েছে" (good points, accurate keywords, neat presentation).
-                    4. correctionsAndMissingBn: 2-4 clear Bengali bullet points listing "কী কী ভুল হয়েছে বা কী বাদ পড়েছে" (spelling errors, missing WBBSE keywords/dates/units/diagrams, weak intro or conclusion).
+                    Respond strictly as a valid JSON object with exact keys:
+                    {
+                      "accuracyPercent": 0-100 integer,
+                      "estimatedMarks": 0.0-5.0 double in 0.5 steps,
+                      "strengthsBn": ["2-4 clear Bengali bullet points of what is correct"],
+                      "correctionsAndMissingBn": ["2-4 clear Bengali bullet points of mistakes or missing WBBSE keywords"]
+                    }
                     Use clean Unicode symbols (², ³, ₂, ₄, ×, ÷, √, π, Δ) instead of LaTeX.
                 """.trimIndent()
 
-                photoCheckModel.generateContent(
-                    content {
-                        image(bitmap)
-                        text(prompt)
-                    }
+                MultiProviderOnlineAiClient.generateJsonObject(
+                    userPrompt = prompt,
+                    roleInstruction = "You are a WBBSE Class 10 Handwritten Answer Sheet Vision Checker.",
+                    images = listOf(bitmap),
+                    temperature = 0.2,
+                    maxTokens = 2048
                 )
             }
 
-            val raw = response.text?.trim().orEmpty()
             if (raw.isBlank()) {
                 return@withContext Result.failure(
                     IllegalStateException("অনলাইন AI ছবির মূল্যায়ন ফিরিয়ে দেয়নি। আরও পরিষ্কার ছবি তুলে চেষ্টা করো।")
@@ -341,9 +277,11 @@ class CraftingAiService {
                     scoreHeadlineBn = headline,
                     strengthsBn = strengths,
                     correctionsAndMissingBn = missing,
-                    engineSourceLabel = "🌐 অনলাইন ভিশন AI (Gemini 3.8 Flash)"
+                    engineSourceLabel = "🌐 অনলাইন ভিশন AI (${MultiProviderOnlineAiClient.activeProviderBadge()})"
                 )
             )
+        } catch (e: MissingOnlineApiKeyException) {
+            Result.failure(e)
         } catch (e: TimeoutCancellationException) {
             Log.e(CRAFT_TAG, "Online photo check timed out", e)
             Result.failure(Exception("ছবি যাচাইয়ের সময়সীমা (৬০ সেকেন্ড) অতিক্রম করেছে। আবার চেষ্টা করো।"))
@@ -404,7 +342,7 @@ class CraftingAiService {
     ): Result<CraftingMasterAnswerResult> {
         return try {
             val numberedQs = questions.mapIndexed { idx, q -> "প্রশ্ন ${idx + 1}: $q" }.joinToString("\n")
-            val response = withTimeout(CRAFT_TIMEOUT_MS) {
+            val raw = withTimeout(CRAFT_TIMEOUT_MS) {
                 val prompt = """
                     You are a legendary WBBSE (West Bengal Board of Secondary Education, Madhyamik Class 10) Master Note Synthesizer.
                     The student wants to memorize ONE unified, high-scoring 5-mark/8-mark WBBSE Master Answer in Bengali that seamlessly covers ALL of the following related questions:
@@ -414,19 +352,33 @@ class CraftingAiService {
                     $numberedQs
                     - Reference Syllabus Context: ${ragContext.ifBlank { "Use authentic WBBSE Class 10 Madhyamik textbook facts, dates, and keywords." }}
 
-                    Respond strictly in JSON matching the schema:
-                    1. titleBn: An attractive Bengali Master Answer title covering the unified theme.
-                    2. sections: 4 to 6 clearly structured subheadings (`headingBn` + rich board-ready `bodyBn` in Bengali) starting with "সূচনা (Introduction)" and ending with "উপসংহার (Conclusion)", seamlessly integrating every point needed across all entered questions.
-                    3. examHallGuideBn: Exactly ${questions.size} crisp Bengali mapping items ("প্রশ্ন ১ এলে..." .. "প্রশ্ন ${questions.size} এলে...") telling the student EXACTLY which subheadings/paragraphs from the Master Answer to write and what 1 opening line to tweak in the exam hall!
+                    Respond strictly as a valid JSON object with exact keys:
+                    {
+                      "titleBn": "Attractive Bengali Master Answer title",
+                      "sections": [
+                        {"headingBn": "সূচনা (Introduction)", "bodyBn": "Rich board-ready Bengali explanation"},
+                        {"headingBn": "Core subheading", "bodyBn": "Rich board-ready Bengali explanation"}
+                      ],
+                      "examHallGuideBn": ["Exactly ${questions.size} crisp Bengali mapping items telling which paragraphs to write for each question"]
+                    }
+                    Include 4 to 6 clearly structured sections ending with "উপসংহার (Conclusion)".
                     Use clean Unicode symbols (², ³, ₂, ₄, ×, ÷, √, π, Δ) instead of LaTeX.
                 """.trimIndent()
 
-                masterAnswerModel.generateContent(content { text(prompt) })
+                MultiProviderOnlineAiClient.generateJsonObject(
+                    userPrompt = prompt,
+                    roleInstruction = "You are a WBBSE Class 10 All-in-One Master Note Synthesizer.",
+                    temperature = 0.3,
+                    maxTokens = 3072,
+                    rawUserQueryForPreFilter = questions.joinToString(" ")
+                )
             }
 
-            val raw = response.text?.trim().orEmpty()
             if (raw.isBlank()) {
                 return Result.failure(IllegalStateException("অনলাইন AI মাস্টার উত্তর তৈরি করতে পারেনি। আবার চেষ্টা করো।"))
+            }
+            if (!raw.trimStart().startsWith("{")) {
+                return Result.failure(IllegalStateException(raw))
             }
 
             val json = JSONObject(raw)
@@ -465,9 +417,11 @@ class CraftingAiService {
                     titleBn = title,
                     sections = sections,
                     examHallGuideBn = guide,
-                    engineSourceLabel = "🌐 অনলাইন AI (Gemini 3.8 Flash)"
+                    engineSourceLabel = "🌐 অনলাইন AI (${MultiProviderOnlineAiClient.activeProviderBadge()})"
                 )
             )
+        } catch (e: MissingOnlineApiKeyException) {
+            Result.failure(e)
         } catch (e: TimeoutCancellationException) {
             Log.e(CRAFT_TAG, "Online master answer timed out", e)
             Result.failure(Exception("মাস্টার উত্তর তৈরির সময়সীমা (৬০ সেকেন্ড) অতিক্রম করেছে। আবার চেষ্টা করো।"))

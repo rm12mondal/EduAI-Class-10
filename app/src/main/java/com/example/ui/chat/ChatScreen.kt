@@ -45,6 +45,7 @@ import androidx.compose.material.icons.rounded.AutoGraph
 import androidx.compose.material.icons.rounded.CameraAlt
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Cloud
+import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.MenuBook
@@ -56,6 +57,8 @@ import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.StopCircle
 import androidx.compose.material.icons.rounded.Whatshot
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -100,6 +103,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.example.R
+import com.example.data.ai.OnlineAiConfigState
 import com.example.data.local.ChatMessageEntity
 import com.example.data.local.DailyPlanTaskEntity
 import com.example.data.local.SpacedRevisionEntity
@@ -147,6 +151,7 @@ fun ChatScreen(
     plannerState: DailyPlannerUiState,
     spacedRevisionState: SpacedRevisionUiState,
     gamificationState: GamificationUiState = GamificationUiState(),
+    onlineAiConfig: OnlineAiConfigState = OnlineAiConfigState(),
     savedPdfCount: Int,
     onToggleMode: (Boolean) -> Unit,
     onSelectSubject: (WbbseSubject?) -> Unit,
@@ -270,6 +275,7 @@ fun ChatScreen(
         // 1. Header with EduAI branding + Daily Plan pill + Smart Learning launcher + Offline/Online Hybrid Toggle Switch
         HybridChatHeader(
             uiState = uiState,
+            onlineAiConfig = onlineAiConfig,
             streakDays = maxOf(plannerState.streak.currentStreak, gamificationState.streakDays),
             onToggleMode = onToggleMode,
             onClearChat = onClearChat,
@@ -280,6 +286,69 @@ fun ChatScreen(
 
         // 1b. Slim Single-Row Gamification Progress Strip ("পড়াশোনার চ্যালেঞ্জ")
         HomeGamificationStrip(state = gamificationState)
+
+        // 1c. Clear Bengali Prompt Card if Online Mode is ON without a saved API Key
+        if (uiState.inferenceMode == InferenceMode.ONLINE && !onlineAiConfig.hasActiveApiKey) {
+            Surface(
+                color = WarmAmberQuiz.copy(alpha = 0.14f),
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.dp, WarmAmberQuiz.copy(alpha = 0.50f)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 6.dp)
+                    .testTag("missing_api_key_prompt_card")
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Key,
+                        contentDescription = null,
+                        tint = WarmAmberQuiz,
+                        modifier = Modifier.size(22.dp)
+                    )
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = "অনলাইন AI চালাতে API Key প্রয়োজন",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "Gemini, ChatGPT বা Claude-এর নিজের API Key সেভ করলেই অনলাইন মোড ও খাতা চেকার চালু হবে।",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Button(
+                        onClick = onOpenModelHub,
+                        shape = RoundedCornerShape(10.dp),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = WarmAmberQuiz,
+                            contentColor = Color(0xFF0F172A)
+                        ),
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .testTag("open_settings_for_api_key_btn")
+                    ) {
+                        Text(
+                            text = "API Key দিন",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                            maxLines = 1
+                        )
+                    }
+                }
+            }
+        }
 
         // 2. 7-Subject WBBSE Filter Strip
         SubjectFilterRow(
@@ -520,6 +589,7 @@ private fun NotebookPhotoSourceDialog(
 @Composable
 private fun HybridChatHeader(
     uiState: EduAiUiState,
+    onlineAiConfig: OnlineAiConfigState,
     streakDays: Int,
     onToggleMode: (Boolean) -> Unit,
     onClearChat: () -> Unit,
@@ -730,8 +800,10 @@ private fun HybridChatHeader(
                                 )
                             }
                             val statusSubtext = if (isOnlineMode) {
-                                if (uiState.isDeviceOnline) {
-                                    "Firebase AI Logic • Gemini 3.8 Flash (Live)"
+                                if (!onlineAiConfig.hasActiveApiKey) {
+                                    "API Key সেট করা নেই • সেটিংস খুলতে ট্যাপ করো"
+                                } else if (uiState.isDeviceOnline) {
+                                    "${onlineAiConfig.activeProviderBadge} • WBBSE স্টাডি মোড"
                                 } else {
                                     "নেটওয়ার্ক বিচ্ছিন্ন • অফলাইন মোডে সুইচ করো"
                                 }

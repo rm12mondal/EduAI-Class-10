@@ -145,6 +145,7 @@ fun FloatingDActionHub(
     onOpenFullPodcastPlayer: () -> Unit,
     onShortcutDateStudyStart: () -> Unit,
     onShortcutCrafting: () -> Unit,
+    onShortcutOnlineExamStudio: () -> Unit = {},
     onShortcutFastLearning: () -> Unit,
     onShortcutStepByStepMemory: () -> Unit,
     onShortcutMediaVault: () -> Unit,
@@ -273,6 +274,10 @@ fun FloatingDActionHub(
                             isMenuOpen = false
                             onShortcutCrafting()
                         },
+                        onShortcutOnlineExamStudio = {
+                            isMenuOpen = false
+                            onShortcutOnlineExamStudio()
+                        },
                         onShortcutFastLearning = {
                             isMenuOpen = false
                             onShortcutFastLearning()
@@ -315,18 +320,21 @@ fun FloatingDActionHub(
         }
 
         // 2. Isolated Draggable AssistiveTouch-Style Circular "D" Floating Button
-        DraggableFloatingDOrb(
-            fabSizeDp = fabSizeDp,
-            padPx = padPx,
-            rightMaxX = rightMaxX,
-            topMinY = topMinY,
-            bottomMaxY = bottomMaxY,
-            isListening = speechState.isListening,
-            isPodcastPlaying = podcastState.isPlaying,
-            exactTextbookMode = exactTextbookMode,
-            isMenuOpen = isMenuOpen,
-            onToggleMenu = { isMenuOpen = !isMenuOpen }
-        )
+        // Hidden while the Quick Action Hub sheet is open so it never overlaps menu cards.
+        if (!isMenuOpen) {
+            DraggableFloatingDOrb(
+                fabSizeDp = fabSizeDp,
+                padPx = padPx,
+                rightMaxX = rightMaxX,
+                topMinY = topMinY,
+                bottomMaxY = bottomMaxY,
+                isListening = speechState.isListening,
+                isPodcastPlaying = podcastState.isPlaying,
+                exactTextbookMode = exactTextbookMode,
+                isMenuOpen = false,
+                onToggleMenu = { isMenuOpen = true }
+            )
+        }
     }
 }
 
@@ -569,6 +577,7 @@ private fun DHubPopupMenuCard(
     onOpenFullPodcastPlayer: () -> Unit,
     onShortcutDateStudyStart: () -> Unit,
     onShortcutCrafting: () -> Unit,
+    onShortcutOnlineExamStudio: () -> Unit,
     onShortcutFastLearning: () -> Unit,
     onShortcutStepByStepMemory: () -> Unit,
     onShortcutMediaVault: () -> Unit,
@@ -824,6 +833,89 @@ private fun DHubPopupMenuCard(
                         ) {
                             Text(
                                 text = "নতুন",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Color(0xFF0F172A),
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+                }
+
+                // PROMINENT ONLINE EXAM STUDIO ENTRY: "অনলাইন MCQ, SAQ ও বড় প্রশ্ন"
+                Surface(
+                    onClick = onShortcutOnlineExamStudio,
+                    shape = RoundedCornerShape(18.dp),
+                    color = Color.Transparent,
+                    shadowElevation = 3.dp,
+                    border = BorderStroke(1.3.dp, EmeraldGreenProgress.copy(alpha = 0.78f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .minimumInteractiveComponentSize()
+                        .testTag("d_hub_shortcut_online_exam_studio")
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(
+                                Brush.horizontalGradient(
+                                    listOf(
+                                        Color(0xFF0F172A),
+                                        Color(0xFF065F46),
+                                        Color(0xFF1D4ED8)
+                                    )
+                                )
+                            )
+                            .padding(horizontal = 13.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Color(0xFF0F172A).copy(alpha = 0.85f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            PixelArtToolIcon(
+                                tool = PixelToolIcon.EXAMS_QUIZ,
+                                contentDescription = "অনলাইন পরীক্ষা স্টুডিও",
+                                size = 28.dp
+                            )
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    text = "অনলাইন MCQ, SAQ ও বড় প্রশ্ন",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = Color.White,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f, fill = false)
+                                )
+                                FeatureHelpButton(
+                                    guide = FeatureHelpGuides.ONLINE_EXAM_STUDIO,
+                                    accentColor = EmeraldGreenProgress
+                                )
+                            }
+                            Text(
+                                text = "চ্যাটিং ছাড়াই বিষয়, অধ্যায় ও প্রশ্ন সংখ্যা বেছে প্রতিবার নতুন পরীক্ষা",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color(0xFFE2E8F0),
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = EmeraldGreenProgress
+                        ) {
+                            Text(
+                                text = "ইউনিক",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = Color(0xFF0F172A),

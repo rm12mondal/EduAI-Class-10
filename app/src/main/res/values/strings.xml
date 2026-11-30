@@ -17,7 +17,7 @@
     <string name="mode_offline">অফলাইন</string>
     <string name="mode_online">অনলাইন</string>
     <string name="mode_offline_desc">স্থানীয় WBBSE ডেটা ও Llama-3.2 GGUF</string>
-    <string name="mode_online_desc">লাইভ Firebase AI Logic (Gemini 3.8 Flash)</string>
+    <string name="mode_online_desc">অনলাইন AI (Gemini / ChatGPT / Claude)</string>
     <string name="network_online_label">ইন্টারনেট সংযুক্ত</string>
     <string name="network_offline_label">অফলাইন নেটওয়ার্ক</string>
 
@@ -59,8 +59,8 @@
     <string name="model_title">অফলাইন Llama মডেল ও ফাইল</string>
     <string name="model_subtitle">Llama-3.2-1B-Instruct.Q4_K_M.gguf হ্যান্ডলিং</string>
     <string name="model_import_button">GGUF ফাইল নির্বাচন করুন</string>
-    <string name="model_scan_button">ফোল্ডার স্ক্যান করুন</string>
-    <string name="model_test_gguf_button">ডায়াগনস্টিক GGUF টেস্ট</string>
+    <string name="model_scan_button">স্ক্যান ফোল্ডার</string>
+    <string name="model_test_gguf_button">GGUF চেক</string>
     <string name="model_load_button">মডেল লোড করুন</string>
     <string name="model_unload_button">আনলোড করুন</string>
     <string name="model_delete_button">মুছুন</string>

@@ -9,11 +9,6 @@ import com.example.model.TopperQuestionFeedback
 import com.example.model.TopperSectionType
 import com.example.model.TopperSubjectTrack
 import com.example.model.TopperSubmissionReport
-import com.google.firebase.Firebase
-import com.google.firebase.ai.ai
-import com.google.firebase.ai.type.Schema
-import com.google.firebase.ai.type.content
-import com.google.firebase.ai.type.generationConfig
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.withTimeout
@@ -21,11 +16,10 @@ import org.json.JSONObject
 import kotlin.math.roundToInt
 
 private const val TOPPER_TAG = "TopperAiService"
-private const val TOPPER_ONLINE_MODEL = "gemini-3.8-flash"
 private const val TOPPER_TIMEOUT_MS = 60_000L
 
 /**
- * Firebase AI Logic + Offline Board Evaluator powering flagship "টপার (TOPPER)" mode:
+ * Multi-Provider Online AI (Gemini / ChatGPT / Claude) + Offline Board Evaluator powering flagship "টপার (TOPPER)" mode:
  * - Online: Generates zero-repeat rotational WBBSE 90-mark blueprint Master Suggestion papers
  *   with 30–40% Twisted Questions + Bengali Question Decoders + Presentation Tips, and evaluates
  *   typed + multi-page handwritten camera sheets with Topper Readiness & Pacing analytics.
@@ -33,73 +27,6 @@ private const val TOPPER_TIMEOUT_MS = 60_000L
  *   + Presentation Tips for Broad self-check, and transparently prompts Online Mode for photo grading.
  */
 class TopperAiService {
-
-    private val paperSchema = Schema.obj(
-        properties = mapOf(
-            "paperTitle" to Schema.string(description = "Bengali/English title of the Topper Master Suggestion Set"),
-            "previousYearTrendSummary" to Schema.string(description = "2-line WBBSE previous year pattern analysis in Bengali"),
-            "questions" to Schema.array(
-                items = Schema.obj(
-                    properties = mapOf(
-                        "sectionCode" to Schema.enumeration(listOf("A", "B", "C", "D", "E")),
-                        "marks" to Schema.integer(description = "Marks weightage: 1, 2, 3, 4, 5, 8, or 10"),
-                        "chapter" to Schema.string(description = "WBBSE Class 10 chapter name"),
-                        "questionText" to Schema.string(description = "Complete question text in Bengali (or English for English track)"),
-                        "options" to Schema.array(
-                            items = Schema.string(),
-                            description = "Exactly 4 options for Section A MCQ; empty array for non-MCQ"
-                        ),
-                        "correctOptionIndex" to Schema.integer(description = "0-3 for Section A MCQ; -1 for non-MCQ"),
-                        "isTwisted" to Schema.boolean(description = "True if this is an indirect/twisted/conceptual question"),
-                        "simpleMeaningBn" to Schema.string(description = "If isTwisted is true, simple Bengali explanation of what the question is actually asking; otherwise empty string"),
-                        "modelAnswer" to Schema.string(description = "Crisp to-the-point WBBSE full-marks model answer"),
-                        "presentationTip" to Schema.string(description = "Concise Bengali 'টপার টিপস' on how to score full marks (subheadings, keywords, pencil diagram/map, word limit)"),
-                        "keyTerms" to Schema.array(items = Schema.string(), description = "3 to 6 essential board keywords")
-                    )
-                )
-            )
-        )
-    )
-
-    private val evaluationSchema = Schema.obj(
-        properties = mapOf(
-            "verdictTitle" to Schema.string(description = "Encouraging yet honest Bengali headline under 'তুমি কতটা ভালো করেছ'"),
-            "strengths" to Schema.string(description = "Specific things the student did well across typed and handwritten answers"),
-            "mistakesAndMissingKeywords" to Schema.string(description = "Specific factual/spelling/formula errors and missing WBBSE keywords"),
-            "improvementAdvice" to Schema.string(description = "Actionable next steps to jump to 90%+ Topper level"),
-            "subjectiveScores" to Schema.array(
-                items = Schema.obj(
-                    properties = mapOf(
-                        "questionId" to Schema.string(),
-                        "marksAwarded" to Schema.double(description = "Marks awarded in 0.5 increments up to question maxMarks"),
-                        "feedbackNote" to Schema.string(description = "Concise Bengali/English examiner comment for this answer")
-                    )
-                )
-            )
-        )
-    )
-
-    private val paperGeneratorModel by lazy {
-        Firebase.ai.generativeModel(
-            modelName = TOPPER_ONLINE_MODEL,
-            generationConfig = generationConfig {
-                responseMimeType = "application/json"
-                responseSchema = paperSchema
-                temperature = 0.65f
-            }
-        )
-    }
-
-    private val topperEvaluatorModel by lazy {
-        Firebase.ai.generativeModel(
-            modelName = TOPPER_ONLINE_MODEL,
-            generationConfig = generationConfig {
-                responseMimeType = "application/json"
-                responseSchema = evaluationSchema
-                temperature = 0.2f
-            }
-        )
-    }
 
     suspend fun generateOnlineTopperPaper(
         track: TopperSubjectTrack,
@@ -134,11 +61,17 @@ class TopperAiService {
             append("3. For EVERY question where isTwisted = true, write a crystal-clear simple Bengali 'simpleMeaningBn' decoding what straightforward textbook question it really means.\n")
             append("4. For EVERY question, provide a concise Bengali 'presentationTip' ('খাতা সাজানোর কৌশল' — subheadings, keywords to underline, pencil diagram/map, word limit).\n")
             append("5. Use Bengali language for all subjects EXCEPT English track (use English for questions/answers in English track, with Bengali simpleMeaningBn and presentationTip).\n")
+            append("6. Return ONLY JSON: {\"paperTitle\":\"...\",\"previousYearTrendSummary\":\"...\",\"questions\":[{\"sectionCode\":\"A|B|C|D|E\",\"marks\":1,\"chapter\":\"...\",\"questionText\":\"...\",\"options\":[\"...\"],\"correctOptionIndex\":0,\"isTwisted\":false,\"simpleMeaningBn\":\"\",\"modelAnswer\":\"...\",\"presentationTip\":\"...\",\"keyTerms\":[\"...\"]}]}")
         }
 
-        val response = try {
+        val rawJson = try {
             withTimeout(TOPPER_TIMEOUT_MS) {
-                paperGeneratorModel.generateContent(prompt)
+                MultiProviderOnlineAiClient.generateJsonObject(
+                    userPrompt = prompt,
+                    roleInstruction = "You are the Chief WBBSE Madhyamik Question Paper Setter.",
+                    temperature = 0.6,
+                    maxTokens = 3500
+                )
             }
         } catch (e: TimeoutCancellationException) {
             Log.e(TOPPER_TAG, "Online Topper paper generation timed out", e)
@@ -149,9 +82,6 @@ class TopperAiService {
             Log.e(TOPPER_TAG, "Online Topper paper generation failed", e)
             throw e
         }
-
-        val rawJson = response.text
-            ?: throw IllegalStateException("AI টপার প্রশ্নপত্র তৈরি করতে পারেনি। আবার চেষ্টা করো।")
 
         val root = JSONObject(rawJson)
         val questionsJson = root.getJSONArray("questions")
@@ -216,7 +146,7 @@ class TopperAiService {
             isMistakeRecovery = false,
             fullMarks = totalMarks,
             durationSeconds = durationSec,
-            sourceBadge = "অনলাইন AI মাস্টার সাজেশন • Gemini ($TOPPER_ONLINE_MODEL)",
+            sourceBadge = "অনলাইন AI মাস্টার সাজেশন • ${MultiProviderOnlineAiClient.activeProviderBadge()}",
             previousYearTrendSummary = root.optString(
                 "previousYearTrendSummary",
                 "বিগত মাধ্যমিক ট্রেন্ড ও অধ্যায়ভিত্তিক ওয়েটেজ বিশ্লেষণ করে এই সেট তৈরি হয়েছে।"
@@ -272,25 +202,26 @@ class TopperAiService {
                 append("Student Typed Answer: ${typed.ifBlank { "(No typed text)" }}\n")
                 append("Handwritten Answer Sheet Photos Attached: ${photos.size} page(s)\n\n")
             }
-            append("Attached images follow in the exact order of questions that have photos attached. Read every handwritten page carefully.")
+            append("Attached images follow in the exact order of questions that have photos attached. Read every handwritten page carefully.\n")
+            append("Return ONLY JSON: {\"verdictTitle\":\"...\",\"strengths\":\"...\",\"mistakesAndMissingKeywords\":\"...\",\"improvementAdvice\":\"...\",\"subjectiveScores\":[{\"questionId\":\"...\",\"marksAwarded\":0.0,\"feedbackNote\":\"...\"}]}")
         }
 
-        val inputContent = content {
-            text(evalPrompt)
-            subjectiveQuestions.forEach { q ->
-                val photos = photoPagesByQuestion[q.id].orEmpty()
-                if (photos.isNotEmpty()) {
-                    text("Handwritten sheet photo(s) for Question ID ${q.id} (${q.marks} marks):")
-                    photos.take(3).forEach { bmp ->
-                        image(bmp)
-                    }
-                }
+        val attachedImages = mutableListOf<Bitmap>()
+        subjectiveQuestions.forEach { q ->
+            photoPagesByQuestion[q.id].orEmpty().take(2).forEach { bmp ->
+                if (attachedImages.size < 4) attachedImages.add(bmp)
             }
         }
 
-        val response = try {
+        val jsonText = try {
             withTimeout(TOPPER_TIMEOUT_MS) {
-                topperEvaluatorModel.generateContent(inputContent)
+                MultiProviderOnlineAiClient.generateJsonObject(
+                    userPrompt = evalPrompt,
+                    roleInstruction = "You are a strict WBBSE Madhyamik Head Examiner grading mock papers.",
+                    images = attachedImages,
+                    temperature = 0.2,
+                    maxTokens = 2048
+                )
             }
         } catch (e: TimeoutCancellationException) {
             Log.e(TOPPER_TAG, "Online Topper grading timed out", e)
@@ -302,8 +233,6 @@ class TopperAiService {
             throw e
         }
 
-        val jsonText = response.text
-            ?: throw IllegalStateException("AI মূল্যায়নকারী কোনো ফলাফল পাঠায়নি। আবার চেষ্টা করো।")
         val json = JSONObject(jsonText)
 
         val scoresMap = mutableMapOf<String, Pair<Float, String>>()
@@ -372,7 +301,7 @@ class TopperAiService {
             pacingAdviceBn = buildPacingAdvice(timeBreakdown),
             timeBreakdown = timeBreakdown,
             questionFeedbacks = allFeedbacks,
-            evaluatorSource = "Firebase AI Logic • WBBSE Head Examiner ($TOPPER_ONLINE_MODEL)"
+            evaluatorSource = "অনলাইন WBBSE হেড এক্সামিনার • ${MultiProviderOnlineAiClient.activeProviderBadge()}"
         )
     }
 

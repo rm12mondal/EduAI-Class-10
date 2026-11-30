@@ -19,11 +19,6 @@ import com.example.model.QuickTopicQuiz
 import com.example.model.SmartMemorizerDeck
 import com.example.model.SyllabusPlanOption
 import com.example.model.WbbseSubject
-import com.google.firebase.Firebase
-import com.google.firebase.ai.ai
-import com.google.firebase.ai.type.Schema
-import com.google.firebase.ai.type.content
-import com.google.firebase.ai.type.generationConfig
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.delay
@@ -34,97 +29,28 @@ import org.json.JSONObject
 import kotlin.math.min
 
 private const val TAG = "SmartLearningService"
-private const val TUTOR_MODEL_NAME = "gemini-3.8-flash"
 private const val TIMEOUT_MS = 60_000L
 
 /**
  * Dedicated engine for "স্মার্ট লার্নিং (Smart Learning)":
- * 1. Friendly, ultra-simple Bengali AI Tutor streaming explanations (Online Gemini 3.8 Flash + Offline .gguf & verified notes)
+ * 1. Friendly, ultra-simple Bengali AI Tutor explanations (Online Gemini / ChatGPT / Claude + Offline .gguf & verified notes)
  * 2. Multimodal Camera/Gallery textbook page, diagram & math problem solver
  * 3. Auto-detection of complex visual Science/Geo/History/Geometry concepts for AI Diagram generation
- * 4. 2-Minute Quick Topic Quiz generator (Online JSON schema + Offline verified WBBSE bank)
+ * 4. 2-Minute Quick Topic Quiz generator (Online JSON + Offline verified WBBSE bank)
  * 5. Smart Memorizer Broad-Question Deck generator (Memory Hook + Step-by-Step Active Recall Cards)
  */
 class SmartLearningService(
     private val studyRepository: StudyRepository,
     private val ggufModelManager: GgufModelManager
 ) {
-    private val tutorModel by lazy {
-        Firebase.ai.generativeModel(
-            modelName = TUTOR_MODEL_NAME,
-            systemInstruction = content {
-                text(
-                    "You are 'স্মার্ট লার্নিং টিউটর' (Smart Learning Tutor), the kindest, most engaging " +
-                        "West Bengal Board (WBBSE Class 10 / Madhyamik) private tutor. " +
-                        "Your mission is to make EVERY student—even a struggling learner—say 'ওহ! এটা তো এত সহজ!' " +
-                        "Always explain in ultra-simple, warm, conversational Bengali (keeping key English scientific/math terms in brackets). " +
-                        "Use everyday Bengali real-life examples (like cooking, cricket, bicycle, monsoon rain, school life), " +
-                        "short analogies or mini-stories, and clear numbered step-by-step breakdowns. " +
-                        "For math/physics problems, show every algebraic step clearly without skipping lines using clean Unicode symbols (², ³, ₂, ₄, ×, ÷, √, π, θ, Δ). " +
-                        "End every explanation with a tiny 2-line '💡 মনে রাখার শর্টকাট' (Easy Recap). " +
-                        WbbseSyllabusGuard.STRICT_OUT_OF_SYLLABUS_PROMPT_RULE
-                )
-            }
-        )
-    }
-
-    private val quickQuizSchema = Schema.obj(
-        properties = mapOf(
-            "questions" to Schema.array(
-                items = Schema.obj(
-                    properties = mapOf(
-                        "question" to Schema.string(description = "Short clear WBBSE Class 10 MCQ question in Bengali (or English if English subject)"),
-                        "options" to Schema.array(items = Schema.string(), description = "Exactly 4 answer choices"),
-                        "correctIndex" to Schema.integer(description = "0-based index (0 to 3) of the correct option"),
-                        "explanationBn" to Schema.string(description = "1-2 line simple Bengali explanation of why this option is right")
-                    )
-                ),
-                description = "Exactly 4 high-yield MCQs testing understanding of the explained topic"
-            )
-        )
-    )
-
-    private val quickQuizModel by lazy {
-        Firebase.ai.generativeModel(
-            modelName = TUTOR_MODEL_NAME,
-            generationConfig = generationConfig {
-                responseMimeType = "application/json"
-                responseSchema = quickQuizSchema
-                temperature = 0.35f
-            }
-        )
-    }
-
-    private val memorizerSchema = Schema.obj(
-        properties = mapOf(
-            "broadQuestionBn" to Schema.string(description = "Most probable 5-mark or 8-mark WBBSE Madhyamik board question on this topic"),
-            "targetMarks" to Schema.integer(description = "Board marks weightage: 3, 4, 5, or 8"),
-            "memoryHookBn" to Schema.string(description = "A fun Bengali mnemonic, acronym, or easy story trick to remember all main points effortlessly"),
-            "keywords" to Schema.array(items = Schema.string(), description = "5-7 must-write board keywords/formulas/dates"),
-            "points" to Schema.array(
-                items = Schema.obj(
-                    properties = mapOf(
-                        "headingBn" to Schema.string(description = "Short bold sub-heading for the board answer"),
-                        "bodyBn" to Schema.string(description = "Concise 2-3 sentence exam-ready explanation in simple Bengali"),
-                        "recallCueBn" to Schema.string(description = "A 3-6 word hint clue to help the student recall this point when hidden")
-                    )
-                ),
-                description = "4 to 5 structured board points easy to memorize step-by-step"
-            ),
-            "examTipBn" to Schema.string(description = "1-line board presentation tip (diagram, underline, formula box) for full marks")
-        )
-    )
-
-    private val memorizerModel by lazy {
-        Firebase.ai.generativeModel(
-            modelName = TUTOR_MODEL_NAME,
-            generationConfig = generationConfig {
-                responseMimeType = "application/json"
-                responseSchema = memorizerSchema
-                temperature = 0.35f
-            }
-        )
-    }
+    private val smartTutorRoleInstruction =
+        "You are 'স্মার্ট লার্নিং টিউটর' (Smart Learning Tutor), the kindest, most engaging " +
+            "West Bengal Board (WBBSE Class 10 / Madhyamik) private tutor. " +
+            "Your mission is to make EVERY student—even a struggling learner—say 'ওহ! এটা তো এত সহজ!' " +
+            "Always explain in ultra-simple, warm, conversational Bengali (keeping key English scientific/math terms in brackets). " +
+            "Use everyday Bengali real-life examples, short analogies or mini-stories, and clear numbered step-by-step breakdowns. " +
+            "For math/physics problems, show every algebraic step clearly without skipping lines using clean Unicode symbols (², ³, ₂, ₄, ×, ÷, √, π, θ, Δ). " +
+            "End every explanation with a tiny 2-line '💡 মনে রাখার শর্টকাট' (Easy Recap)."
 
     /**
      * Auto-detects when a student's Smart Learning query involves a complex Science, Geography,
@@ -217,10 +143,11 @@ class SmartLearningService(
             return@flow
         }
 
+        val providerLabel = MultiProviderOnlineAiClient.activeProviderLabel()
         val sourceLabel = when {
-            textbookPhoto != null -> "📷 স্মার্ট লার্নিং ছবি ব্যাখ্যা • Gemini"
-            diagramRequested -> "🎨 স্মার্ট লার্নিং + ভিজ্যুয়াল টিউটর • Gemini"
-            else -> "🎓 স্মার্ট লার্নিং AI টিউটর • Gemini"
+            textbookPhoto != null -> "📷 স্মার্ট লার্নিং ছবি ব্যাখ্যা • $providerLabel"
+            diagramRequested -> "🎨 স্মার্ট লার্নিং + ভিজ্যুয়াল টিউটর • $providerLabel"
+            else -> "🎓 স্মার্ট লার্নিং AI টিউটর • $providerLabel"
         }
 
         val prompt = buildOnlineTutorPrompt(
@@ -234,23 +161,17 @@ class SmartLearningService(
             syllabusPlanLabel = syllabusPlanLabel
         )
 
-        val inputContent = content {
-            if (textbookPhoto != null) {
-                image(textbookPhoto)
-            }
-            text(prompt)
-        }
-
-        val accumulated = StringBuilder()
-        try {
+        val rawReply = try {
             withTimeout(TIMEOUT_MS) {
-                tutorModel.generateContentStream(inputContent).collect { chunk ->
-                    val piece = chunk.text.orEmpty()
-                    if (piece.isNotEmpty()) {
-                        accumulated.append(piece)
-                        emit(AiStreamEvent.Partial(MathUnicodeFormatter.format(accumulated.toString()), sourceLabel))
-                    }
-                }
+                MultiProviderOnlineAiClient.generateText(
+                    userPrompt = prompt,
+                    roleInstruction = smartTutorRoleInstruction,
+                    images = listOfNotNull(textbookPhoto),
+                    jsonMode = false,
+                    temperature = 0.35,
+                    maxTokens = 2048,
+                    rawUserQueryForPreFilter = query
+                )
             }
         } catch (e: TimeoutCancellationException) {
             Log.e(TAG, "Smart Learning tutor timed out", e)
@@ -258,23 +179,16 @@ class SmartLearningService(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.e(TAG, "Smart Learning tutor streaming failed", e)
+            Log.e(TAG, "Smart Learning tutor failed", e)
             throw e
         }
 
-        val finalText = MathUnicodeFormatter.format(accumulated.toString().trim())
+        val finalText = MathUnicodeFormatter.format(rawReply.trim())
         if (finalText.isBlank()) {
             throw IllegalStateException("AI টিউটর কোনো উত্তর দেয়নি। আবার চেষ্টা করো।")
         }
 
-        emit(
-            AiStreamEvent.Completed(
-                fullText = finalText,
-                sourceLabel = sourceLabel,
-                resolvedSubject = resolvedSubject,
-                latencyMs = (System.currentTimeMillis() - startMs).coerceAtLeast(1L)
-            )
-        )
+        emitWordByWord(finalText, sourceLabel, resolvedSubject, startMs)
     }
 
     /**
@@ -296,14 +210,19 @@ class SmartLearningService(
                 if (!chapterName.isNullOrBlank()) append("Chapter: $chapterName\n")
                 append("Topic: $topicTitle\n")
                 append("Recent explanation context:\n${explanationContext.take(1200)}\n\n")
-                append("Requirements: Exactly 4 short, clear WBBSE Class 10 MCQs with 4 options each and a 1-line friendly Bengali explanation.")
+                append("Requirements: Exactly 4 short, clear WBBSE Class 10 MCQs with 4 options each and a 1-line friendly Bengali explanation.\n")
+                append("Return ONLY JSON: {\"questions\":[{\"question\":\"...\",\"options\":[\"A\",\"B\",\"C\",\"D\"],\"correctIndex\":0,\"explanationBn\":\"...\"}]}")
             }
 
             return try {
-                val response = withTimeout(TIMEOUT_MS) {
-                    quickQuizModel.generateContent(prompt)
+                val jsonText = withTimeout(TIMEOUT_MS) {
+                    MultiProviderOnlineAiClient.generateJsonObject(
+                        userPrompt = prompt,
+                        roleInstruction = "You create WBBSE Class 10 2-minute MCQ quizzes.",
+                        temperature = 0.35,
+                        maxTokens = 1400
+                    )
                 }
-                val jsonText = response.text ?: throw IllegalStateException("কুইজ তৈরি করা যায়নি।")
                 val json = JSONObject(jsonText)
                 val arr = json.getJSONArray("questions")
                 val questions = (0 until arr.length()).map { idx ->
@@ -323,7 +242,7 @@ class SmartLearningService(
                     topicTitle = topicTitle,
                     subject = subject,
                     chapterName = chapterName,
-                    sourceLabel = "অনলাইন ২-মিনিট কুইজ • Gemini",
+                    sourceLabel = "অনলাইন ২-মিনিট কুইজ • ${MultiProviderOnlineAiClient.activeProviderLabel()}",
                     questions = questions,
                     durationSeconds = 120
                 )
@@ -383,14 +302,19 @@ class SmartLearningService(
                 if (!chapterName.isNullOrBlank()) append("Chapter: $chapterName\n")
                 append("Topic: $topicTitle\n")
                 append("Explanation context:\n${explanationContext.take(1200)}\n\n")
-                append("Pick the most important 3, 4, 5, or 8-mark WBBSE Madhyamik board question on this topic and break it into 4–5 bite-sized Bengali memorization cards with a catchy memory trick (mnemonic) and short recall cues.")
+                append("Pick the most important 3, 4, 5, or 8-mark WBBSE Madhyamik board question on this topic and break it into 4–5 bite-sized Bengali memorization cards with a catchy memory trick (mnemonic) and short recall cues.\n")
+                append("Return ONLY JSON: {\"broadQuestionBn\":\"...\",\"targetMarks\":5,\"memoryHookBn\":\"...\",\"keywords\":[\"...\"],\"points\":[{\"headingBn\":\"...\",\"bodyBn\":\"...\",\"recallCueBn\":\"...\"}],\"examTipBn\":\"...\"}")
             }
 
             return try {
-                val response = withTimeout(TIMEOUT_MS) {
-                    memorizerModel.generateContent(prompt)
+                val jsonText = withTimeout(TIMEOUT_MS) {
+                    MultiProviderOnlineAiClient.generateJsonObject(
+                        userPrompt = prompt,
+                        roleInstruction = "You create WBBSE Class 10 Smart Memorizer study decks.",
+                        temperature = 0.35,
+                        maxTokens = 1800
+                    )
                 }
-                val jsonText = response.text ?: throw IllegalStateException("মেমোরাইজার তৈরি করা যায়নি।")
                 val json = JSONObject(jsonText)
                 val kwArr = json.getJSONArray("keywords")
                 val keywords = (0 until kwArr.length()).map { kwArr.getString(it) }
@@ -415,7 +339,7 @@ class SmartLearningService(
                     keywords = keywords,
                     points = points,
                     examTipBn = json.optString("examTipBn", "বোর্ডের খাতায় প্রতিটি সাব-হেডিং আন্ডারলাইন করে পয়েন্ট আকারে লিখবে।"),
-                    sourceLabel = "অনলাইন স্মার্ট মেমোরাইজার • Gemini"
+                    sourceLabel = "অনলাইন স্মার্ট মেমোরাইজার • ${MultiProviderOnlineAiClient.activeProviderLabel()}"
                 )
             } catch (e: CancellationException) {
                 throw e

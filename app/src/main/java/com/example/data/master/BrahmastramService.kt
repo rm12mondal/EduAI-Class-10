@@ -11,11 +11,7 @@ import com.example.model.BrahmastramStudyNote
 import com.example.model.GgufModelStatus
 import com.example.model.InferenceMode
 import com.example.model.WbbseSubject
-import com.google.firebase.Firebase
-import com.google.firebase.ai.ai
-import com.google.firebase.ai.type.GenerativeBackend
-import com.google.firebase.ai.type.Schema
-import com.google.firebase.ai.type.generationConfig
+import com.example.data.ai.MultiProviderOnlineAiClient
 import kotlinx.coroutines.withTimeout
 import org.json.JSONArray
 import org.json.JSONObject
@@ -24,16 +20,13 @@ import kotlin.math.roundToInt
 /**
  * Feature #4: "ব্রহ্মাস্ত্রম (Brahmastram — 3-Step Sure-Shot WBBSE Mastery Engine)"
  * Usable anytime (even 6+ months before exam):
- *  Step 1: Generates Sure-Shot WBBSE Suggestions & Complete Study Notes (Online Gemini JSON / Offline Verified DB)
+ *  Step 1: Generates Sure-Shot WBBSE Suggestions & Complete Study Notes (Online Multi-Provider JSON / Offline Verified DB)
  *  Step 2: Read / Listen via TTS / Export PDF / Mark Completed
  *  Step 3: Timed "ব্রহ্মাস্ত্রম প্রশ্নপত্র" Exam generated STRICTLY from those exact notes + Red-Pen & Trap Grading!
  */
 class BrahmastramService(
     private val ggufModelManager: GgufModelManager
 ) {
-    companion object {
-        private const val ONLINE_MODEL = "gemini-3.8-flash"
-    }
 
     suspend fun generateSureShotNotes(
         subject: WbbseSubject,
@@ -60,7 +53,7 @@ class BrahmastramService(
                             combined.add(curated.copy(id = newId, isCompleted = newId in completedIds))
                         }
                     }
-                    return combined to "🌐 অনলাইন Gemini + ২০টি ব্রহ্মাস্ত্রম শিওর-শট সাজেশন"
+                    return combined to "🌐 অনলাইন ${MultiProviderOnlineAiClient.activeProviderLabel()} + ২০টি ব্রহ্মাস্ত্রম শিওর-শট সাজেশন"
                 }
             } catch (_: Exception) {
                 // Smooth fallback to verified offline WBBSE syllabus bank
@@ -80,33 +73,6 @@ class BrahmastramService(
         syllabusSeeds: List<MasterDataEntity>,
         completedIds: Set<String>
     ): List<BrahmastramStudyNote> {
-        val schema = Schema.obj(
-            mapOf(
-                "notes" to Schema.array(
-                    Schema.obj(
-                        mapOf(
-                            "chapter" to Schema.string("WBBSE Chapter name in Bengali"),
-                            "title" to Schema.string("Sure-shot topic title in Bengali"),
-                            "marksWeight" to Schema.integer("Board marks: 2, 3, or 5"),
-                            "sureShotNoteBn" to Schema.string("Complete exam-ready Bengali study note (4-6 clear sentences with keywords)"),
-                            "keyFormulaOrFact" to Schema.string("Key formula, date, reaction, or author fact"),
-                            "examQuestionPrompt" to Schema.string("Exact WBBSE board-style exam question strictly testing THIS note (include 1 tricky negative question like 'কোনটি নয়' if MCQ)"),
-                            "mcqOptions" to Schema.array(Schema.string("Option text")),
-                            "correctOptionIndex" to Schema.integer("0..3")
-                        )
-                    )
-                )
-            )
-        )
-
-        val model = Firebase.ai(backend = GenerativeBackend.googleAI()).generativeModel(
-            modelName = ONLINE_MODEL,
-            generationConfig = generationConfig {
-                responseMimeType = "application/json"
-                responseSchema = schema
-            }
-        )
-
         val groundTruthChapters = syllabusSeeds.joinToString("\n") {
             "- ${it.chapterName}: ${it.topicTitle} (${it.keyFormulaOrFact})"
         }
@@ -120,9 +86,17 @@ class BrahmastramService(
             $groundTruthChapters
             
             For each of the 10 notes, include a clear board tip ("💡 বোর্ড টিপ:") inside sureShotNoteBn, key formulas/facts in keyFormulaOrFact, and generate 1 exact 4-option MCQ question strictly testing that note (with 4 options and correctOptionIndex 0..3). Include at least 2 questions with negative board trap words like 'নয়' or 'ব্যতীত'.
+            Return ONLY JSON: {"notes":[{"chapter":"...","title":"...","marksWeight":3,"sureShotNoteBn":"...","keyFormulaOrFact":"...","examQuestionPrompt":"...","mcqOptions":["A","B","C","D"],"correctOptionIndex":0}]}
         """.trimIndent()
 
-        val rawJson = withTimeout(45_000L) { model.generateContent(prompt).text.orEmpty() }
+        val rawJson = withTimeout(45_000L) {
+            MultiProviderOnlineAiClient.generateJsonObject(
+                userPrompt = prompt,
+                roleInstruction = "You generate WBBSE Class 10 Brahmastram Sure-Shot notes.",
+                temperature = 0.3,
+                maxTokens = 3200
+            )
+        }
         val arr = JSONObject(rawJson).optJSONArray("notes") ?: JSONArray()
         val result = mutableListOf<BrahmastramStudyNote>()
         for (i in 0 until arr.length()) {

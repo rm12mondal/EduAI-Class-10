@@ -1,12 +1,10 @@
 package com.example.data.master
 
+import com.example.data.ai.MultiProviderOnlineAiClient
 import com.example.data.gguf.GgufModelManager
 import com.example.model.GgufModelStatus
 import com.example.model.InferenceMode
 import com.example.model.WritingFormatType
-import com.google.firebase.Firebase
-import com.google.firebase.ai.ai
-import com.google.firebase.ai.type.GenerativeBackend
 import kotlinx.coroutines.withTimeout
 
 data class EnglishUnseenPassage(
@@ -30,11 +28,9 @@ data class GrammarRuleAndQuiz(
 /**
  * Powers Features #17 (WBBSE Bengali & English Writing Studio) and
  * #18 (English Seen/Unseen/Grammar Studio + Bengali Grammar Lab with instant ব্যাসবাক্য/কারক analyzer)
- * across BOTH Online (`gemini-3.8-flash`) and 100% Offline modes.
+ * across BOTH Online (Gemini / ChatGPT / Claude via MultiProviderOnlineAiClient) and 100% Offline modes.
  */
 object LanguageMasteryBank {
-
-    private const val ONLINE_MODEL = "gemini-3.8-flash"
 
     // ==================== #17. WBBSE WRITING STUDIO GENERATOR ====================
 
@@ -47,12 +43,18 @@ object LanguageMasteryBank {
         val cleanTopic = topic.trim().ifBlank { format.sampleTopic }
         if (inferenceMode == InferenceMode.ONLINE) {
             try {
-                val model = Firebase.ai(backend = GenerativeBackend.googleAI())
-                    .generativeModel(modelName = ONLINE_MODEL)
                 val prompt = buildWritingPrompt(format, cleanTopic)
-                val resp = withTimeout(45_000L) { model.generateContent(prompt).text?.trim().orEmpty() }
-                if (resp.length > 80) {
-                    return resp to "🌐 অনলাইন Gemini • WBBSE বোর্ড ফরম্যাট"
+                val resp = withTimeout(45_000L) {
+                    MultiProviderOnlineAiClient.generateText(
+                        userPrompt = prompt,
+                        roleInstruction = "You are a WBBSE Class 10 Bengali & English Writing Examiner.",
+                        temperature = 0.35,
+                        maxTokens = 2048,
+                        rawUserQueryForPreFilter = cleanTopic
+                    ).trim()
+                }
+                if (resp.length > 40) {
+                    return resp to "🌐 অনলাইন ${MultiProviderOnlineAiClient.activeProviderLabel()} • WBBSE বোর্ড ফরম্যাট"
                 }
             } catch (_: Exception) {
                 // Fallback smoothly to board-standard offline template
@@ -351,8 +353,6 @@ object LanguageMasteryBank {
 
         if (inferenceMode == InferenceMode.ONLINE) {
             try {
-                val model = Firebase.ai(backend = GenerativeBackend.googleAI())
-                    .generativeModel(modelName = ONLINE_MODEL)
                 val prompt = """
                     You are a WBBSE Class 10 English Examiner. Analyze this Unseen Passage and generate:
                     1. 3 True/False statements WITH exact quoted Supporting Statements (SS) from the passage.
@@ -362,7 +362,14 @@ object LanguageMasteryBank {
                     Passage:
                     $clean
                 """.trimIndent()
-                val res = withTimeout(45_000L) { model.generateContent(prompt).text?.trim().orEmpty() }
+                val res = withTimeout(45_000L) {
+                    MultiProviderOnlineAiClient.generateText(
+                        userPrompt = prompt,
+                        roleInstruction = "You are a WBBSE Class 10 English Unseen Passage Examiner.",
+                        temperature = 0.25,
+                        maxTokens = 2048
+                    ).trim()
+                }
                 if (res.length > 60) return res
             } catch (_: Exception) {
                 // Fallback offline analyzer
@@ -498,11 +505,9 @@ object LanguageMasteryBank {
             }
         }
 
-        // 2. Online Gemini exact analyzer if Online Mode is ON
+        // 2. Online Multi-Provider exact analyzer if Online Mode is ON
         if (inferenceMode == InferenceMode.ONLINE) {
             try {
-                val model = Firebase.ai(backend = GenerativeBackend.googleAI())
-                    .generativeModel(modelName = ONLINE_MODEL)
                 val prompt = """
                     ${StrictWbbsePrecisionEngine.STRICT_FACT_LOCK_PROMPT_RULE}
                     You are a WBBSE Class 10 Bengali Grammar Guru (বাংলা ব্যাকরণ শিক্ষক).
@@ -513,8 +518,16 @@ object LanguageMasteryBank {
                     2. যদি এটি বাক্য হয়: মূল পদগুলির কারক ও বিভক্তি/অনুসর্গ, বাক্যের ধরন (সরল/জটিল/যৌগিক), এবং বাচ্য (কর্তৃ/কর্ম/ভাব/কর্মকর্তৃ) বিশ্লেষণ করো।
                     Keep the answer clear, bulleted, and in pure Bengali.
                 """.trimIndent()
-                val out = withTimeout(35_000L) { model.generateContent(prompt).text?.trim().orEmpty() }
-                if (out.length > 30) return "🌐 অনলাইন বাংলা ব্যাকরণ গুরু:\n\n$out"
+                val out = withTimeout(35_000L) {
+                    MultiProviderOnlineAiClient.generateText(
+                        userPrompt = prompt,
+                        roleInstruction = "You are a WBBSE Class 10 Bengali Grammar Guru.",
+                        temperature = 0.25,
+                        maxTokens = 1536,
+                        rawUserQueryForPreFilter = clean
+                    ).trim()
+                }
+                if (out.length > 30) return "🌐 অনলাইন বাংলা ব্যাকরণ গুরু (${MultiProviderOnlineAiClient.activeProviderLabel()}):\n\n$out"
             } catch (_: Exception) {
                 // Fall back to rule-based offline analyzer
             }

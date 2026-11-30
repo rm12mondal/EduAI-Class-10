@@ -23,7 +23,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Self-contained controller for the "ক্রাফটিং (Crafting)" feature launched from the Floating "D" Hub.
- * Supports independent Online (Firebase AI Logic / Gemini 3.8 Flash) and Offline (Local C++ Llama GGUF)
+ * Supports independent Online (Multi-Provider Direct REST AI: Gemini / ChatGPT / Claude) and Offline (Local C++ Llama GGUF)
  * engine switching across both Answer Crafting + Photo Check and All-in-One Master Answer Merger tabs.
  */
 class CraftingController(

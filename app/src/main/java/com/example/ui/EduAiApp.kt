@@ -53,6 +53,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.R
+import com.example.data.ai.OnlineAiConfigState
 import com.example.data.branding.AppBrandingManager
 import com.example.data.security.BiometricUnlockHelper
 import com.example.model.AppBrandingUiState
@@ -71,6 +72,7 @@ import com.example.ui.branding.ResolvedAppBranding
 import com.example.ui.chat.ChatScreen
 import com.example.ui.crafting.CraftingScreen
 import com.example.ui.exam.ExamScreen
+import com.example.ui.exam.OnlineExamStudioScreen
 import com.example.ui.exam.ShortMasterScreen
 import com.example.ui.extras.AudioRevisionPlayerModal
 import com.example.ui.extras.DailyPlannerSheetDialog
@@ -195,7 +197,9 @@ fun EduAiApp(
     val dateStudyChatState by viewModel.dateStudyChatState.collectAsStateWithLifecycle()
     val shortMasterState by viewModel.shortMasterState.collectAsStateWithLifecycle()
     val craftingState by viewModel.craftingState.collectAsStateWithLifecycle()
+    val onlineExamStudioState by viewModel.onlineExamStudioState.collectAsStateWithLifecycle()
     val gamificationState by viewModel.gamificationState.collectAsStateWithLifecycle()
+    val onlineAiConfig by viewModel.onlineAiConfig.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -280,7 +284,8 @@ fun EduAiApp(
         feynmanState.isOpen ||
         boardExaminerState.isOpen ||
         shortMasterState.isOpen ||
-        craftingState.isOpen
+        craftingState.isOpen ||
+        onlineExamStudioState.isOpen
 
     LaunchedEffect(uiState.errorMessage) {
         val error = uiState.errorMessage
@@ -781,6 +786,7 @@ fun EduAiApp(
                     CraftingScreen(
                         state = craftingState,
                         ggufState = uiState.ggufState,
+                        onlineAiConfig = onlineAiConfig,
                         onSelectEngine = viewModel::selectCraftingEngine,
                         onSelectTab = viewModel::selectCraftingTab,
                         onSelectCraftSubject = viewModel::selectCraftingSubject,
@@ -799,6 +805,35 @@ fun EduAiApp(
                         onDismissError = viewModel::dismissCraftingError,
                         onShowToast = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } },
                         onClose = viewModel::closeCrafting,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding)
+                    )
+                }
+
+                onlineExamStudioState.isOpen -> {
+                    OnlineExamStudioScreen(
+                        state = onlineExamStudioState,
+                        onlineAiConfig = onlineAiConfig,
+                        onBack = viewModel::onlineExamStudioBack,
+                        onSelectSubject = viewModel::selectOnlineExamSubject,
+                        onSelectFullSyllabus = viewModel::selectOnlineExamFullSyllabus,
+                        onToggleChapter = viewModel::toggleOnlineExamChapter,
+                        onSelectQuestionType = viewModel::selectOnlineExamType,
+                        onSelectQuestionCount = viewModel::selectOnlineExamCount,
+                        onStartFreshExam = viewModel::startOnlineExamGeneration,
+                        onSelectMcqOption = viewModel::selectOnlineExamMcqOption,
+                        onUpdateTypedAnswer = viewModel::updateOnlineExamTypedAnswer,
+                        onAttachPhotoUri = viewModel::attachOnlineExamPhotoUri,
+                        onRemovePhoto = viewModel::removeOnlineExamPhoto,
+                        onPrevQuestion = viewModel::prevOnlineExamQuestion,
+                        onNextQuestion = viewModel::nextOnlineExamQuestion,
+                        onJumpToQuestion = viewModel::jumpToOnlineExamQuestion,
+                        onSubmitExam = viewModel::submitOnlineExam,
+                        onOpenModelSettings = viewModel::openModelHubFromOnlineExamStudio,
+                        onPrepareSystemPicker = viewModel::suppressNextStartLockForSystemPicker,
+                        onDismissError = viewModel::dismissOnlineExamError,
+                        onShowToast = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } },
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(innerPadding)
@@ -900,6 +935,7 @@ fun EduAiApp(
                                 plannerState = plannerState,
                                 spacedRevisionState = spacedRevisionState,
                                 gamificationState = gamificationState,
+                                onlineAiConfig = onlineAiConfig,
                                 savedPdfCount = pdfState.items.size,
                                 backupStatusMessage = backupStatusMessage,
                                 secretRecoveryKey = recoveryState.secretRecoveryKey,
@@ -1041,6 +1077,7 @@ private fun IsolatedFloatingDHubHost(
         onOpenFullPodcastPlayer = viewModel::openFullPodcastFromDHub,
         onShortcutDateStudyStart = viewModel::shortcutOpenDateStudyStart,
         onShortcutCrafting = viewModel::shortcutOpenCrafting,
+        onShortcutOnlineExamStudio = viewModel::shortcutOpenOnlineExamStudio,
         onShortcutFastLearning = viewModel::shortcutOpenFastLearning,
         onShortcutStepByStepMemory = viewModel::shortcutOpenStepByStepMemory,
         onShortcutMediaVault = viewModel::shortcutOpenMediaVault,
@@ -1069,6 +1106,7 @@ private fun ActiveScreenHost(
     plannerState: DailyPlannerUiState,
     spacedRevisionState: SpacedRevisionUiState,
     gamificationState: GamificationUiState,
+    onlineAiConfig: OnlineAiConfigState,
     savedPdfCount: Int,
     backupStatusMessage: String?,
     secretRecoveryKey: String,
@@ -1084,6 +1122,7 @@ private fun ActiveScreenHost(
             plannerState = plannerState,
             spacedRevisionState = spacedRevisionState,
             gamificationState = gamificationState,
+            onlineAiConfig = onlineAiConfig,
             savedPdfCount = savedPdfCount,
             onToggleMode = viewModel::toggleInferenceMode,
             onSelectSubject = viewModel::selectChatSubject,
@@ -1214,6 +1253,10 @@ private fun ActiveScreenHost(
 
         AppTab.MODEL_HUB -> ModelManagerScreen(
             uiState = uiState,
+            onlineAiConfig = onlineAiConfig,
+            onSelectOnlineProvider = viewModel::selectOnlineAiProvider,
+            onSaveAndVerifyApiKey = viewModel::saveAndVerifyOnlineApiKey,
+            onClearApiKey = viewModel::clearOnlineApiKey,
             onImportGgufUri = viewModel::importGgufFromUri,
             onScanModels = viewModel::scanGgufModels,
             onCreateDiagnosticGguf = viewModel::createDiagnosticGgufTestFile,

@@ -12,6 +12,10 @@ import com.example.data.ai.AiRepository
 import com.example.data.ai.AiStreamEvent
 import com.example.data.ai.ExamIntentRouter
 import com.example.data.ai.HybridEduAiRepository
+import com.example.data.ai.MultiProviderOnlineAiClient
+import com.example.data.ai.OnlineAiConfigState
+import com.example.data.ai.OnlineAiProvider
+import com.example.data.ai.OnlineApiKeyStore
 import com.example.data.ai.SmartLearningService
 import com.example.data.gguf.GgufManagerState
 import com.example.data.gguf.GgufModelManager
@@ -85,6 +89,8 @@ import com.example.model.MathSolverModule
 import com.example.model.MathSolverUiState
 import com.example.model.McqQuestion
 import com.example.model.MediaVaultItem
+import com.example.model.OnlineExamQuestionType
+import com.example.model.OnlineExamStudioUiState
 import com.example.model.PocketBookCategory
 import com.example.model.PocketBookUiState
 import com.example.model.RecoveryKeyBackupUiState
@@ -431,6 +437,15 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
     )
     val craftingState: StateFlow<CraftingUiState> = craftingController.state
 
+    private val onlineExamStudioController = OnlineExamStudioController(
+        appContext = appContext,
+        scope = viewModelScope,
+        studyRepository = studyRepository,
+        gamificationController = gamificationController,
+        getMasterNotes = { uiState.value.masterNotes }
+    )
+    val onlineExamStudioState: StateFlow<OnlineExamStudioUiState> = onlineExamStudioController.state
+
     private val localState = MutableStateFlow(LocalUiNavigationState())
     private var generationJob: Job? = null
     private var examChatJob: Job? = null
@@ -499,7 +514,10 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
         initialValue = EduAiUiState()
     )
 
+    val onlineAiConfig: StateFlow<OnlineAiConfigState> = OnlineApiKeyStore.state
+
     init {
+        OnlineApiKeyStore.init(appContext)
         viewModelScope.launch(Dispatchers.IO) {
             studyRepository.ensureSeeded()
             reloadPersistedExamChatFromRoom()
@@ -515,6 +533,39 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
                 settingsDataStore.setActiveModelPath(detectedPath)
             }
         }
+    }
+
+    fun selectOnlineAiProvider(provider: OnlineAiProvider) {
+        OnlineApiKeyStore.selectProvider(provider)
+    }
+
+    fun saveAndVerifyOnlineApiKey(provider: OnlineAiProvider, rawKey: String) {
+        val clean = rawKey.trim()
+        if (clean.isBlank()) {
+            OnlineApiKeyStore.setVerificationResult(
+                succeeded = false,
+                message = "অনুগ্রহ করে প্রথমে ${provider.chipLabel}-এর API Key পেস্ট করো।"
+            )
+            return
+        }
+        OnlineApiKeyStore.saveApiKey(provider, clean)
+        OnlineApiKeyStore.setVerifying(true)
+        viewModelScope.launch {
+            val result = MultiProviderOnlineAiClient.verifyApiKey(provider, clean)
+            result.onSuccess { msg ->
+                OnlineApiKeyStore.setVerificationResult(succeeded = true, message = msg)
+            }.onFailure { err ->
+                OnlineApiKeyStore.setVerificationResult(
+                    succeeded = false,
+                    message = err.localizedMessage
+                        ?: "❌ ${provider.displayName} API Key যাচাই ব্যর্থ হয়েছে। Key ও ইন্টারনেট চেক করো।"
+                )
+            }
+        }
+    }
+
+    fun clearOnlineApiKey(provider: OnlineAiProvider) {
+        OnlineApiKeyStore.clearApiKey(provider)
     }
 
     private suspend fun reloadPersistedExamChatFromRoom() {
@@ -1129,7 +1180,7 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
                             examChat = state.examChat.copy(
                                 streamingDraft = StreamingDraft(
                                     text = finalEvent.fullText,
-                                    sourceLabel = "🎨 লেবেলযুক্ত ২ডি ডায়াগ্রাম আঁকা হচ্ছে (Gemini Nano Banana 2.1)…",
+                                    sourceLabel = "🎨 লেবেলযুক্ত ২ডি ডায়াগ্রাম তৈরি হচ্ছে…",
                                     mode = activeMode,
                                     subject = finalEvent.resolvedSubject ?: resolvedSubject,
                                     isGeneratingDiagram = true
@@ -2193,6 +2244,7 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
         masterUpgradeController.closeBoardExaminer()
         shortMasterController.close()
         craftingController.close()
+        onlineExamStudioController.close()
     }
 
     // ==================== Fast Learning Hub & Section Chats ====================
@@ -2690,6 +2742,69 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
 
     fun openModelHubFromCrafting() {
         craftingController.close()
+        selectTab(AppTab.MODEL_HUB)
+    }
+
+    // ==================== Online Exam Studio ("অনলাইন MCQ, SAQ ও বড় প্রশ্ন") ====================
+
+    fun shortcutOpenOnlineExamStudio() {
+        setDailyPlannerSheetOpen(false)
+        closeMindMap()
+        closeAllOverlaysForShortcut()
+        onlineExamStudioController.open()
+    }
+
+    fun onlineExamStudioBack() {
+        onlineExamStudioController.goBack()
+    }
+
+    fun selectOnlineExamSubject(subject: WbbseSubject) =
+        onlineExamStudioController.selectSubject(subject)
+
+    fun selectOnlineExamFullSyllabus() =
+        onlineExamStudioController.selectFullSyllabus()
+
+    fun toggleOnlineExamChapter(chapterName: String) =
+        onlineExamStudioController.toggleChapter(chapterName)
+
+    fun selectOnlineExamType(type: OnlineExamQuestionType) =
+        onlineExamStudioController.selectQuestionType(type)
+
+    fun selectOnlineExamCount(count: Int) =
+        onlineExamStudioController.selectQuestionCount(count)
+
+    fun startOnlineExamGeneration() =
+        onlineExamStudioController.startFreshExamGeneration()
+
+    fun selectOnlineExamMcqOption(questionId: String, optionIndex: Int) =
+        onlineExamStudioController.selectMcqOption(questionId, optionIndex)
+
+    fun updateOnlineExamTypedAnswer(questionId: String, text: String) =
+        onlineExamStudioController.updateTypedAnswer(questionId, text)
+
+    fun attachOnlineExamPhotoUri(questionId: String, uri: Uri) =
+        onlineExamStudioController.attachQuestionPhotoUri(questionId, uri)
+
+    fun removeOnlineExamPhoto(questionId: String) =
+        onlineExamStudioController.removeQuestionPhoto(questionId)
+
+    fun prevOnlineExamQuestion() =
+        onlineExamStudioController.prevQuestion()
+
+    fun nextOnlineExamQuestion() =
+        onlineExamStudioController.nextQuestion()
+
+    fun jumpToOnlineExamQuestion(index: Int) =
+        onlineExamStudioController.jumpToQuestion(index)
+
+    fun submitOnlineExam() =
+        onlineExamStudioController.submitExam()
+
+    fun dismissOnlineExamError() =
+        onlineExamStudioController.dismissError()
+
+    fun openModelHubFromOnlineExamStudio() {
+        onlineExamStudioController.close()
         selectTab(AppTab.MODEL_HUB)
     }
 

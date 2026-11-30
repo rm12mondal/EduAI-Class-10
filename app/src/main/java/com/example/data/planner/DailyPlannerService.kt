@@ -1,6 +1,7 @@
 package com.example.data.planner
 
 import android.util.Log
+import com.example.data.ai.MultiProviderOnlineAiClient
 import com.example.data.gguf.GgufModelManager
 import com.example.data.local.DailyPlanTaskEntity
 import com.example.data.local.MasterDataEntity
@@ -10,52 +11,18 @@ import com.example.model.GgufModelStatus
 import com.example.model.InferenceMode
 import com.example.model.PlanActionType
 import com.example.model.WbbseSubject
-import com.google.firebase.Firebase
-import com.google.firebase.ai.ai
-import com.google.firebase.ai.type.Schema
-import com.google.firebase.ai.type.content
-import com.google.firebase.ai.type.generationConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.util.Calendar
 
-private const val PLANNER_MODEL_NAME = "gemini-3.8-flash"
-
 /**
- * Hybrid Online (Firebase AI Logic `gemini-3.8-flash`) + Offline (WBBSE Syllabus Rotational Engine)
+ * Hybrid Online (Multi-Provider Direct REST AI: Gemini / ChatGPT / Claude) + Offline (WBBSE Syllabus Rotational Engine)
  * Daily Study Planner generator for Madhyamik Class 10 students (2, 4, or 6 study hours/day).
  */
 class DailyPlannerService(
     private val ggufModelManager: GgufModelManager
 ) {
-    private val planSchema = Schema.obj(
-        properties = mapOf(
-            "tasks" to Schema.array(
-                items = Schema.obj(
-                    properties = mapOf(
-                        "subjectId" to Schema.string("One of: bengali, english, mathematics, physical_science, life_science, history, geography"),
-                        "titleBn" to Schema.string("Short actionable Bengali task title"),
-                        "detailBn" to Schema.string("Specific chapter/topic instructions in Bengali"),
-                        "durationMinutes" to Schema.integer("Minutes allocated to this task"),
-                        "actionType" to Schema.string("One of: SMART_LEARNING, SUBJECT_NOTE, TOPPER_CAPSULE, RAPID_FIRE, MAP_BOARD")
-                    )
-                )
-            )
-        )
-    )
-
-    private val plannerModel by lazy {
-        Firebase.ai.generativeModel(
-            modelName = PLANNER_MODEL_NAME,
-            generationConfig = generationConfig {
-                responseMimeType = "application/json"
-                responseSchema = planSchema
-                temperature = 0.6f
-            }
-        )
-    }
-
     suspend fun generateDailyPlan(
         dateStamp: String,
         targetHours: Int,
@@ -72,7 +39,7 @@ class DailyPlannerService(
 
             if (!onlineTasks.isNullOrEmpty()) {
                 val woven = weaveDueRevisions(onlineTasks, dueRevisions, dateStamp, targetHours)
-                return@withContext woven to "🌐 Gemini AI স্মার্ট রুটিন + অটো-রিভিশন"
+                return@withContext woven to "🌐 ${MultiProviderOnlineAiClient.activeProviderLabel()} AI স্মার্ট রুটিন + অটো-রিভিশন"
             }
         }
 
@@ -160,10 +127,26 @@ class DailyPlannerService(
             - If History or Geography is included, optionally include 1 MAP_BOARD task
             Reference WBBSE VVI chapters: $sampleVviChapters
             Write natural, motivating Bengali titles and crisp action steps.
+            Return ONLY a valid JSON object matching this exact schema:
+            {
+              "tasks": [
+                {
+                  "subjectId": "bengali|english|mathematics|physical_science|life_science|history|geography",
+                  "titleBn": "Short actionable Bengali task title",
+                  "detailBn": "Specific chapter/topic instructions in Bengali",
+                  "durationMinutes": 30,
+                  "actionType": "SMART_LEARNING|SUBJECT_NOTE|TOPPER_CAPSULE|RAPID_FIRE|MAP_BOARD"
+                }
+              ]
+            }
         """.trimIndent()
 
-        val response = plannerModel.generateContent(content { text(prompt) })
-        val rawJson = response.text?.trim().orEmpty()
+        val rawJson = MultiProviderOnlineAiClient.generateJsonObject(
+            userPrompt = prompt,
+            roleInstruction = "You are a WBBSE Class 10 Daily Study Planner coach.",
+            temperature = 0.55,
+            maxTokens = 2048
+        ).trim()
         if (rawJson.isBlank()) return emptyList()
 
         val root = JSONObject(rawJson)

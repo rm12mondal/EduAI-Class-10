@@ -2,16 +2,12 @@ package com.example.data.master
 
 import android.graphics.Bitmap
 import android.util.Log
+import com.example.data.ai.MultiProviderOnlineAiClient
 import com.example.model.BoardExaminerResult
 import com.example.model.BoardRubricCriterion
 import com.example.model.FeynmanEvaluationResult
 import com.example.model.InferenceMode
 import com.example.model.WbbseSubject
-import com.google.firebase.Firebase
-import com.google.firebase.ai.ai
-import com.google.firebase.ai.type.Schema
-import com.google.firebase.ai.type.content
-import com.google.firebase.ai.type.generationConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
@@ -20,78 +16,14 @@ import org.json.JSONObject
 import kotlin.math.roundToInt
 
 private const val COACH_TAG = "TopperAiCoachService"
-private const val COACH_MODEL_NAME = "gemini-3.8-flash"
 private const val COACH_TIMEOUT_MS = 50_000L
 
 /**
- * Lightweight Firebase AI Logic + Offline WBBSE Engine powering:
+ * Multi-Provider Direct REST AI (Gemini / ChatGPT / Claude) + Offline WBBSE Engine powering:
  * 1) Feynman Mode ("AI-কে পড়া বোঝাও") — grades clarity (0–100%) and highlights missing WBBSE board-exam points in Bengali.
  * 2) Board Examiner Mode ("লিখিত খাতা চেকার") — grades handwritten answer photos strictly using WBBSE marking rubrics.
  */
 class TopperAiCoachService {
-
-    private val feynmanSchema = Schema.obj(
-        properties = mapOf(
-            "clarityPercent" to Schema.integer("Student explanation clarity score from 0 to 100"),
-            "verdictBn" to Schema.string("Encouraging 1-line Bengali verdict on the explanation"),
-            "strongPointsBn" to Schema.array(
-                items = Schema.string("Concept point the student explained well in Bengali")
-            ),
-            "missingBoardPointsBn" to Schema.array(
-                items = Schema.string("Specific WBBSE Class 10 board-exam keyword, formula, date, or point missing from the explanation in Bengali")
-            ),
-            "fullMarksTipBn" to Schema.string("1 concise Bengali tip to score full marks in Madhyamik")
-        )
-    )
-
-    private val feynmanModel by lazy {
-        Firebase.ai.generativeModel(
-            modelName = COACH_MODEL_NAME,
-            generationConfig = generationConfig {
-                responseMimeType = "application/json"
-                responseSchema = feynmanSchema
-                temperature = 0.25f
-            }
-        )
-    }
-
-    private val examinerSchema = Schema.obj(
-        properties = mapOf(
-            "obtainedMarks" to Schema.double("Strict WBBSE score between 0 and maxMarks in 0.5 increments"),
-            "gradeBadgeBn" to Schema.string("Short Bengali grade badge like 'টপার মান (A+)' or 'ভালো চেষ্টা (B+)'"),
-            "verdictBn" to Schema.string("1-2 line strict WBBSE board examiner verdict in Bengali"),
-            "rubricBreakdown" to Schema.array(
-                items = Schema.obj(
-                    properties = mapOf(
-                        "labelBn" to Schema.string("WBBSE rubric criterion name in Bengali"),
-                        "awarded" to Schema.double("Marks awarded for this criterion"),
-                        "max" to Schema.double("Max marks for this criterion"),
-                        "noteBn" to Schema.string("Brief Bengali justification")
-                    )
-                )
-            ),
-            "strengthsBn" to Schema.array(
-                items = Schema.string("Specific strong points seen in the handwritten answer in Bengali")
-            ),
-            "deductionsBn" to Schema.array(
-                items = Schema.string("Exact reason why marks were deducted (spelling, missing unit, diagram, formula, keyword) in Bengali")
-            ),
-            "fullMarksTipsBn" to Schema.array(
-                items = Schema.string("Exact actionable tip in Bengali to get full marks in WBBSE Madhyamik")
-            )
-        )
-    )
-
-    private val examinerModel by lazy {
-        Firebase.ai.generativeModel(
-            modelName = COACH_MODEL_NAME,
-            generationConfig = generationConfig {
-                responseMimeType = "application/json"
-                responseSchema = examinerSchema
-                temperature = 0.2f
-            }
-        )
-    }
 
     // ==================== 1. Feynman Mode ("AI-কে পড়া বোঝাও") ====================
 
@@ -122,11 +54,24 @@ class TopperAiCoachService {
                         3. List 2-4 missingBoardPointsBn (exact missing WBBSE keywords, formulas, units, dates, diagrams, or conditions needed for Madhyamik full marks, in clear Bengali).
                         4. Give 1 sharp fullMarksTipBn in Bengali.
                         Use clean Unicode symbols (², ³, ₂, ₄, ×, ÷, √, π, θ, Δ) instead of raw LaTeX.
-                        Respond strictly as JSON matching the schema.
+                        Respond strictly as a valid JSON object with exact keys:
+                        {
+                          "clarityPercent": 0-100 integer,
+                          "verdictBn": "Encouraging 1-line Bengali verdict",
+                          "strongPointsBn": ["point 1", "point 2"],
+                          "missingBoardPointsBn": ["missing point 1", "missing point 2"],
+                          "fullMarksTipBn": "1 concise Bengali tip"
+                        }
                     """.trimIndent()
 
-                    val response = feynmanModel.generateContent(content { text(prompt) })
-                    parseFeynmanJson(response.text.orEmpty())
+                    val jsonText = MultiProviderOnlineAiClient.generateJsonObject(
+                        userPrompt = prompt,
+                        roleInstruction = "You are a WBBSE Class 10 Feynman Topper Coach.",
+                        temperature = 0.25,
+                        maxTokens = 1536,
+                        rawUserQueryForPreFilter = "$cleanTopic $cleanExp"
+                    )
+                    parseFeynmanJson(jsonText)
                 }
             }.onFailure { err ->
                 Log.w(COACH_TAG, "Online Feynman evaluation failed, falling back to offline analyzer", err)
@@ -168,7 +113,7 @@ class TopperAiCoachService {
             strongPointsBn = strong.map { MathUnicodeFormatter.format(it) },
             missingBoardPointsBn = missing.map { MathUnicodeFormatter.format(it) },
             fullMarksTipBn = tip,
-            evaluatorSource = "🌐 Gemini WBBSE ফাইনম্যান কোচ"
+            evaluatorSource = "🌐 ${MultiProviderOnlineAiClient.activeProviderLabel()} WBBSE ফাইনম্যান কোচ"
         )
     }
 
@@ -255,7 +200,7 @@ class TopperAiCoachService {
             verdictBn = defaultFeynmanVerdict(clarity),
             strongPointsBn = strongPoints,
             missingBoardPointsBn = missingPoints,
-            fullMarksTipBn = "অনলাইন মোড চালু করলে Gemini AI তোমার ব্যাখ্যার প্রতিটি লাইন WBBSE খাতার মানদণ্ডে আরও গভীরভাবে যাচাই করে দেবে।",
+            fullMarksTipBn = "অনলাইন মোড চালু করে ও 'মডেল' সেটিংসে API Key (Gemini / ChatGPT / Claude) দিয়ে আবার যাচাই করলে AI তোমার ব্যাখ্যার প্রতিটি লাইন WBBSE খাতার মানদণ্ডে আরও গভীরভাবে চেক করে দেবে।",
             evaluatorSource = "⚡ অফলাইন WBBSE ফাইনম্যান বিশ্লেষক"
         )
     }
@@ -300,16 +245,28 @@ class TopperAiCoachService {
                         4. In deductionsBn, state the EXACT mistakes or missing WBBSE rubric items where marks were cut (spelling, missing unit, skipped step, missing diagram/label, incomplete conclusion) in Bengali.
                         5. In fullMarksTipsBn, give 3 crisp, actionable Bengali tips explaining EXACTLY what to add or fix to score $safeMax/$safeMax full marks.
                         Use clean Unicode math/science symbols (², ³, ₂, ₄, ×, ÷, √, π, θ, Δ) instead of raw LaTeX.
-                        Respond strictly as JSON matching the schema.
+                        Respond strictly as a valid JSON object with exact keys:
+                        {
+                          "obtainedMarks": 0.0 to $safeMax.0 in 0.5 steps,
+                          "gradeBadgeBn": "Short Bengali grade badge",
+                          "verdictBn": "1-2 line strict WBBSE board examiner verdict in Bengali",
+                          "rubricBreakdown": [
+                            {"labelBn": "Criterion name", "awarded": 1.5, "max": 2.0, "noteBn": "Brief justification"}
+                          ],
+                          "strengthsBn": ["strength 1", "strength 2"],
+                          "deductionsBn": ["deduction 1", "deduction 2"],
+                          "fullMarksTipsBn": ["tip 1", "tip 2", "tip 3"]
+                        }
                     """.trimIndent()
 
-                    val response = examinerModel.generateContent(
-                        content {
-                            image(handwrittenBitmap)
-                            text(prompt)
-                        }
+                    val jsonText = MultiProviderOnlineAiClient.generateJsonObject(
+                        userPrompt = prompt,
+                        roleInstruction = "You are a strict WBBSE Class 10 Head Board Examiner grading handwritten answer sheets.",
+                        images = listOf(handwrittenBitmap),
+                        temperature = 0.2,
+                        maxTokens = 2048
                     )
-                    parseBoardExaminerJson(response.text.orEmpty(), safeMax)
+                    parseBoardExaminerJson(jsonText, safeMax)
                 }
             }.onFailure { err ->
                 Log.w(COACH_TAG, "Online Board Examiner grading failed, falling back to offline rubric", err)
@@ -388,7 +345,7 @@ class TopperAiCoachService {
             strengthsBn = strengths,
             deductionsBn = deductions,
             fullMarksTipsBn = tips,
-            evaluatorSource = "🌐 WBBSE বোর্ড এক্সামিনার • Gemini Vision"
+            evaluatorSource = "🌐 WBBSE বোর্ড এক্সামিনার • ${MultiProviderOnlineAiClient.activeProviderBadge()}"
         )
     }
 
@@ -426,7 +383,7 @@ class TopperAiCoachService {
                 "নিজে লিখে অনুশীলন করাই মাধ্যমিকে ৯৫%+ পাওয়ার সেরা অভ্যাস।"
             ),
             deductionsBn = listOf(
-                "অফলাইন মোডে ছবি OCR/হাতের লেখা যাচাই বন্ধ থাকে — অনলাইন মোডে Gemini Vision প্রতিটি লাইন ও বানান চেক করে সঠিক নম্বর দেবে।"
+                "অফলাইন মোডে বা API Key ছাড়া ছবি OCR/হাতের লেখা যাচাই বন্ধ থাকে — 'মডেল' সেটিংসে API Key সেভ করে অনলাইন মোড চালু করলে ভিশন AI প্রতিটি লাইন ও বানান চেক করে সঠিক নম্বর দেবে।"
             ),
             fullMarksTipsBn = listOf(
                 subjectSpecificTip,

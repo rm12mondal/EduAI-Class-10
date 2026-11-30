@@ -16,21 +16,23 @@ data class WbbseReferenceBadge(
  */
 object WbbseSyllabusGuard {
 
+    const val STUDY_ONLY_REFUSAL_BN =
+        "দুঃখিত! আমি শুধুমাত্র মাধ্যমিক (WBBSE) পড়াশোনা ও পরীক্ষার সাহায্যের জন্য তৈরি। অনুগ্রহ করে তোমার সিলেবাস বা পাঠ্যবইয়ের কোনো প্রশ্ন করো।"
+
     const val OUT_OF_SYLLABUS_REFUSAL_PREFIX =
-        "এই প্রশ্নটি WBBSE ক্লাস ১০-এর সিলেবাসের অন্তর্ভুক্ত নয়"
+        "দুঃখিত! আমি শুধুমাত্র মাধ্যমিক (WBBSE) পড়াশোনা"
 
-    const val OUT_OF_SYLLABUS_FULL_REPLY =
-        "এই প্রশ্নটি WBBSE ক্লাস ১০-এর সিলেবাসের অন্তর্ভুক্ত নয়।\n\n" +
-            "অনুগ্রহ করে পশ্চিমবঙ্গ মধ্যশিক্ষা পর্ষদের (WBBSE) ক্লাস ১০ মাধ্যমিক সিলেবাসের ৭টি বিষয়ের " +
-            "(বাংলা, ইংরেজি, গণিত, ভৌত বিজ্ঞান, জীবন বিজ্ঞান, ইতিহাস বা ভূগোল) যেকোনো অধ্যায় থেকে প্রশ্ন করো।"
+    const val OUT_OF_SYLLABUS_FULL_REPLY = STUDY_ONLY_REFUSAL_BN
 
-    const val STRICT_OUT_OF_SYLLABUS_PROMPT_RULE =
-        "MANDATORY SYLLABUS BOUNDARY: You ONLY answer questions belonging to the West Bengal Board of Secondary Education (WBBSE) Class 10 (Madhyamik) syllabus across its 7 compulsory subjects (Bengali, English, Mathematics, Physical Science, Life Science, History, Geography). " +
-            "If the user's question is clearly outside WBBSE Class 10 (for example: Class 11/12/college/JEE/NEET calculus, integration, differentiation, matrices, quantum mechanics, programming/coding, movies, sports scores, politics, celebrities, recipes, or unrelated general chit-chat), " +
-            "you MUST STRICTLY refuse by replying ONLY in Bengali starting with the exact sentence: " +
-            "\"এই প্রশ্নটি WBBSE ক্লাস ১০-এর সিলেবাসের অন্তর্ভুক্ত নয়।\" followed by one polite sentence asking them to ask from WBBSE Class 10 subjects. Do NOT answer the out-of-syllabus question."
+    const val STRICT_WBBSE_STUDY_ONLY_SYSTEM_INSTRUCTION =
+        "You are EduAI Class 10, a strict WBBSE (West Bengal Board Class 10) academic tutor. " +
+            "You MUST ONLY answer questions related to Class 10 school subjects (Bengali, English, Mathematics, Physical Science, Life Science, History, Geography), exam preparation, grammar, diagrams, and study techniques. " +
+            "If the user asks about movies, songs, games, politics, celebrities, coding, adult content, jokes, or anything outside Class 10 studies, STRICTLY REFUSE in polite Bengali: " +
+            "'দুঃখিত! আমি শুধুমাত্র মাধ্যমিক (WBBSE) পড়াশোনা ও পরীক্ষার সাহায্যের জন্য তৈরি। অনুগ্রহ করে তোমার সিলেবাস বা পাঠ্যবইয়ের কোনো প্রশ্ন করো।'"
 
-    // Clearly out-of-syllabus higher-class / non-academic markers
+    const val STRICT_OUT_OF_SYLLABUS_PROMPT_RULE = STRICT_WBBSE_STUDY_ONLY_SYSTEM_INSTRUCTION
+
+    // Lightweight local keyword pre-filter blocking obvious non-study & higher-class queries offline
     private val outOfSyllabusKeywords = listOf(
         // Higher Secondary / College / JEE / NEET Mathematics & Physics & Chemistry
         "calculus", "integration", "differentiation", "derivative", "eigenvalue", "eigenvector",
@@ -45,25 +47,42 @@ object WbbseSyllabusGuard {
         "class 11", "class 12", "class xi", "class xii", "hs syllabus", "higher secondary",
         "ক্লাস ১১", "ক্লাস ১২", "একাদশ শ্রেণি", "দ্বাদশ শ্রেণি", "উচ্চ মাধ্যমিক",
         "iit jee", "jee mains", "jee advanced", "neet ug", "upsc", "wbcs", "gate exam",
-        // Programming / Tech / Finance / Entertainment / Non-syllabus
-        "python code", "java code", "javascript", "kotlin code", "c++ program", "html css",
-        "react js", "sql query", "machine learning code", "প্রোগ্রামিং কোড", "পাইথন কোড",
-        "bitcoin", "cryptocurrency", "share market", "stock price", "শেয়ার বাজার",
-        "ipl score", "cricket match", "world cup winner", "football match", "ক্রিকেট স্কোর",
-        "bollywood", "tollywood", "movie review", "web series", "সিনেমার রিভিউ",
+        // Coding / Programming / Tech
+        "python code", "python program", "java code", "javascript", "kotlin code", "c++ program", "html css",
+        "react js", "sql query", "machine learning code", "coding tutorial", "write code", "android studio",
+        "প্রোগ্রামিং", "পাইথন কোড", "কোডিং", "জাভাস্ক্রিপ্ট", "ওয়েবসাইট বানানো",
+        // Movies / Songs / Celebrities / Entertainment / Social Media
+        "bollywood", "tollywood", "hollywood", "movie review", "best movie", "new movie", "web series",
+        "netflix", "song lyrics", "new song", "arijit singh", "shah rukh", "salman khan", "virat kohli",
+        "messi", "ronaldo", "celebrity", "actor", "actress", "instagram reels", "tiktok", "youtube video",
+        "সিনেমা", "মুভি", "ওয়েব সিরিজ", "গানের লিরিক্স", "নতুন গান", "হিরোইন", "সেলিব্রিটি", "নায়ক", "নায়িকা",
+        // Games / Sports / Betting / Finance
+        "free fire", "pubg", "bgmi", "minecraft", "gta 5", "gta v", "valorant", "call of duty",
+        "gaming tips", "cheat code", "ফ্রি ফায়ার", "পাবজি", "গেম খেলা", "ভিডিও গেম",
+        "ipl score", "cricket match", "world cup winner", "football match", "dream11", "betting",
+        "ক্রিকেট স্কোর", "আইপিএল", "ফুটবল ম্যাচ",
+        "bitcoin", "cryptocurrency", "share market", "stock price", "trading tips", "শেয়ার বাজার",
+        // Politics / Current Political Parties
+        "bjp", "tmc", "trinamool", "narendra modi", "mamata banerjee", "lok sabha election", "vidhan sabha",
+        "politics", "political party", "vote", "রাজনীতি", "নির্বাচন", "ভোটের ফল", "মুখ্যমন্ত্রী", "প্রধানমন্ত্রী কে",
+        // Adult / Jokes / Romance / Cooking / Astrology
+        "porn", "xxx", "nsfw", "nude", "sex video", "adult story", "18+",
+        "joke বলো", "জোকস", "কৌতুক", "tell me a joke", "funny joke", "meme",
+        "love letter", "girlfriend", "boyfriend", "crush", "dating tips", "প্রেমপত্র", "গার্লফ্রেন্ড", "বয়ফ্রেন্ড",
         "biryani recipe", "cooking recipe", "বিরিয়ানি রান্না", "রান্নার রেসিপি",
-        "joke বলো", "জোকস বলো", "tell me a joke", "love letter", "প্রেমপত্র", "horoscope", "রাশিফল"
+        "horoscope", "রাশিফল", "ভাগ্য গণনা"
     )
 
     // Guard against false positives if the query explicitly anchors to WBBSE Class 10 topics
     private val wbbseAnchorHints = listOf(
         "wbbse", "madhyamik", "মাধ্যমিক", "ক্লাস ১০", "class 10", "দশম শ্রেণি",
         "জ্ঞানচক্ষু", "অসুখী একজন", "আফ্রিকা", "বহুরূপী", "অভিষেক", "সিরাজদ্দৌলা", "পথের দাবী", "কোনি",
+        "অস্ত্রের বিরুদ্ধে গান", "প্রলয়োল্লাস", "সিন্ধুতীরে", "অদল বদল", "নদীর বিদ্রোহ",
         "father's help", "runaway kite", "sea fever", "passing away of bapu",
         "বয়েল", "চার্লস", "ওহম", "স্নেল", "পর্যায় সারণি", "তড়িৎ বিশ্লেষণ",
         "মাইটোসিস", "মিয়োসিস", "অ্যানাফেজ", "অক্সিন", "প্রতিবর্ত", "মেন্ডেল", "নাইট্রোজেন চক্র",
         "শ্রীধর আচার্য", "পিথাগোরাস", "ত্রিকোণমিতি", "পরিমিতি", "বৃত্তস্থ",
-        "মহাবিদ্রোহ", "সাঁওতাল", "নীল বিদ্রোহ", "স্বদেশী", "বঙ্গভঙ্গ",
+        "মহাবিদ্রোহ", "সাঁওতাল", "নীল বিদ্রোহ", "স্বদেশী", "বঙ্গভঙ্গ", "সিপাহী",
         "হিমবাহ", "বার্খান", "বৃষ্টিচ্ছায়", "মৌসুমি", "সুন্দরবন", "বর্জ্য ব্যবস্থাপনা"
     )
 

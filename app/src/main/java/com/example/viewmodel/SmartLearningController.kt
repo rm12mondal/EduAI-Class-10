@@ -334,7 +334,7 @@ class SmartLearningController(
                         s.copy(
                             streamingDraft = StreamingDraft(
                                 text = finalEvent.fullText,
-                                sourceLabel = "🎨 লেবেলযুক্ত ২ডি ডায়াগ্রাম আঁকা হচ্ছে (Gemini Nano Banana 2.1)…",
+                                sourceLabel = "🎨 লেবেলযুক্ত ২ডি ডায়াগ্রাম তৈরি হচ্ছে…",
                                 mode = inferenceMode,
                                 subject = resolvedSubject,
                                 isGeneratingDiagram = true

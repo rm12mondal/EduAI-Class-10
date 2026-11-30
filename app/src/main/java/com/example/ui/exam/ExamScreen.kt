@@ -820,7 +820,7 @@ private fun SubjectiveExamRunner(
                     )
                     Text(
                         text = if (inferenceMode == InferenceMode.ONLINE) {
-                            "অনলাইন AI মূল্যায়ন (Firebase AI Logic • Gemini) সক্রিয়"
+                            "অনলাইন AI মূল্যায়ন (Gemini / ChatGPT / Claude) সক্রিয়"
                         } else {
                             "অফলাইন রুব্রিক মূল্যায়ন সক্রিয় (খাতার ছবি মূল্যায়নে অনলাইন মোড চালু করো)"
                         },

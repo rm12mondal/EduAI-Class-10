@@ -20,13 +20,6 @@ import com.example.model.InferenceMode
 import com.example.model.LlamaInferenceConfig
 import com.example.model.SubjectiveEvaluationResult
 import com.example.model.WbbseSubject
-import com.google.firebase.Firebase
-import com.google.firebase.ai.ai
-import com.google.firebase.ai.type.ImagePart
-import com.google.firebase.ai.type.ResponseModality
-import com.google.firebase.ai.type.Schema
-import com.google.firebase.ai.type.content
-import com.google.firebase.ai.type.generationConfig
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.delay
@@ -38,8 +31,6 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 private const val TAG = "HybridEduAiRepository"
-private const val ONLINE_MODEL_NAME = "gemini-3.8-flash"
-private const val VISUAL_DIAGRAM_MODEL_NAME = "gemini-nano-banana-2.1"
 private const val ONLINE_TIMEOUT_MS = 60_000L
 
 sealed interface AiStreamEvent {
@@ -102,56 +93,14 @@ class HybridEduAiRepository(
     private val ggufModelManager: GgufModelManager
 ) : AiRepository {
 
-    // Lazy initialization prevents evaluating Firebase.ai eagerly at class construction time
-    private val onlineGenerativeModel by lazy {
-        Firebase.ai.generativeModel(
-            modelName = ONLINE_MODEL_NAME,
-            systemInstruction = content {
-                text(
-                    "You are EduAI Class 10, an expert West Bengal Board of Secondary Education " +
-                        "(WBBSE Madhyamik) Class 10 tutor and senior Madhyamik head examiner covering all 7 compulsory subjects: " +
-                        "Bengali (বাংলা), English, Mathematics (গণিত), Physical Science (ভৌত বিজ্ঞান), " +
-                        "Life Science (জীবন বিজ্ঞান), History (ইতিহাস), and Geography (ভূগোল). " +
-                        "Respond clearly in the student's language (Bengali or English). " +
-                        "Include exact formulas, dates, scientific terms, and WBBSE board marking tips. " +
-                        "Always write math and chemistry notation using clean Unicode symbols (², ³, ₂, ₄, ×, ÷, √, π, θ, Δ) instead of raw LaTeX. " +
-                        StrictWbbsePrecisionEngine.STRICT_FACT_LOCK_PROMPT_RULE + " " +
-                        WbbseSyllabusGuard.STRICT_OUT_OF_SYLLABUS_PROMPT_RULE
-                )
-            }
-        )
-    }
-
-    // Minimal, safe zero-configuration baseline for Firebase AI Logic runtime image generation
-    private val visualDiagramModel by lazy {
-        Firebase.ai.generativeModel(
-            modelName = VISUAL_DIAGRAM_MODEL_NAME,
-            generationConfig = generationConfig {
-                responseModalities = listOf(ResponseModality.IMAGE)
-            }
-        )
-    }
-
-    private val examGraderSchema = Schema.obj(
-        properties = mapOf(
-            "scoreObtained" to Schema.double(description = "Marks awarded between 0 and maxMarks, in 0.5 increments"),
-            "verdict" to Schema.string(description = "Short 1-line summary verdict in Bengali or English matching the question"),
-            "strengths" to Schema.string(description = "What the student wrote correctly, including handwriting/structure feedback if an image was provided"),
-            "mistakesAndGaps" to Schema.string(description = "Specific factual, formula, spelling, or presentation mistakes and missing points"),
-            "improvementTips" to Schema.string(description = "Actionable steps to score full marks in WBBSE Madhyamik examination")
-        )
-    )
-
-    private val examGraderModel by lazy {
-        Firebase.ai.generativeModel(
-            modelName = ONLINE_MODEL_NAME,
-            generationConfig = generationConfig {
-                responseMimeType = "application/json"
-                responseSchema = examGraderSchema
-                temperature = 0.2f
-            }
-        )
-    }
+    private val tutorRoleInstruction =
+        "You are an expert West Bengal Board of Secondary Education (WBBSE Madhyamik) Class 10 tutor and senior Madhyamik head examiner covering all 7 compulsory subjects: " +
+            "Bengali (বাংলা), English, Mathematics (গণিত), Physical Science (ভৌত বিজ্ঞান), " +
+            "Life Science (জীবন বিজ্ঞান), History (ইতিহাস), and Geography (ভূগোল). " +
+            "Respond clearly in the student's language (Bengali or English). " +
+            "Include exact formulas, dates, scientific terms, and WBBSE board marking tips. " +
+            "Always write math and chemistry notation using clean Unicode symbols (², ³, ₂, ₄, ×, ÷, √, π, θ, Δ) instead of raw LaTeX. " +
+            StrictWbbsePrecisionEngine.STRICT_FACT_LOCK_PROMPT_RULE
 
     override fun generateAnswerStream(
         query: String,
@@ -221,22 +170,24 @@ class HybridEduAiRepository(
             }
 
             InferenceMode.ONLINE -> {
+                val providerLabel = MultiProviderOnlineAiClient.activeProviderLabel()
+                val providerBadge = MultiProviderOnlineAiClient.activeProviderBadge()
                 val sourceLabel = when {
-                    imageBitmap != null && analysis.memoryTrickMode -> "💡 ছবি থেকে মনে রাখার টেকনিক • Gemini"
-                    imageBitmap != null && analysis.stepByStepInteractiveMode -> "🧠 ছবি থেকে ধাপে ধাপে টিউটর • Gemini"
-                    imageBitmap != null -> "অনলাইন খাতা মূল্যায়ন • Gemini ($ONLINE_MODEL_NAME)"
-                    analysis.memoryTrickMode -> "💡 সহজে মনে রাখার টেকনিক • Gemini"
-                    analysis.stepByStepInteractiveMode -> "🧠 ধাপে ধাপে টিউটর (Step-by-Step) • Gemini"
-                    analysis.fastLearningMicroMode -> "🚀 ফাস্ট লার্নিং (${analysis.targetExamYear}) • Gemini"
-                    analysis.exactTextbookDefinition -> "📖 পাঠ্যবইয়ের হুবহু সংজ্ঞা • WBBSE Gemini"
-                    analysis.effectiveTranslate -> "অনলাইন অনুবাদ (বাংলা ↔ English) • Gemini"
-                    analysis.effectiveSmartAnswer -> "🎯 টু-দ্য-পয়েন্ট বোর্ড উত্তর • Gemini"
-                    analysis.effectiveVisualDiagram -> "🎨 AI ভিজ্যুয়াল ব্যাখ্যা • Gemini"
-                    else -> "অনলাইন Gemini ($ONLINE_MODEL_NAME)"
+                    imageBitmap != null && analysis.memoryTrickMode -> "💡 ছবি থেকে মনে রাখার টেকনিক • $providerLabel"
+                    imageBitmap != null && analysis.stepByStepInteractiveMode -> "🧠 ছবি থেকে ধাপে ধাপে টিউটর • $providerLabel"
+                    imageBitmap != null -> "অনলাইন খাতা মূল্যায়ন • $providerBadge"
+                    analysis.memoryTrickMode -> "💡 সহজে মনে রাখার টেকনিক • $providerLabel"
+                    analysis.stepByStepInteractiveMode -> "🧠 ধাপে ধাপে টিউটর (Step-by-Step) • $providerLabel"
+                    analysis.fastLearningMicroMode -> "🚀 ফাস্ট লার্নিং (${analysis.targetExamYear}) • $providerLabel"
+                    analysis.exactTextbookDefinition -> "📖 পাঠ্যবইয়ের হুবহু সংজ্ঞা • WBBSE $providerLabel"
+                    analysis.effectiveTranslate -> "অনলাইন অনুবাদ (বাংলা ↔ English) • $providerLabel"
+                    analysis.effectiveSmartAnswer -> "🎯 টু-দ্য-পয়েন্ট বোর্ড উত্তর • $providerLabel"
+                    analysis.effectiveVisualDiagram -> "🎨 AI ভিজ্যুয়াল ব্যাখ্যা • $providerLabel"
+                    else -> "অনলাইন $providerBadge"
                 }
 
-                val inputContent = if (imageBitmap != null) {
-                    val evalPrompt = buildNotebookEvaluationPrompt(
+                val promptText = if (imageBitmap != null) {
+                    buildNotebookEvaluationPrompt(
                         userPrompt = query,
                         subject = resolvedSubject,
                         smartCondense = analysis.effectiveSmartAnswer,
@@ -248,23 +199,23 @@ class HybridEduAiRepository(
                         memoryTrickMode = analysis.memoryTrickMode,
                         recentConversationContext = analysis.recentConversationContext
                     )
-                    content {
-                        image(imageBitmap)
-                        text(evalPrompt)
-                    }
                 } else {
-                    val textPrompt = buildOnlinePrompt(
+                    buildOnlinePrompt(
                         query = query,
                         subject = resolvedSubject,
                         topMatches = topMatches,
                         analysis = analysis
                     )
-                    content {
-                        text(textPrompt)
-                    }
                 }
 
-                streamFromOnlineModel(inputContent, sourceLabel, resolvedSubject, startMs)
+                streamFromOnlineModel(
+                    userPrompt = promptText,
+                    images = listOfNotNull(imageBitmap),
+                    rawUserQuery = query,
+                    sourceLabel = sourceLabel,
+                    resolvedSubject = resolvedSubject,
+                    startMs = startMs
+                )
             }
         }
     }
@@ -280,31 +231,12 @@ class HybridEduAiRepository(
             )
         }
 
-        val subjectContext = subject?.let { "${it.englishName} (${it.bengaliName})" }
-            ?: "WBBSE Class 10 Science, Mathematics, History or Geography"
-
-        val diagramPrompt = buildString {
-            append("Create a crystal-clear, textbook-style 2D educational diagram, labeled scientific illustration, ")
-            append("flowchart, math graph, or clean historical/geographical map for a West Bengal Board (WBBSE) Class 10 student.\n")
-            append("Subject: $subjectContext\n")
-            append("Topic / Concept to illustrate: $conceptQuery\n\n")
-            append("STRICT VISUAL REQUIREMENTS:\n")
-            append("- Clean pure white or warm-ivory textbook background with crisp dark vector-style lines and high-contrast colors.\n")
-            append("- Include clear, accurate, legible labels in easy-to-understand English and Bengali terms where appropriate (e.g., 'Anaphase / অ্যানাফেজ', 'Spindle Fibres', 'P vs V Curve', or clear map locations).\n")
-            append("- Show clear directional arrows, numbered stages, or axes/equations if it is a process, reaction, or graph.\n")
-            append("- No clutter, no photorealistic distractions, no watermarks — pure high-scoring Madhyamik textbook diagram clarity.")
-        }
-
         return try {
             withTimeout(ONLINE_TIMEOUT_MS) {
-                val response = visualDiagramModel.generateContent(diagramPrompt)
-                val imagePart = response.candidates.firstOrNull()
-                    ?.content?.parts?.filterIsInstance<ImagePart>()
-                    ?.firstOrNull()
-                imagePart?.image
-                    ?: throw IllegalStateException(
-                        "AI মডেল এই অনুরোধে কোনো ডায়াগ্রাম ছবি ফেরত দেয়নি। আরও স্পষ্ট টপিক লিখে আবার চেষ্টা করো।"
-                    )
+                MultiProviderOnlineAiClient.generateEducationalDiagramBitmap(
+                    conceptQuery = conceptQuery,
+                    subject = subject
+                )
             }
         } catch (e: TimeoutCancellationException) {
             Log.e(TAG, "AI Visual diagram generation timed out after 60s", e)
@@ -355,12 +287,13 @@ class HybridEduAiRepository(
             return@flow
         }
 
+        val providerLabel = MultiProviderOnlineAiClient.activeProviderLabel()
         val sourceLabel = when (analysis.intent) {
-            ExamChatIntent.DIRECT_STUDY -> "🎯 টু-দ্য-পয়েন্ট বোর্ড উত্তর • Gemini"
-            ExamChatIntent.NORMAL_TEST -> "📚 নরমাল টেস্ট (অধ্যায়ভিত্তিক) • Gemini"
-            ExamChatIntent.MADHYAMIK_TEST -> "⏱️ মাধ্যমিক এক্সাম হল • Gemini"
-            ExamChatIntent.HANDWRITTEN_GRADING -> "📷 খাতার উত্তর মূল্যায়ন • Gemini"
-            ExamChatIntent.TRANSLATION -> "🌐 বাংলা ↔ English অনুবাদ • Gemini"
+            ExamChatIntent.DIRECT_STUDY -> "🎯 টু-দ্য-পয়েন্ট বোর্ড উত্তর • $providerLabel"
+            ExamChatIntent.NORMAL_TEST -> "📚 নরমাল টেস্ট (অধ্যায়ভিত্তিক) • $providerLabel"
+            ExamChatIntent.MADHYAMIK_TEST -> "⏱️ মাধ্যমিক এক্সাম হল • $providerLabel"
+            ExamChatIntent.HANDWRITTEN_GRADING -> "📷 খাতার উত্তর মূল্যায়ন • $providerLabel"
+            ExamChatIntent.TRANSLATION -> "🌐 বাংলা ↔ English অনুবাদ • $providerLabel"
         }
 
         val prompt = buildExamChatOnlinePrompt(
@@ -372,14 +305,14 @@ class HybridEduAiRepository(
             hasPhoto = handwrittenImage != null
         )
 
-        val inputContent = content {
-            if (handwrittenImage != null) {
-                image(handwrittenImage)
-            }
-            text(prompt)
-        }
-
-        streamFromOnlineModel(inputContent, sourceLabel, resolvedSubject, startMs)
+        streamFromOnlineModel(
+            userPrompt = prompt,
+            images = listOfNotNull(handwrittenImage),
+            rawUserQuery = query,
+            sourceLabel = sourceLabel,
+            resolvedSubject = resolvedSubject,
+            startMs = startMs
+        )
     }
 
     override suspend fun evaluateSubjectiveAnswer(
@@ -435,51 +368,41 @@ class HybridEduAiRepository(
     }
 
     private suspend fun kotlinx.coroutines.flow.FlowCollector<AiStreamEvent>.streamFromOnlineModel(
-        inputContent: com.google.firebase.ai.type.Content,
+        userPrompt: String,
+        images: List<Bitmap>,
+        rawUserQuery: String?,
         sourceLabel: String,
         resolvedSubject: WbbseSubject?,
         startMs: Long
     ) {
-        val accumulatedText = StringBuilder()
-        try {
+        val rawReply = try {
             withTimeout(ONLINE_TIMEOUT_MS) {
-                onlineGenerativeModel.generateContentStream(inputContent).collect { chunk ->
-                    val chunkText = chunk.text.orEmpty()
-                    if (chunkText.isNotEmpty()) {
-                        accumulatedText.append(chunkText)
-                        emit(
-                            AiStreamEvent.Partial(
-                                accumulatedText = MathUnicodeFormatter.format(accumulatedText.toString()),
-                                sourceLabel = sourceLabel
-                            )
-                        )
-                    }
-                }
+                MultiProviderOnlineAiClient.generateText(
+                    userPrompt = userPrompt,
+                    roleInstruction = tutorRoleInstruction,
+                    images = images,
+                    jsonMode = false,
+                    temperature = 0.35,
+                    maxTokens = 2048,
+                    rawUserQueryForPreFilter = rawUserQuery
+                )
             }
         } catch (e: TimeoutCancellationException) {
-            Log.e(TAG, "Firebase AI Logic streaming timed out after 60s", e)
+            Log.e(TAG, "Online AI request timed out after 60s", e)
             throw e
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.e(TAG, "Firebase AI Logic streaming failed", e)
+            Log.e(TAG, "Online AI request failed", e)
             throw e
         }
 
-        val finalText = MathUnicodeFormatter.format(accumulatedText.toString().trim())
+        val finalText = MathUnicodeFormatter.format(rawReply.trim())
         if (finalText.isBlank()) {
-            throw IllegalStateException("Gemini কোনো উত্তর দেয়নি। আবার চেষ্টা করো।")
+            throw IllegalStateException("অনলাইন AI কোনো উত্তর দেয়নি। আবার চেষ্টা করো।")
         }
 
-        val elapsed = (System.currentTimeMillis() - startMs).coerceAtLeast(1L)
-        emit(
-            AiStreamEvent.Completed(
-                fullText = finalText,
-                sourceLabel = sourceLabel,
-                resolvedSubject = resolvedSubject,
-                latencyMs = elapsed
-            )
-        )
+        emitWordStream(finalText, sourceLabel, resolvedSubject, startMs)
     }
 
     private suspend fun kotlinx.coroutines.flow.FlowCollector<AiStreamEvent>.emitWordStream(
@@ -534,19 +457,19 @@ class HybridEduAiRepository(
                 append("Carefully read the handwriting, judge legibility, diagram/structure, factual accuracy, and formulas.\n\n")
             }
             append("Grade strictly but constructively out of $maxMarks marks for WBBSE Class 10 standard. ")
-            append("Write feedback in the same language as the question (Bengali for Bengali-script questions, English for English questions).")
+            append("Write feedback in the same language as the question (Bengali for Bengali-script questions, English for English questions).\n")
+            append("Return ONLY JSON with keys: scoreObtained (number 0..$maxMarks in 0.5 steps), verdict (string), strengths (string), mistakesAndGaps (string), improvementTips (string).")
         }
 
-        val inputContent = content {
-            if (handwrittenImage != null) {
-                image(handwrittenImage)
-            }
-            text(gradingPrompt)
-        }
-
-        val response = try {
+        val jsonText = try {
             withTimeout(ONLINE_TIMEOUT_MS) {
-                examGraderModel.generateContent(inputContent)
+                MultiProviderOnlineAiClient.generateJsonObject(
+                    userPrompt = gradingPrompt,
+                    roleInstruction = "You are a strict WBBSE Class 10 Madhyamik subjective answer examiner.",
+                    images = listOfNotNull(handwrittenImage),
+                    temperature = 0.2,
+                    maxTokens = 1024
+                )
             }
         } catch (e: TimeoutCancellationException) {
             Log.e(TAG, "Online exam evaluation timed out", e)
@@ -557,9 +480,6 @@ class HybridEduAiRepository(
             Log.e(TAG, "Online exam evaluation failed", e)
             throw e
         }
-
-        val jsonText = response.text
-            ?: throw IllegalStateException("AI মূল্যায়নকারী কোনো উত্তর দেয়নি। আবার চেষ্টা করো।")
 
         val json = JSONObject(jsonText)
         val rawScore = json.optDouble("scoreObtained", 0.0).toFloat()
@@ -573,7 +493,7 @@ class HybridEduAiRepository(
             mistakesAndGaps = json.optString("mistakesAndGaps", "কোনো বড় ত্রুটি পাওয়া যায়নি।"),
             improvementTips = json.optString("improvementTips", "পয়েন্ট করে ও সঠিক সূত্র/চিত্রসহ লিখলে পূর্ণ নম্বর পাবে।"),
             modelAnswer = modelAnswer,
-            evaluatorSource = "Firebase AI Logic ($ONLINE_MODEL_NAME)"
+            evaluatorSource = "অনলাইন AI (${MultiProviderOnlineAiClient.activeProviderBadge()})"
         )
     }
 
@@ -922,7 +842,7 @@ class HybridEduAiRepository(
         val subjectName = subject?.bengaliName ?: "WBBSE ক্লাস ১০"
         val message = buildString {
             append("📷 হাতের লেখা খাতার ছবি মূল্যায়ন ($subjectName)\n\n")
-            append("খাতার ছবি পড়ে হাতের লেখা, বানান ও মাধ্যমিক মানের নির্ভুলতা যাচাই করতে ভিশন AI প্রয়োজন, যা বর্তমানে **অনলাইন মোডে (Firebase AI Logic • Gemini)** কাজ করে।\n\n")
+            append("খাতার ছবি পড়ে হাতের লেখা, বানান ও মাধ্যমিক মানের নির্ভুলতা যাচাই করতে ভিশন AI প্রয়োজন, যা **অনলাইন মোডে (Gemini / ChatGPT / Claude)** কাজ করে।\n\n")
             append("👉 কী করবে:\n")
             append("১. চ্যাটের উপরের হাইব্রিড টগল সুইচটি **অনলাইন (Online)** মোডে চালু করো।\n")
             append("২. এরপর খাতার ছবিটি আবার যুক্ত করে পাঠাও—সঙ্গে সঙ্গে সঠিক নম্বর, ভুল সংশোধন ও পূর্ণ নম্বর পাওয়ার টিপস পেয়ে যাবে!")
