@@ -114,6 +114,8 @@ import com.example.model.WbbseSubject
 import com.example.ui.branding.BrandedAiAssistantAvatar
 import com.example.ui.branding.BrandedAppLogoAvatar
 import com.example.ui.branding.LocalAppBranding
+import com.example.ui.common.FeatureHelpButton
+import com.example.ui.common.FeatureHelpGuides
 import com.example.ui.common.PixelArtSubjectIcon
 import com.example.ui.common.PixelArtToolIcon
 import com.example.ui.common.PixelToolIcon
@@ -1049,6 +1051,10 @@ private fun ChatWelcomeState(
                                         modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
                                     )
                                 }
+                                FeatureHelpButton(
+                                    guide = FeatureHelpGuides.SHORT_MASTER,
+                                    accentColor = WarmAmberQuiz
+                                )
                             }
                             Text(
                                 text = "৭টি বিষয়ে ১,০০০+ MCQ ও SAQ • ৩০–১০০টি প্রশ্নের অফলাইন টেস্ট",

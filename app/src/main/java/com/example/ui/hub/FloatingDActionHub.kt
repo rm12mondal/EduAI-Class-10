@@ -105,6 +105,9 @@ import com.example.data.speech.SpeechRecognitionUiState
 import com.example.data.speech.VoiceInputLanguage
 import com.example.ui.branding.BrandedAppLogoAvatar
 import com.example.ui.branding.LocalAppBranding
+import com.example.ui.common.FeatureHelpButton
+import com.example.ui.common.FeatureHelpGuide
+import com.example.ui.common.FeatureHelpGuides
 import com.example.ui.common.PixelArtToolIcon
 import com.example.ui.common.PixelToolIcon
 import com.example.ui.theme.CoralRedVvi
@@ -789,14 +792,24 @@ private fun DHubPopupMenuCard(
                             )
                         }
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "ক্রাফটিং (Crafting)",
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = Color.White,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    text = "ক্রাফটিং (Crafting)",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = Color.White,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f, fill = false)
+                                )
+                                FeatureHelpButton(
+                                    guide = FeatureHelpGuides.CRAFTING,
+                                    accentColor = WarmAmberQuiz
+                                )
+                            }
                             Text(
                                 text = "বানিয়ে লেখার কৌশল, খাতা যাচাই ও অল-ইন-ওয়ান মাস্টার উত্তর",
                                 style = MaterialTheme.typography.labelSmall,
@@ -1198,6 +1211,7 @@ private fun DHubPopupMenuCard(
                     title = "🚀 ফাস্ট লার্নিং (Fast Learning)",
                     subtitle = "VVI ওয়েটেজ সিলেবাস, পরীক্ষার বছর, সেলফ-রিপোর্ট ও চ্যাট",
                     tag = "d_hub_shortcut_fast_learning",
+                    helpGuide = FeatureHelpGuides.FAST_LEARNING,
                     onClick = onShortcutFastLearning
                 )
 
@@ -1243,6 +1257,7 @@ private fun DHubPopupMenuCard(
                     title = "ব্রহ্মাস্ত্রম ও পরীক্ষা",
                     subtitle = "নিশ্চিত সাজেশন নোটস ও টাইমড বোর্ড মক টেস্ট",
                     tag = "d_hub_shortcut_brahmastram",
+                    helpGuide = FeatureHelpGuides.BRAHMASTRAM,
                     onClick = onShortcutBrahmastram
                 )
 
@@ -1270,6 +1285,7 @@ private fun DHubPopupMenuCard(
                     title = "অফলাইন মডেল ও সেটিংস",
                     subtitle = "GGUF Llama মডেল, ভয়েস ও প্রোগ্রেস ব্যাকআপ",
                     tag = "d_hub_shortcut_settings",
+                    helpGuide = FeatureHelpGuides.OFFLINE_MODEL_SETTINGS,
                     onClick = onShortcutSettings
                 )
             }
@@ -1284,6 +1300,7 @@ private fun DHubShortcutRow(
     title: String,
     subtitle: String,
     tag: String,
+    helpGuide: FeatureHelpGuide? = null,
     onClick: () -> Unit
 ) {
     Surface(
@@ -1331,6 +1348,12 @@ private fun DHubShortcutRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
+                )
+            }
+            if (helpGuide != null) {
+                FeatureHelpButton(
+                    guide = helpGuide,
+                    accentColor = tint
                 )
             }
         }
