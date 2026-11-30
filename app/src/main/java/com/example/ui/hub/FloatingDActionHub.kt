@@ -141,6 +141,7 @@ fun FloatingDActionHub(
     onSetPodcastSpeed: (Float) -> Unit,
     onOpenFullPodcastPlayer: () -> Unit,
     onShortcutDateStudyStart: () -> Unit,
+    onShortcutCrafting: () -> Unit,
     onShortcutFastLearning: () -> Unit,
     onShortcutStepByStepMemory: () -> Unit,
     onShortcutMediaVault: () -> Unit,
@@ -264,6 +265,10 @@ fun FloatingDActionHub(
                         onShortcutDateStudyStart = {
                             isMenuOpen = false
                             onShortcutDateStudyStart()
+                        },
+                        onShortcutCrafting = {
+                            isMenuOpen = false
+                            onShortcutCrafting()
                         },
                         onShortcutFastLearning = {
                             isMenuOpen = false
@@ -560,6 +565,7 @@ private fun DHubPopupMenuCard(
     onSetPodcastSpeed: (Float) -> Unit,
     onOpenFullPodcastPlayer: () -> Unit,
     onShortcutDateStudyStart: () -> Unit,
+    onShortcutCrafting: () -> Unit,
     onShortcutFastLearning: () -> Unit,
     onShortcutStepByStepMemory: () -> Unit,
     onShortcutMediaVault: () -> Unit,
@@ -732,6 +738,79 @@ private fun DHubPopupMenuCard(
                         ) {
                             Text(
                                 text = "শুরু",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Color(0xFF0F172A),
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+                }
+
+                // PROMINENT CRAFTING ENTRY: "ক্রাফটিং (Crafting)" with 2D Pixel Art Quill Icon
+                Surface(
+                    onClick = onShortcutCrafting,
+                    shape = RoundedCornerShape(18.dp),
+                    color = Color.Transparent,
+                    shadowElevation = 3.dp,
+                    border = BorderStroke(1.3.dp, WarmAmberQuiz.copy(alpha = 0.75f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .minimumInteractiveComponentSize()
+                        .testTag("d_hub_shortcut_crafting")
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(
+                                Brush.horizontalGradient(
+                                    listOf(
+                                        Color(0xFF1E293B),
+                                        Color(0xFF1E3A8A),
+                                        Color(0xFF78350F)
+                                    )
+                                )
+                            )
+                            .padding(horizontal = 13.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Color(0xFF0F172A).copy(alpha = 0.85f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            PixelArtToolIcon(
+                                tool = PixelToolIcon.CRAFTING_QUILL,
+                                contentDescription = "Crafting Quill",
+                                size = 28.dp
+                            )
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "ক্রাফটিং (Crafting)",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Color.White,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = "বানিয়ে লেখার কৌশল, খাতা যাচাই ও অল-ইন-ওয়ান মাস্টার উত্তর",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color(0xFFE2E8F0),
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = WarmAmberQuiz
+                        ) {
+                            Text(
+                                text = "নতুন",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = Color(0xFF0F172A),

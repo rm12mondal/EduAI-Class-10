@@ -876,6 +876,26 @@ enum class PixelToolIcon(val sprite: PixelSprite) {
             ),
             palette = BasePixelPalette
         )
+    ),
+    CRAFTING_QUILL(
+        // Golden-Emerald Pixel Art Feather Quill + Royal Parchment Craft Icon
+        PixelSprite(
+            rows = listOf(
+                ".......KKKK.",
+                "......KYYEEK",
+                ".....KYYGGEK",
+                ".KKKKKYGGGK.",
+                "KWWWWKYGGK..",
+                "KWBBWKYAK...",
+                "KWWWWKAK....",
+                "KWBBKAKPK...",
+                "KWWKAKWPK...",
+                "KWWKKWWPK...",
+                ".KKKKKKPK...",
+                "..KKKKKK...."
+            ),
+            palette = BasePixelPalette
+        )
     )
 }
 

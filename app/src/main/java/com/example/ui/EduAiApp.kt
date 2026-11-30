@@ -68,6 +68,7 @@ import com.example.ui.branding.BrandedSplashOverlay
 import com.example.ui.branding.LocalAppBranding
 import com.example.ui.branding.ResolvedAppBranding
 import com.example.ui.chat.ChatScreen
+import com.example.ui.crafting.CraftingScreen
 import com.example.ui.exam.ExamScreen
 import com.example.ui.exam.ShortMasterScreen
 import com.example.ui.extras.AudioRevisionPlayerModal
@@ -192,6 +193,7 @@ fun EduAiApp(
     val dateStudyState by viewModel.dateStudyState.collectAsStateWithLifecycle()
     val dateStudyChatState by viewModel.dateStudyChatState.collectAsStateWithLifecycle()
     val shortMasterState by viewModel.shortMasterState.collectAsStateWithLifecycle()
+    val craftingState by viewModel.craftingState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -275,7 +277,8 @@ fun EduAiApp(
         mathSolverState.isOpen ||
         feynmanState.isOpen ||
         boardExaminerState.isOpen ||
-        shortMasterState.isOpen
+        shortMasterState.isOpen ||
+        craftingState.isOpen
 
     LaunchedEffect(uiState.errorMessage) {
         val error = uiState.errorMessage
@@ -769,6 +772,34 @@ fun EduAiApp(
                     )
                 }
 
+                craftingState.isOpen -> {
+                    CraftingScreen(
+                        state = craftingState,
+                        ggufState = uiState.ggufState,
+                        onSelectEngine = viewModel::selectCraftingEngine,
+                        onSelectTab = viewModel::selectCraftingTab,
+                        onSelectCraftSubject = viewModel::selectCraftingSubject,
+                        onUpdateCraftQuestion = viewModel::updateCraftingQuestion,
+                        onGenerateFormula = viewModel::generateCraftingFormula,
+                        onAttachHandwrittenPhoto = viewModel::attachCraftingHandwrittenPhoto,
+                        onClearHandwrittenPhoto = viewModel::clearCraftingHandwrittenPhoto,
+                        onEvaluateHandwrittenPhoto = viewModel::evaluateCraftingHandwrittenPhoto,
+                        onSelectMergeSubject = viewModel::selectCraftingMergeSubject,
+                        onUpdateMergeChapter = viewModel::updateCraftingMergeChapter,
+                        onUpdateMergeQuestion = viewModel::updateCraftingMergeQuestion,
+                        onGenerateMasterAnswer = viewModel::generateCraftingMasterAnswer,
+                        onOpenModelHub = viewModel::openModelHubFromCrafting,
+                        onExportPdf = viewModel::requestPdfExport,
+                        onPrepareSystemPicker = viewModel::suppressNextStartLockForSystemPicker,
+                        onDismissError = viewModel::dismissCraftingError,
+                        onShowToast = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } },
+                        onClose = viewModel::closeCrafting,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding)
+                    )
+                }
+
                 smartLearningState.isOpen -> {
                     SmartLearningScreen(
                         state = smartLearningState,
@@ -1003,6 +1034,7 @@ private fun IsolatedFloatingDHubHost(
         onSetPodcastSpeed = viewModel::setQuickPodcastSpeed,
         onOpenFullPodcastPlayer = viewModel::openFullPodcastFromDHub,
         onShortcutDateStudyStart = viewModel::shortcutOpenDateStudyStart,
+        onShortcutCrafting = viewModel::shortcutOpenCrafting,
         onShortcutFastLearning = viewModel::shortcutOpenFastLearning,
         onShortcutStepByStepMemory = viewModel::shortcutOpenStepByStepMemory,
         onShortcutMediaVault = viewModel::shortcutOpenMediaVault,

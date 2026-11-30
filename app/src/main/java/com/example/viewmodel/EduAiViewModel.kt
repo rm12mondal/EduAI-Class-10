@@ -59,6 +59,7 @@ import com.example.model.SubjectiveEvaluationResult
 import com.example.model.TimingBucket
 import com.example.data.local.BrahmastramProgressEntity
 import com.example.data.local.SpacedRevisionEntity
+import com.example.data.master.CraftingAiService
 import com.example.data.master.StrictWbbsePrecisionEngine
 import com.example.data.pdf.SavedPdfItem
 import com.example.model.AiVivaUiState
@@ -66,6 +67,9 @@ import com.example.model.BoardExaminerUiState
 import com.example.model.BrahmastramUiState
 import com.example.model.ChatSection
 import com.example.model.ConfusionCleanerUiState
+import com.example.model.CraftingAiEngine
+import com.example.model.CraftingTab
+import com.example.model.CraftingUiState
 import com.example.model.DateStudyHubUiState
 import com.example.model.DateStudyMode
 import com.example.model.DiagramLabUiState
@@ -409,6 +413,18 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
         getMasterNotes = { uiState.value.masterNotes }
     )
     val shortMasterState: StateFlow<ShortMasterUiState> = shortMasterController.state
+
+    private val craftingAiService = CraftingAiService()
+    private val craftingController = CraftingController(
+        appContext = appContext,
+        scope = viewModelScope,
+        craftingAiService = craftingAiService,
+        getMasterNotes = { uiState.value.masterNotes },
+        getGgufState = { ggufModelManager.state.value },
+        getLlamaConfig = { uiState.value.llamaConfig },
+        getAppInferenceMode = { uiState.value.inferenceMode }
+    )
+    val craftingState: StateFlow<CraftingUiState> = craftingController.state
 
     private val localState = MutableStateFlow(LocalUiNavigationState())
     private var generationJob: Job? = null
@@ -2161,6 +2177,7 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
         masterUpgradeController.closeFeynmanMode()
         masterUpgradeController.closeBoardExaminer()
         shortMasterController.close()
+        craftingController.close()
     }
 
     // ==================== Fast Learning Hub & Section Chats ====================
@@ -2612,6 +2629,48 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
     fun backShortMasterToHub() = shortMasterController.backToHub()
 
     fun backShortMasterToConfig() = shortMasterController.backToConfig()
+
+    // ==================== Crafting ("ক্রাফটিং") Module ====================
+
+    fun shortcutOpenCrafting() {
+        setDailyPlannerSheetOpen(false)
+        closeMindMap()
+        closeAllOverlaysForShortcut()
+        craftingController.open()
+    }
+
+    fun closeCrafting() = craftingController.close()
+
+    fun selectCraftingEngine(engine: CraftingAiEngine) = craftingController.selectEngine(engine)
+
+    fun selectCraftingTab(tab: CraftingTab) = craftingController.selectTab(tab)
+
+    fun selectCraftingSubject(subject: WbbseSubject) = craftingController.selectCraftSubject(subject)
+
+    fun updateCraftingQuestion(text: String) = craftingController.updateCraftQuestion(text)
+
+    fun generateCraftingFormula() = craftingController.generateCraftingFormula()
+
+    fun attachCraftingHandwrittenPhoto(uri: Uri) = craftingController.attachHandwrittenPhoto(uri)
+
+    fun clearCraftingHandwrittenPhoto() = craftingController.clearHandwrittenPhoto()
+
+    fun evaluateCraftingHandwrittenPhoto() = craftingController.evaluateHandwrittenPhoto()
+
+    fun selectCraftingMergeSubject(subject: WbbseSubject) = craftingController.selectMergeSubject(subject)
+
+    fun updateCraftingMergeChapter(chapter: String) = craftingController.updateMergeChapter(chapter)
+
+    fun updateCraftingMergeQuestion(index: Int, text: String) = craftingController.updateMergeQuestion(index, text)
+
+    fun generateCraftingMasterAnswer() = craftingController.generateAllInOneMasterAnswer()
+
+    fun dismissCraftingError() = craftingController.dismissError()
+
+    fun openModelHubFromCrafting() {
+        craftingController.close()
+        selectTab(AppTab.MODEL_HUB)
+    }
 
     private data class DataBundle(
         val settings: StoredAppSettings,
