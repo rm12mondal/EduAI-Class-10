@@ -106,6 +106,7 @@ import com.example.data.local.SpacedRevisionEntity
 import com.example.data.master.MathUnicodeFormatter
 import com.example.data.media.NotebookImageHelper
 import com.example.model.DailyPlannerUiState
+import com.example.model.GamificationUiState
 import com.example.model.GgufModelStatus
 import com.example.model.InferenceMode
 import com.example.model.ScorePredictorSummary
@@ -121,6 +122,9 @@ import com.example.ui.common.PixelArtToolIcon
 import com.example.ui.common.PixelToolIcon
 import com.example.ui.common.rememberAsyncCachedImageBitmap
 import com.example.ui.theme.CoralRedVvi
+import com.example.ui.theme.DarkSlateBorder
+import com.example.ui.theme.DarkSlateContainerLow
+import com.example.ui.theme.EmeraldGreenProgress
 import com.example.ui.theme.RoyalBlueStudy
 import com.example.ui.theme.WarmAmberQuiz
 import com.example.ui.extras.DailyStudyPlannerCard
@@ -142,6 +146,7 @@ fun ChatScreen(
     uiState: EduAiUiState,
     plannerState: DailyPlannerUiState,
     spacedRevisionState: SpacedRevisionUiState,
+    gamificationState: GamificationUiState = GamificationUiState(),
     savedPdfCount: Int,
     onToggleMode: (Boolean) -> Unit,
     onSelectSubject: (WbbseSubject?) -> Unit,
@@ -265,13 +270,16 @@ fun ChatScreen(
         // 1. Header with EduAI branding + Daily Plan pill + Smart Learning launcher + Offline/Online Hybrid Toggle Switch
         HybridChatHeader(
             uiState = uiState,
-            streakDays = plannerState.streak.currentStreak,
+            streakDays = maxOf(plannerState.streak.currentStreak, gamificationState.streakDays),
             onToggleMode = onToggleMode,
             onClearChat = onClearChat,
             onOpenModelHub = onOpenModelHub,
             onOpenSmartLearning = { onOpenSmartLearning(uiState.selectedChatSubject) },
             onOpenPlannerSheet = onOpenPlannerSheet
         )
+
+        // 1b. Slim Single-Row Gamification Progress Strip ("পড়াশোনার চ্যালেঞ্জ")
+        HomeGamificationStrip(state = gamificationState)
 
         // 2. 7-Subject WBBSE Filter Strip
         SubjectFilterRow(
@@ -1954,3 +1962,103 @@ private fun ChatComposerBar(
         }
     }
 }
+
+@Composable
+private fun HomeGamificationStrip(
+    state: GamificationUiState
+) {
+    Surface(
+        color = DarkSlateContainerLow,
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("home_gamification_strip")
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            // 1. Daily Study Streak Flame
+            Surface(
+                shape = RoundedCornerShape(999.dp),
+                color = WarmAmberQuiz.copy(alpha = 0.16f),
+                border = BorderStroke(1.dp, WarmAmberQuiz.copy(alpha = 0.45f)),
+                modifier = Modifier.testTag("home_gamification_streak")
+            ) {
+                Text(
+                    text = "🔥 ${toBnGamificationDigits(state.streakDays)} দিন স্ট্রিক",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = WarmAmberQuiz,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                )
+            }
+
+            // 2. Total XP & Rank Badge
+            Surface(
+                shape = RoundedCornerShape(999.dp),
+                color = RoyalBlueStudy.copy(alpha = 0.16f),
+                border = BorderStroke(1.dp, RoyalBlueStudy.copy(alpha = 0.45f)),
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("home_gamification_xp_rank")
+            ) {
+                Text(
+                    text = "⚡ ${state.totalXp} XP • ${state.rank.titleBn}",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                )
+            }
+
+            // 3. Overall Board Readiness Meter %
+            Surface(
+                shape = RoundedCornerShape(999.dp),
+                color = EmeraldGreenProgress.copy(alpha = 0.16f),
+                border = BorderStroke(1.dp, EmeraldGreenProgress.copy(alpha = 0.45f)),
+                modifier = Modifier.testTag("home_gamification_readiness")
+            ) {
+                Text(
+                    text = "🎯 ${toBnGamificationDigits(state.boardReadinessPercent)}% রেডি",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = EmeraldGreenProgress,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                )
+            }
+        }
+    }
+}
+
+private fun toBnGamificationDigits(value: Int): String {
+    val raw = value.toString()
+    val sb = StringBuilder(raw.length)
+    for (c in raw) {
+        sb.append(
+            when (c) {
+                '0' -> '০'
+                '1' -> '১'
+                '2' -> '২'
+                '3' -> '৩'
+                '4' -> '৪'
+                '5' -> '৫'
+                '6' -> '৬'
+                '7' -> '৭'
+                '8' -> '৮'
+                '9' -> '৯'
+                else -> c
+            }
+        )
+    }
+    return sb.toString()
+}
+

@@ -58,6 +58,12 @@ enum class ShortMasterStage {
     RESULT
 }
 
+enum class ShortMasterChallengeKind(val labelBn: String) {
+    STANDARD("স্ট্যান্ডার্ড টেস্ট"),
+    QUICK_WIN("২ মি. কুইক উইন"),
+    BOSS_FIGHT("বস ফাইট চ্যালেঞ্জ")
+}
+
 data class ShortMasterChapterMeta(
     val chapterName: String,
     val orderIndex: Int,
@@ -104,6 +110,7 @@ data class ShortMasterResultSummary(
     val scopeMode: ShortMasterScopeMode = ShortMasterScopeMode.FULL_SYLLABUS,
     val chapterName: String? = null,
     val testMode: ShortMasterTestMode,
+    val challengeKind: ShortMasterChallengeKind = ShortMasterChallengeKind.STANDARD,
     val totalQuestions: Int,
     val correctCount: Int,
     val wrongCount: Int,
@@ -111,6 +118,11 @@ data class ShortMasterResultSummary(
     val accuracyPercent: Int,
     val elapsedSeconds: Int,
     val autoRevisionQueuedCount: Int,
+    val earnedXp: Int = 0,
+    val maxComboStreak: Int = 0,
+    val hitTwoXCombo: Boolean = false,
+    val bossCrownUnlocked: Boolean = false,
+    val bossCrownAlreadyOwned: Boolean = false,
     val allItems: List<ShortMasterResultItem>,
     val wrongItems: List<ShortMasterResultItem>
 )
@@ -138,6 +150,10 @@ data class ShortMasterUiState(
     val chapterAvailableCounts: List<Int> = listOf(10, 20, 30),
     val subjectStats: Map<WbbseSubject, ShortMasterSubjectStats> = emptyMap(),
     val activeQuestions: List<ShortMasterQuestion> = emptyList(),
+    val challengeKind: ShortMasterChallengeKind = ShortMasterChallengeKind.STANDARD,
+    val liveConsecutiveCorrect: Int = 0,
+    val maxConsecutiveCorrect: Int = 0,
+    val liveEarnedXp: Int = 0,
     val currentIndex: Int = 0,
     val answers: Map<String, ShortMasterAnswerState> = emptyMap(),
     val elapsedSeconds: Int = 0,

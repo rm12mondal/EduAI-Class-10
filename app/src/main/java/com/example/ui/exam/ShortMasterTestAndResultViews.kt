@@ -61,6 +61,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.model.ShortMasterAnswerState
+import com.example.model.ShortMasterChallengeKind
 import com.example.model.ShortMasterQuestion
 import com.example.model.ShortMasterQuestionKind
 import com.example.model.ShortMasterResultItem
@@ -213,6 +214,82 @@ internal fun ShortMasterActiveTestView(
                         .fillMaxWidth()
                         .height(4.dp)
                 )
+
+                // Lightweight Live XP & 2x Combo Gamification Strip
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(DarkSlateContainerLow)
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (state.challengeKind != ShortMasterChallengeKind.STANDARD) {
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color = WarmAmberQuiz.copy(alpha = 0.20f),
+                            border = BorderStroke(1.dp, WarmAmberQuiz.copy(alpha = 0.65f))
+                        ) {
+                            Text(
+                                text = if (state.challengeKind == ShortMasterChallengeKind.BOSS_FIGHT) {
+                                    "👑 বস ফাইট • ৮০%+"
+                                } else {
+                                    "⚡ ২ মি. কুইক উইন"
+                                },
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = WarmAmberQuiz,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            )
+                        }
+                    }
+
+                    Surface(
+                        shape = RoundedCornerShape(999.dp),
+                        color = RoyalBlueStudy.copy(alpha = 0.18f),
+                        border = BorderStroke(1.dp, RoyalBlueStudy.copy(alpha = 0.55f)),
+                        modifier = Modifier.testTag("short_master_live_xp")
+                    ) {
+                        Text(
+                            text = "⚡ +${state.liveEarnedXp} XP",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = RoyalBlueStudy,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.weight(1f))
+
+                    if (state.liveConsecutiveCorrect >= 5) {
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color = WarmAmberQuiz,
+                            modifier = Modifier.testTag("short_master_2x_combo_badge")
+                        ) {
+                            Text(
+                                text = "🔥 2x Combo! (${state.liveConsecutiveCorrect})",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = DeepNavyBackground,
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp)
+                            )
+                        }
+                    } else if (state.liveConsecutiveCorrect >= 2) {
+                        Text(
+                            text = "🔥 ${state.liveConsecutiveCorrect}/5 কম্বো",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = WarmAmberQuiz
+                        )
+                    } else {
+                        Text(
+                            text = "সঠিক = +১০ XP",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MutedSlateText
+                        )
+                    }
+                }
             }
         }
 
@@ -864,6 +941,81 @@ internal fun ShortMasterResultView(
                                         color = CoralRedVvi
                                     )
                                 }
+                            }
+                        }
+
+                        // Lightweight Gamification Rewards Strip (XP + 2x Combo + Boss Golden Crown)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = RoyalBlueContainer.copy(alpha = 0.72f),
+                                border = BorderStroke(1.dp, RoyalBlueStudy.copy(alpha = 0.65f)),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("short_master_result_xp")
+                            ) {
+                                Text(
+                                    text = "⚡ +${summary.earnedXp} XP অর্জিত",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = OffWhiteText,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp)
+                                )
+                            }
+
+                            if (summary.hitTwoXCombo) {
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = WarmAmberQuiz,
+                                    modifier = Modifier.testTag("short_master_result_combo")
+                                ) {
+                                    Text(
+                                        text = "🔥 2x Combo! (${summary.maxComboStreak})",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = DeepNavyBackground,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp)
+                                    )
+                                }
+                            }
+                        }
+
+                        if (summary.challengeKind == ShortMasterChallengeKind.BOSS_FIGHT) {
+                            val wonCrown = summary.bossCrownUnlocked || summary.bossCrownAlreadyOwned
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = if (wonCrown) {
+                                    WarmAmberContainer.copy(alpha = 0.72f)
+                                } else {
+                                    DarkSlateElevated
+                                },
+                                border = BorderStroke(
+                                    width = 1.2.dp,
+                                    color = if (wonCrown) WarmAmberQuiz else DarkSlateBorder
+                                ),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("short_master_result_boss_crown")
+                            ) {
+                                Text(
+                                    text = if (summary.bossCrownUnlocked) {
+                                        "👑 অভিনন্দন! '${summary.chapterName ?: summary.subject.bengaliName}' অধ্যায়ে গোল্ডেন ক্রাউন আনলক হয়েছে (+৫০ XP বোনাস)!"
+                                    } else if (summary.bossCrownAlreadyOwned) {
+                                        "👑 বস ফাইট জয়ী! এই অধ্যায়ে তোমার গোল্ডেন ক্রাউন সুরক্ষিত আছে।"
+                                    } else {
+                                        "👑 বস ফাইট জিততে ৮০%+ স্কোর প্রয়োজন (পেয়েছো ${summary.accuracyPercent}%)। আরেকবার চেষ্টা করো!"
+                                    },
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (wonCrown) WarmAmberQuiz else MutedSlateText,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
+                                )
                             }
                         }
 

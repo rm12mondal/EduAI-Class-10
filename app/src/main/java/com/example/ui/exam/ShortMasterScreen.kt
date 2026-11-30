@@ -54,6 +54,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.exam.ShortMasterLocalBank
+import com.example.model.GamificationUiState
+import com.example.model.ShortMasterChallengeKind
 import com.example.model.ShortMasterChapterMeta
 import com.example.model.ShortMasterScopeMode
 import com.example.model.ShortMasterStage
@@ -83,12 +85,15 @@ import com.example.ui.theme.WarmAmberQuiz
 @Composable
 fun ShortMasterScreen(
     state: ShortMasterUiState,
+    gamificationState: GamificationUiState = GamificationUiState(),
     onSelectSubject: (WbbseSubject) -> Unit,
     onSelectScopeMode: (ShortMasterScopeMode) -> Unit,
     onSelectChapter: (String) -> Unit,
     onSelectMode: (ShortMasterTestMode) -> Unit,
     onSelectCount: (Int) -> Unit,
     onStartTest: () -> Unit,
+    onStartQuickWin: (WbbseSubject?) -> Unit = {},
+    onStartBossFight: (String?) -> Unit = {},
     onSelectMcqOption: (String, Int) -> Unit,
     onUpdateSaqAnswer: (String, String) -> Unit,
     onCheckSaqAnswer: (String) -> Unit,
@@ -131,17 +136,21 @@ fun ShortMasterScreen(
                     subjectStats = state.subjectStats,
                     isLoading = state.isLoadingBank,
                     onSelectSubject = onSelectSubject,
+                    onStartQuickWin = { onStartQuickWin(null) },
                     onClose = onClose
                 )
 
                 state.stage == ShortMasterStage.CONFIG -> ShortMasterConfigView(
                     subject = activeSubject,
                     state = state,
+                    gamificationState = gamificationState,
                     onSelectScopeMode = onSelectScopeMode,
                     onSelectChapter = onSelectChapter,
                     onSelectMode = onSelectMode,
                     onSelectCount = onSelectCount,
                     onStartTest = onStartTest,
+                    onStartQuickWin = { onStartQuickWin(activeSubject) },
+                    onStartBossFight = onStartBossFight,
                     onBack = onBackToHub
                 )
 
@@ -163,7 +172,13 @@ fun ShortMasterScreen(
                     if (summary != null) {
                         ShortMasterResultView(
                             summary = summary,
-                            onRetake = onStartTest,
+                            onRetake = {
+                                when (summary.challengeKind) {
+                                    ShortMasterChallengeKind.QUICK_WIN -> onStartQuickWin(summary.subject)
+                                    ShortMasterChallengeKind.BOSS_FIGHT -> onStartBossFight(summary.chapterName)
+                                    ShortMasterChallengeKind.STANDARD -> onStartTest()
+                                }
+                            },
                             onChangeConfig = onBackToConfig,
                             onBackToHub = onBackToHub
                         )
@@ -173,6 +188,7 @@ fun ShortMasterScreen(
                             subjectStats = state.subjectStats,
                             isLoading = state.isLoadingBank,
                             onSelectSubject = onSelectSubject,
+                            onStartQuickWin = { onStartQuickWin(null) },
                             onClose = onClose
                         )
                     }
@@ -226,6 +242,7 @@ private fun ShortMasterHubView(
     subjectStats: Map<WbbseSubject, ShortMasterSubjectStats>,
     isLoading: Boolean,
     onSelectSubject: (WbbseSubject) -> Unit,
+    onStartQuickWin: () -> Unit,
     onClose: () -> Unit
 ) {
     val hubListState = rememberLazyListState()
@@ -364,6 +381,77 @@ private fun ShortMasterHubView(
                                     color = MutedSlateText
                                 )
                             }
+                        }
+                    }
+                }
+            }
+
+            // 2-Min Quick Win Rapid 5-Question MCQ Card for Instant XP
+            item(key = "short_master_quick_win") {
+                Surface(
+                    onClick = {
+                        if (acceptsSubjectTaps && !isLoading) {
+                            onStartQuickWin()
+                        }
+                    },
+                    shape = RoundedCornerShape(16.dp),
+                    color = WarmAmberContainer.copy(alpha = 0.55f),
+                    border = BorderStroke(1.2.dp, WarmAmberQuiz.copy(alpha = 0.72f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .minimumInteractiveComponentSize()
+                        .testTag("short_master_quick_win_btn")
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = WarmAmberQuiz.copy(alpha = 0.22f),
+                            modifier = Modifier.size(42.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(
+                                    text = "⚡",
+                                    style = MaterialTheme.typography.titleLarge
+                                )
+                            }
+                        }
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            Text(
+                                text = "২ মিনিটের কুইক উইন (2-Min Quick Win)",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = OffWhiteText,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = "৫টি দ্রুত MCQ কুইজ • তাৎক্ষণিক XP ও 🔥 স্ট্রিক বাড়াও!",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = WarmAmberQuiz,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = WarmAmberQuiz
+                        ) {
+                            Text(
+                                text = "শুরু",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = DeepNavyBackground,
+                                modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp)
+                            )
                         }
                     }
                 }
@@ -536,17 +624,23 @@ private fun SubjectBankCard(
 private fun ShortMasterConfigView(
     subject: WbbseSubject,
     state: ShortMasterUiState,
+    gamificationState: GamificationUiState,
     onSelectScopeMode: (ShortMasterScopeMode) -> Unit,
     onSelectChapter: (String) -> Unit,
     onSelectMode: (ShortMasterTestMode) -> Unit,
     onSelectCount: (Int) -> Unit,
     onStartTest: () -> Unit,
+    onStartQuickWin: () -> Unit,
+    onStartBossFight: (String?) -> Unit,
     onBack: () -> Unit
 ) {
     val resolvedChapters = remember(subject, state.availableChapters) {
         state.availableChapters.ifEmpty { ShortMasterLocalBank.getChaptersForSubject(subject) }
     }
     val effectiveSelectedChapter = state.selectedChapter ?: resolvedChapters.firstOrNull()?.chapterName
+    val crownedCountInSubject = remember(subject, gamificationState.crownedChapterKeys) {
+        gamificationState.crownedCountForSubject(subject)
+    }
     val isChapterMode = state.scopeMode == ShortMasterScopeMode.CHAPTER_WISE
     val countsList = if (isChapterMode) state.chapterAvailableCounts else state.availableCounts
     val activeCount = state.activeRequestedCount
@@ -596,6 +690,23 @@ private fun ShortMasterConfigView(
                             text = "1000+ প্রশ্ন • MCQ ও SAQ • WBBSE ক্লাস ১০",
                             style = MaterialTheme.typography.labelSmall,
                             color = WarmAmberQuiz
+                        )
+                    }
+                    Surface(
+                        onClick = onStartQuickWin,
+                        shape = RoundedCornerShape(10.dp),
+                        color = WarmAmberQuiz.copy(alpha = 0.22f),
+                        border = BorderStroke(1.dp, WarmAmberQuiz.copy(alpha = 0.7f)),
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .testTag("short_master_subject_quick_win_btn")
+                    ) {
+                        Text(
+                            text = "⚡ ২ মি. কুইক",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = WarmAmberQuiz,
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 7.dp)
                         )
                     }
                 }
@@ -711,12 +822,89 @@ private fun ShortMasterConfigView(
                     key = { "ch_${it.orderIndex}_${it.chapterName}" }
                 ) { chapterMeta ->
                     val isSelected = effectiveSelectedChapter == chapterMeta.chapterName
+                    val hasCrown = gamificationState.hasGoldenCrown(subject, chapterMeta.chapterName)
                     ChapterSelectionRow(
                         subject = subject,
                         meta = chapterMeta,
                         isSelected = isSelected,
+                        hasGoldenCrown = hasCrown,
                         onClick = { onSelectChapter(chapterMeta.chapterName) }
                     )
+                }
+
+                // Chapter Boss Challenge at the end of the chapter list
+                item(key = "chapter_boss_fight_card") {
+                    val selectedHasCrown = effectiveSelectedChapter != null &&
+                        gamificationState.hasGoldenCrown(subject, effectiveSelectedChapter)
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = DarkSlateCard,
+                        border = BorderStroke(1.4.dp, WarmAmberQuiz.copy(alpha = 0.75f)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("short_master_boss_fight_card")
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = "👑 বস ফাইট (Chapter Boss Challenge)",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = WarmAmberQuiz,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Surface(
+                                    shape = RoundedCornerShape(999.dp),
+                                    color = WarmAmberQuiz.copy(alpha = 0.18f)
+                                ) {
+                                    Text(
+                                        text = "👑 ${toBengaliNumeral(crownedCountInSubject)}/${toBengaliNumeral(resolvedChapters.size)}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = WarmAmberQuiz,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                    )
+                                }
+                            }
+                            Text(
+                                text = "অধ্যায়: ${effectiveSelectedChapter ?: "অধ্যায় বাছাই করো"} • ১০টি চ্যালেঞ্জ প্রশ্ন। ৮০%+ স্কোর করলে এই অধ্যায়ে গোল্ডেন ক্রাউন 👑 আনলক হবে (+৫০ XP বোনাস)!",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MutedSlateText
+                            )
+                            Button(
+                                onClick = { onStartBossFight(effectiveSelectedChapter) },
+                                enabled = !state.isLoadingBank && !effectiveSelectedChapter.isNullOrBlank(),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = WarmAmberQuiz,
+                                    contentColor = DeepNavyBackground
+                                ),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(48.dp)
+                                    .testTag("short_master_boss_fight_btn")
+                            ) {
+                                Text(
+                                    text = if (selectedHasCrown) {
+                                        "👑 বস ফাইট আবার খেলো (ক্রাউন অর্জিত)"
+                                    } else {
+                                        "👑 বস ফাইট শুরু করো (৮০%+ = গোল্ডেন ক্রাউন)"
+                                    },
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
                 }
             } else {
                 // Full Syllabus Hero Banner
@@ -946,6 +1134,7 @@ private fun ChapterSelectionRow(
     subject: WbbseSubject,
     meta: ShortMasterChapterMeta,
     isSelected: Boolean,
+    hasGoldenCrown: Boolean = false,
     onClick: () -> Unit
 ) {
     val miniPixelIcon = remember(subject, meta.chapterName) {
@@ -957,7 +1146,7 @@ private fun ChapterSelectionRow(
         color = if (isSelected) EmeraldGreenContainer.copy(alpha = 0.65f) else DarkSlateCard,
         border = BorderStroke(
             width = if (isSelected) 1.6.dp else 1.dp,
-            color = if (isSelected) EmeraldGreenProgress else DarkSlateBorder
+            color = if (isSelected) EmeraldGreenProgress else if (hasGoldenCrown) WarmAmberQuiz.copy(alpha = 0.55f) else DarkSlateBorder
         ),
         modifier = Modifier
             .fillMaxWidth()
@@ -1018,13 +1207,29 @@ private fun ChapterSelectionRow(
                             modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
                         )
                     }
-                    Text(
-                        text = "MCQ + SAQ • তাৎক্ষণিক ফিল্টার",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (isSelected) EmeraldGreenProgress else MutedSlateText,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    if (hasGoldenCrown) {
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color = WarmAmberQuiz.copy(alpha = 0.24f),
+                            border = BorderStroke(0.9.dp, WarmAmberQuiz)
+                        ) {
+                            Text(
+                                text = "👑 ক্রাউন",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = WarmAmberQuiz,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            )
+                        }
+                    } else {
+                        Text(
+                            text = "MCQ + SAQ • তাৎক্ষণিক ফিল্টার",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (isSelected) EmeraldGreenProgress else MutedSlateText,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
             }
 

@@ -77,6 +77,7 @@ import com.example.model.FastLearningChapterItem
 import com.example.model.FastLearningContextHelper
 import com.example.model.FastLearningUiState
 import com.example.model.FeynmanUiState
+import com.example.model.GamificationUiState
 import com.example.model.LanguageLabMode
 import com.example.model.LanguageLabUiState
 import com.example.model.MapPointingLocation
@@ -406,11 +407,15 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
     val brandingState: StateFlow<AppBrandingUiState> = brandingAndLockController.brandingState
     val appLockState: StateFlow<AppLockUiState> = brandingAndLockController.appLockState
 
+    private val gamificationController = GamificationController(appContext)
+    val gamificationState: StateFlow<GamificationUiState> = gamificationController.state
+
     private val shortMasterController = ShortMasterController(
         appContext = appContext,
         scope = viewModelScope,
         studyRepository = studyRepository,
-        getMasterNotes = { uiState.value.masterNotes }
+        getMasterNotes = { uiState.value.masterNotes },
+        gamificationController = gamificationController
     )
     val shortMasterState: StateFlow<ShortMasterUiState> = shortMasterController.state
 
@@ -1389,8 +1394,12 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
     fun generateDailyPlan(hours: Int) =
         topperExtrasController.generateNewDailyPlan(hours, uiState.value.masterNotes)
 
-    fun toggleDailyPlanTask(task: DailyPlanTaskEntity) =
+    fun toggleDailyPlanTask(task: DailyPlanTaskEntity) {
+        if (!task.isCompleted) {
+            gamificationController.recordStudyTaskCompleted()
+        }
         topperExtrasController.toggleDailyTaskCompleted(task)
+    }
 
     fun launchDailyPlanTask(task: DailyPlanTaskEntity) {
         val subj = WbbseSubject.fromId(task.subjectId)
@@ -1580,6 +1589,10 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
     ) {
         val safeTotal = totalQuestions.coerceAtLeast(1)
         val accuracy = ((correctCount.toFloat() / safeTotal.toFloat()) * 100f).roundToInt()
+        gamificationController.recordExternalQuizSolved(
+            correctCount = correctCount,
+            totalQuestions = safeTotal
+        )
         viewModelScope.launch {
             studyRepository.saveExamAttempt(
                 ExamAttemptEntity(
@@ -1868,8 +1881,10 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
     fun closeConfusionCleaner() = masterUpgradeController.closeConfusionCleaner()
 
     // 9. Spaced Repetition Capsule
-    fun markSpacedRevisionCompleted(item: SpacedRevisionEntity) =
+    fun markSpacedRevisionCompleted(item: SpacedRevisionEntity) {
+        gamificationController.recordStudyTaskCompleted()
         masterUpgradeController.markSpacedRevisionCompleted(item)
+    }
 
     // 15. Interactive Science Diagram Labelling
     fun openDiagramLab(subject: WbbseSubject) = masterUpgradeController.openDiagramLab(subject)
@@ -2605,6 +2620,12 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
         shortMasterController.selectQuestionCount(count)
 
     fun startShortMasterTest() = shortMasterController.startTest()
+
+    fun startShortMasterQuickWin(subject: WbbseSubject? = null) =
+        shortMasterController.startQuickWinTest(subject)
+
+    fun startShortMasterBossFight(chapterName: String? = null) =
+        shortMasterController.startChapterBossFight(chapterName)
 
     fun selectShortMasterMcqOption(questionId: String, optionIndex: Int) =
         shortMasterController.selectMcqOption(questionId, optionIndex)

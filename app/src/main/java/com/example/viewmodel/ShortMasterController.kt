@@ -6,6 +6,8 @@ import com.example.data.local.ExamAttemptEntity
 import com.example.data.local.MasterDataEntity
 import com.example.data.local.StudyRepository
 import com.example.model.ShortMasterAnswerState
+import com.example.model.ShortMasterChallengeKind
+import com.example.model.ShortMasterQuestion
 import com.example.model.ShortMasterQuestionKind
 import com.example.model.ShortMasterResultItem
 import com.example.model.ShortMasterResultSummary
@@ -15,6 +17,7 @@ import com.example.model.ShortMasterTestMode
 import com.example.model.ShortMasterUiState
 import com.example.model.WbbseSubject
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,6 +25,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -40,7 +44,8 @@ class ShortMasterController(
     appContext: Context,
     private val scope: CoroutineScope,
     private val studyRepository: StudyRepository,
-    private val getMasterNotes: () -> List<MasterDataEntity>
+    private val getMasterNotes: () -> List<MasterDataEntity>,
+    private val gamificationController: GamificationController? = null
 ) {
     private val _state = MutableStateFlow(
         ShortMasterUiState(
@@ -50,6 +55,7 @@ class ShortMasterController(
     val state: StateFlow<ShortMasterUiState> = _state.asStateFlow()
 
     private var timerJob: Job? = null
+    private var quickWinSubjectCursor: Int = 0
 
     fun openHub() {
         stopTimer()
@@ -178,43 +184,163 @@ class ShortMasterController(
         val current = _state.value
         val subject = current.selectedSubject ?: return
         val isChapterWise = current.scopeMode == ShortMasterScopeMode.CHAPTER_WISE
-        val chapters = current.availableChapters.ifEmpty {
-            ShortMasterLocalBank.getChaptersForSubject(subject, getMasterNotes())
-        }
-        val chosenChapter = current.selectedChapter ?: chapters.firstOrNull()?.chapterName
+        val notes = getMasterNotes()
 
-        val paper = if (isChapterWise && !chosenChapter.isNullOrBlank()) {
-            ShortMasterLocalBank.buildChapterTestPaper(
-                subject = subject,
-                chapterName = chosenChapter,
-                mode = current.selectedMode,
-                requestedCount = current.chapterQuestionCount,
-                masterNotes = getMasterNotes()
-            )
-        } else {
-            ShortMasterLocalBank.buildTestPaper(
-                subject = subject,
-                mode = current.selectedMode,
-                requestedCount = current.selectedQuestionCount,
-                masterNotes = getMasterNotes()
-            )
-        }
+        _state.update { it.copy(isLoadingBank = true, errorMessage = null) }
+        scope.launch {
+            val (chapters, chosenChapter, paper) = withContext(Dispatchers.Default) {
+                val chList = current.availableChapters.ifEmpty {
+                    ShortMasterLocalBank.getChaptersForSubject(subject, notes)
+                }
+                val targetCh = current.selectedChapter ?: chList.firstOrNull()?.chapterName
+                val builtPaper = if (isChapterWise && !targetCh.isNullOrBlank()) {
+                    ShortMasterLocalBank.buildChapterTestPaper(
+                        subject = subject,
+                        chapterName = targetCh,
+                        mode = current.selectedMode,
+                        requestedCount = current.chapterQuestionCount,
+                        masterNotes = notes
+                    )
+                } else {
+                    ShortMasterLocalBank.buildTestPaper(
+                        subject = subject,
+                        mode = current.selectedMode,
+                        requestedCount = current.selectedQuestionCount,
+                        masterNotes = notes
+                    )
+                }
+                Triple(chList, targetCh, builtPaper)
+            }
 
-        _state.update {
-            it.copy(
-                isLoadingBank = false,
-                errorMessage = null,
-                stage = ShortMasterStage.ACTIVE_TEST,
-                availableChapters = chapters,
-                selectedChapter = chosenChapter,
-                activeQuestions = paper,
-                currentIndex = 0,
-                answers = emptyMap(),
-                elapsedSeconds = 0,
-                result = null
-            )
+            _state.update {
+                it.copy(
+                    isLoadingBank = false,
+                    errorMessage = null,
+                    stage = ShortMasterStage.ACTIVE_TEST,
+                    challengeKind = ShortMasterChallengeKind.STANDARD,
+                    availableChapters = chapters,
+                    selectedChapter = chosenChapter,
+                    activeQuestions = paper,
+                    liveConsecutiveCorrect = 0,
+                    maxConsecutiveCorrect = 0,
+                    liveEarnedXp = 0,
+                    currentIndex = 0,
+                    answers = emptyMap(),
+                    elapsedSeconds = 0,
+                    result = null
+                )
+            }
+            startTimer()
         }
-        startTimer()
+    }
+
+    /**
+     * Launches a fast 5-question "২ মিনিটের কুইক উইন (2-Min Quick Win)" rapid MCQ quiz for instant XP.
+     */
+    fun startQuickWinTest(preferredSubject: WbbseSubject? = null) {
+        stopTimer()
+        val chosenSubject = preferredSubject ?: run {
+            val entries = WbbseSubject.entries
+            val picked = entries[quickWinSubjectCursor % entries.size]
+            quickWinSubjectCursor = (quickWinSubjectCursor + 1) % entries.size
+            picked
+        }
+        val notes = getMasterNotes()
+
+        _state.update { it.copy(isLoadingBank = true, errorMessage = null) }
+        scope.launch {
+            val paper = withContext(Dispatchers.Default) {
+                ShortMasterLocalBank.buildTestPaper(
+                    subject = chosenSubject,
+                    mode = ShortMasterTestMode.MCQ,
+                    requestedCount = 5,
+                    masterNotes = notes
+                )
+            }
+            _state.update {
+                it.copy(
+                    isOpen = true,
+                    isLoadingBank = false,
+                    errorMessage = null,
+                    selectedSubject = chosenSubject,
+                    scopeMode = ShortMasterScopeMode.FULL_SYLLABUS,
+                    selectedMode = ShortMasterTestMode.MCQ,
+                    challengeKind = ShortMasterChallengeKind.QUICK_WIN,
+                    stage = ShortMasterStage.ACTIVE_TEST,
+                    activeQuestions = paper,
+                    liveConsecutiveCorrect = 0,
+                    maxConsecutiveCorrect = 0,
+                    liveEarnedXp = 0,
+                    currentIndex = 0,
+                    answers = emptyMap(),
+                    elapsedSeconds = 0,
+                    result = null
+                )
+            }
+            startTimer()
+        }
+    }
+
+    /**
+     * Launches a 10-question "বস ফাইট (Chapter Boss Challenge)" for the selected chapter.
+     * Scoring >= 80% unlocks the Golden Crown badge for that chapter!
+     */
+    fun startChapterBossFight(chapterName: String? = null) {
+        val current = _state.value
+        val subject = current.selectedSubject ?: return
+        stopTimer()
+        val notes = getMasterNotes()
+
+        _state.update { it.copy(isLoadingBank = true, errorMessage = null) }
+        scope.launch {
+            val (chapters, targetChapter, paper) = withContext(Dispatchers.Default) {
+                val chList = current.availableChapters.ifEmpty {
+                    ShortMasterLocalBank.getChaptersForSubject(subject, notes)
+                }
+                val resolvedCh = chapterName?.takeIf { it.isNotBlank() }
+                    ?: current.selectedChapter
+                    ?: chList.firstOrNull()?.chapterName
+                val builtPaper = if (!resolvedCh.isNullOrBlank()) {
+                    ShortMasterLocalBank.buildChapterTestPaper(
+                        subject = subject,
+                        chapterName = resolvedCh,
+                        mode = ShortMasterTestMode.MCQ,
+                        requestedCount = 10,
+                        masterNotes = notes
+                    )
+                } else {
+                    ShortMasterLocalBank.buildTestPaper(
+                        subject = subject,
+                        mode = ShortMasterTestMode.MCQ,
+                        requestedCount = 10,
+                        masterNotes = notes
+                    )
+                }
+                Triple(chList, resolvedCh, builtPaper)
+            }
+
+            _state.update {
+                it.copy(
+                    isLoadingBank = false,
+                    errorMessage = null,
+                    scopeMode = ShortMasterScopeMode.CHAPTER_WISE,
+                    selectedMode = ShortMasterTestMode.MCQ,
+                    challengeKind = ShortMasterChallengeKind.BOSS_FIGHT,
+                    availableChapters = chapters,
+                    selectedChapter = targetChapter,
+                    stage = ShortMasterStage.ACTIVE_TEST,
+                    activeQuestions = paper,
+                    liveConsecutiveCorrect = 0,
+                    maxConsecutiveCorrect = 0,
+                    liveEarnedXp = 0,
+                    currentIndex = 0,
+                    answers = emptyMap(),
+                    elapsedSeconds = 0,
+                    result = null
+                )
+            }
+            startTimer()
+        }
     }
 
     fun selectMcqOption(questionId: String, optionIndex: Int) {
@@ -222,7 +348,13 @@ class ShortMasterController(
             val updated = st.answers.toMutableMap()
             val prev = updated[questionId] ?: ShortMasterAnswerState()
             updated[questionId] = prev.copy(selectedOptionIndex = optionIndex)
-            st.copy(answers = updated)
+            val (streak, maxStreak, xp) = computeLiveComboAndXp(st.activeQuestions, updated)
+            st.copy(
+                answers = updated,
+                liveConsecutiveCorrect = streak,
+                maxConsecutiveCorrect = maxStreak,
+                liveEarnedXp = xp
+            )
         }
     }
 
@@ -250,7 +382,13 @@ class ShortMasterController(
                 saqKeywordMatched = matched,
                 saqMarkedCorrect = matched
             )
-            cur.copy(answers = updated)
+            val (streak, maxStreak, xp) = computeLiveComboAndXp(cur.activeQuestions, updated)
+            cur.copy(
+                answers = updated,
+                liveConsecutiveCorrect = streak,
+                maxConsecutiveCorrect = maxStreak,
+                liveEarnedXp = xp
+            )
         }
     }
 
@@ -262,8 +400,43 @@ class ShortMasterController(
                 saqChecked = true,
                 saqMarkedCorrect = isCorrect
             )
-            st.copy(answers = updated)
+            val (streak, maxStreak, xp) = computeLiveComboAndXp(st.activeQuestions, updated)
+            st.copy(
+                answers = updated,
+                liveConsecutiveCorrect = streak,
+                maxConsecutiveCorrect = maxStreak,
+                liveEarnedXp = xp
+            )
         }
+    }
+
+    private fun computeLiveComboAndXp(
+        questions: List<ShortMasterQuestion>,
+        answers: Map<String, ShortMasterAnswerState>
+    ): Triple<Int, Int, Int> {
+        var currentStreak = 0
+        var maxStreak = 0
+        var totalXp = 0
+        for (q in questions) {
+            val ans = answers[q.id] ?: continue
+            val isCorrect: Boolean? = when (q.kind) {
+                ShortMasterQuestionKind.MCQ -> ans.selectedOptionIndex?.let { it == q.correctOptionIndex }
+                ShortMasterQuestionKind.SAQ -> ans.saqMarkedCorrect
+            }
+            if (isCorrect == null) continue
+            if (isCorrect) {
+                currentStreak++
+                if (currentStreak > maxStreak) maxStreak = currentStreak
+                totalXp += if (currentStreak >= 5) {
+                    GamificationController.XP_PER_COMBO_CORRECT
+                } else {
+                    GamificationController.XP_PER_CORRECT
+                }
+            } else {
+                currentStreak = 0
+            }
+        }
+        return Triple(currentStreak, maxStreak, totalXp)
     }
 
     fun goToNextQuestion() {
@@ -377,11 +550,40 @@ class ShortMasterController(
         val autoRevisionCap = wrongItems.take(25)
         val activeChapterLabel = if (st.scopeMode == ShortMasterScopeMode.CHAPTER_WISE) st.selectedChapter else null
 
+        var finalComboStreak = 0
+        var finalMaxCombo = 0
+        var finalAnswerXp = 0
+        allItems.forEach { item ->
+            if (item.isCorrect) {
+                finalComboStreak++
+                if (finalComboStreak > finalMaxCombo) finalMaxCombo = finalComboStreak
+                finalAnswerXp += if (finalComboStreak >= 5) {
+                    GamificationController.XP_PER_COMBO_CORRECT
+                } else {
+                    GamificationController.XP_PER_CORRECT
+                }
+            } else {
+                finalComboStreak = 0
+            }
+        }
+
+        val reward = gamificationController?.recordShortMasterTest(
+            subject = resolvedSubject,
+            chapterName = activeChapterLabel,
+            isBossFight = st.challengeKind == ShortMasterChallengeKind.BOSS_FIGHT,
+            totalQuestions = total,
+            correctCount = correctCount,
+            computedXpFromAnswers = finalAnswerXp,
+            maxComboStreak = finalMaxCombo,
+            accuracyPercent = accuracy
+        )
+
         val summary = ShortMasterResultSummary(
             subject = resolvedSubject,
             scopeMode = st.scopeMode,
             chapterName = activeChapterLabel,
             testMode = st.selectedMode,
+            challengeKind = st.challengeKind,
             totalQuestions = total,
             correctCount = correctCount,
             wrongCount = wrongCount,
@@ -389,6 +591,11 @@ class ShortMasterController(
             accuracyPercent = accuracy,
             elapsedSeconds = st.elapsedSeconds,
             autoRevisionQueuedCount = autoRevisionCap.size,
+            earnedXp = reward?.earnedXp ?: finalAnswerXp,
+            maxComboStreak = finalMaxCombo,
+            hitTwoXCombo = reward?.hitTwoXCombo ?: (finalMaxCombo >= 5),
+            bossCrownUnlocked = reward?.bossCrownUnlocked ?: false,
+            bossCrownAlreadyOwned = reward?.bossCrownAlreadyOwned ?: false,
             allItems = allItems,
             wrongItems = wrongItems
         )

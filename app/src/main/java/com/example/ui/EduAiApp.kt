@@ -60,6 +60,7 @@ import com.example.model.AppLockUiState
 import com.example.model.AppTab
 import com.example.model.ChatSection
 import com.example.model.DailyPlannerUiState
+import com.example.model.GamificationUiState
 import com.example.model.PocketBookCategory
 import com.example.model.SpacedRevisionUiState
 import com.example.model.WbbseSubject
@@ -194,6 +195,7 @@ fun EduAiApp(
     val dateStudyChatState by viewModel.dateStudyChatState.collectAsStateWithLifecycle()
     val shortMasterState by viewModel.shortMasterState.collectAsStateWithLifecycle()
     val craftingState by viewModel.craftingState.collectAsStateWithLifecycle()
+    val gamificationState by viewModel.gamificationState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -749,12 +751,15 @@ fun EduAiApp(
                 shortMasterState.isOpen -> {
                     ShortMasterScreen(
                         state = shortMasterState,
+                        gamificationState = gamificationState,
                         onSelectSubject = viewModel::selectShortMasterSubject,
                         onSelectScopeMode = viewModel::selectShortMasterScopeMode,
                         onSelectChapter = viewModel::selectShortMasterChapter,
                         onSelectMode = viewModel::selectShortMasterMode,
                         onSelectCount = viewModel::selectShortMasterCount,
                         onStartTest = viewModel::startShortMasterTest,
+                        onStartQuickWin = viewModel::startShortMasterQuickWin,
+                        onStartBossFight = viewModel::startShortMasterBossFight,
                         onSelectMcqOption = viewModel::selectShortMasterMcqOption,
                         onUpdateSaqAnswer = viewModel::updateShortMasterSaqAnswer,
                         onCheckSaqAnswer = viewModel::checkShortMasterSaqAnswer,
@@ -894,6 +899,7 @@ fun EduAiApp(
                                 topperState = topperState,
                                 plannerState = plannerState,
                                 spacedRevisionState = spacedRevisionState,
+                                gamificationState = gamificationState,
                                 savedPdfCount = pdfState.items.size,
                                 backupStatusMessage = backupStatusMessage,
                                 secretRecoveryKey = recoveryState.secretRecoveryKey,
@@ -1062,6 +1068,7 @@ private fun ActiveScreenHost(
     topperState: TopperUiState,
     plannerState: DailyPlannerUiState,
     spacedRevisionState: SpacedRevisionUiState,
+    gamificationState: GamificationUiState,
     savedPdfCount: Int,
     backupStatusMessage: String?,
     secretRecoveryKey: String,
@@ -1076,6 +1083,7 @@ private fun ActiveScreenHost(
             uiState = uiState,
             plannerState = plannerState,
             spacedRevisionState = spacedRevisionState,
+            gamificationState = gamificationState,
             savedPdfCount = savedPdfCount,
             onToggleMode = viewModel::toggleInferenceMode,
             onSelectSubject = viewModel::selectChatSubject,
