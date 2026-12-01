@@ -282,13 +282,13 @@ private fun SubjectsOverviewList(
                             }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = stringResource(R.string.smart_learning_title),
+                                    text = "স্মার্ট রিডিং ও লার্নিং (৭৭ অধ্যায়)",
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = "সহজ বাংলায় AI টিউটর • বইয়ের ছবি দিয়ে সমাধান • ২ডি ডায়াগ্রাম • ২-মিনিট কুইজ ও মেমোরাইজার",
+                                    text = "রিডিং ও অডিও • ২ডি ডায়াগ্রাম • সহজ পয়েন্ট ও AI ডিপ-ডাইভ • ফেইনম্যান চেক ও কুইক টেস্ট",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -699,13 +699,13 @@ private fun SubjectDetailView(
                             }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "${subject.bengaliName} — স্মার্ট লার্নিং AI টিউটর",
+                                    text = "${subject.bengaliName} — স্মার্ট রিডিং ও লার্নিং",
                                     style = MaterialTheme.typography.titleSmall,
                                     color = OffWhiteText,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    text = "যেকোনো অধ্যায় সহজ বাংলায় গল্পের মতো বোঝো, বইয়ের ছবি দাও বা ২ডি ডায়াগ্রাম তৈরি করো।",
+                                    text = "রিডিং, অডিও, ২ডি ডায়াগ্রাম, স্মার্ট পয়েন্ট, AI ডিপ-ডাইভ, ফেইনম্যান ও কুইক টেস্ট — একসাথে।",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

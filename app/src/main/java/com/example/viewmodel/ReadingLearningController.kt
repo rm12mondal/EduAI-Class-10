@@ -14,6 +14,7 @@ import com.example.data.reading.ReadingScienceMathSstBank
 import com.example.data.reading.ReadingSpeechUnit
 import com.example.model.InferenceMode
 import com.example.model.ReadingChapterContent
+import com.example.model.ReadingChapterTab
 import com.example.model.ReadingDeepDiveItem
 import com.example.model.ReadingLearningUiState
 import com.example.model.ReadingQuickTestResult
@@ -68,13 +69,29 @@ class ReadingLearningController(
     }
 
     fun open() {
+        openForSubject(null)
+    }
+
+    fun openForSubject(subject: WbbseSubject?) {
         audioEngine.stop()
-        _state.update {
-            it.copy(
-                isOpen = true,
-                stage = ReadingStage.SUBJECT_GRID,
-                errorMessage = null
-            )
+        if (subject == null) {
+            _state.update {
+                it.copy(
+                    isOpen = true,
+                    stage = ReadingStage.SUBJECT_GRID,
+                    errorMessage = null
+                )
+            }
+        } else {
+            _state.update {
+                it.copy(
+                    isOpen = true,
+                    selectedSubject = subject,
+                    stage = ReadingStage.CHAPTER_LIST,
+                    errorMessage = null
+                )
+            }
+            selectSubject(subject)
         }
     }
 
@@ -138,9 +155,14 @@ class ReadingLearningController(
             it.copy(
                 selectedChapter = chapter,
                 stage = ReadingStage.READER,
+                activeChapterTab = ReadingChapterTab.READING_AUDIO,
                 showEnglishBengaliTranslation = false,
                 isLoadingDeepDive = false,
                 deepDiveItems = emptyList(),
+                feynmanInputText = "",
+                isEvaluatingFeynman = false,
+                feynmanScoreOutOf10 = null,
+                feynmanFeedbackBn = null,
                 quizItems = emptyList(),
                 mcqAnswers = emptyMap(),
                 saqAnswers = emptyMap(),
@@ -150,6 +172,64 @@ class ReadingLearningController(
                 mathEvaluations = emptyMap(),
                 errorMessage = null
             )
+        }
+    }
+
+    fun selectChapterTab(tab: ReadingChapterTab) {
+        if (tab != ReadingChapterTab.READING_AUDIO) {
+            audioEngine.stop()
+        }
+        _state.update { it.copy(activeChapterTab = tab, errorMessage = null) }
+    }
+
+    fun updateFeynmanInput(text: String) {
+        _state.update { it.copy(feynmanInputText = text, errorMessage = null) }
+    }
+
+    fun submitInlineFeynmanCheck() {
+        val curr = _state.value
+        val chapter = curr.selectedChapter ?: return
+        val input = curr.feynmanInputText.trim()
+        if (input.length < 4) {
+            _state.update {
+                it.copy(errorMessage = "অধ্যায়টি সম্পর্কে অন্তত ১-২ লাইন নিজের ভাষায় লিখে 'যাচাই করো' চাপো।")
+            }
+            return
+        }
+        if (curr.isEvaluatingFeynman) return
+
+        activeTaskJob?.cancel()
+        _state.update { it.copy(isEvaluatingFeynman = true, errorMessage = null) }
+
+        activeTaskJob = scope.launch {
+            try {
+                val (score, feedback) = testService.evaluateInlineFeynmanExplanation(
+                    chapter = chapter,
+                    studentExplanation = input,
+                    inferenceMode = getInferenceMode()
+                )
+                gamificationController.recordExternalQuizSolved(
+                    correctCount = if (score >= 7) 1 else 0,
+                    totalQuestions = 1
+                )
+                _state.update {
+                    it.copy(
+                        isEvaluatingFeynman = false,
+                        feynmanScoreOutOf10 = score,
+                        feynmanFeedbackBn = feedback,
+                        errorMessage = null
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _state.update {
+                    it.copy(
+                        isEvaluatingFeynman = false,
+                        errorMessage = e.localizedMessage ?: "ফেইনম্যান যাচাই করা যায়নি। আবার চেষ্টা করো।"
+                    )
+                }
+            }
         }
     }
 

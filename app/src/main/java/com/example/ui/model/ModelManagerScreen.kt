@@ -5,6 +5,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,17 +26,20 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Cloud
 import androidx.compose.material.icons.rounded.DeveloperBoard
 import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.FileUpload
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Science
-import androidx.compose.material.icons.rounded.Backup
-import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Visibility
@@ -65,6 +69,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -169,6 +174,7 @@ fun ModelManagerScreen(
 
     val ggufState = uiState.ggufState
     val isOnlineMode = uiState.inferenceMode == InferenceMode.ONLINE
+    var showAdvancedGguf by rememberSaveable { mutableStateOf(false) }
 
     Box(
         modifier = modifier
@@ -201,7 +207,7 @@ fun ModelManagerScreen(
                     ) {
                         Text(
                             text = if (branding.isRebrandedOrDisguised) {
-                                "${branding.effectiveTitle} • সেটিংস"
+                                "${branding.effectiveTitle} • স্মার্ট সেটিংস"
                             } else {
                                 stringResource(R.string.model_title)
                             },
@@ -217,47 +223,13 @@ fun ModelManagerScreen(
                             } else {
                                 stringResource(R.string.model_subtitle)
                             },
-                            style = MaterialTheme.typography.bodySmall.copy(fontFamily = MonoFontFamily),
+                            style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
-            }
-
-            // A. Home Screen Launcher Icon & Name Disguise (5 Activity-Alias Presets)
-            item(key = "settings_launcher_disguise_item") {
-                LauncherDisguiseSettingsCard(
-                    brandingState = brandingState,
-                    onSelectPreset = onSelectLauncherDisguise,
-                    onDismissStatus = onDismissBrandingStatus
-                )
-            }
-
-            // B. Complete In-App Logo & Name Replacement (Gallery Logo + Custom App Title)
-            item(key = "settings_full_rebranding_item") {
-                FullAppRebrandingSettingsCard(
-                    brandingState = brandingState,
-                    onPrepareSystemPicker = onPrepareSystemPicker,
-                    onPickCustomLogoUri = onPickCustomLogoUri,
-                    onResetCustomLogo = onResetCustomLogo,
-                    onSaveCustomAppTitle = onSaveCustomAppTitle,
-                    onResetCustomAppTitle = onResetCustomAppTitle
-                )
-            }
-
-            // C. Strict App Lock Security (4-Digit PIN + Fingerprint / Face Biometric)
-            item(key = "settings_app_lock_item") {
-                AppLockSecuritySettingsCard(
-                    lockState = appLockState,
-                    onEnableOrUpdatePin = onEnableOrUpdateAppLockPin,
-                    onEnableExistingPin = onEnableExistingAppLock,
-                    onDisableWithPinVerify = onDisableAppLockWithPinVerify,
-                    onToggleBiometric = onToggleBiometricUnlock,
-                    onTestLockNow = onTestLockNow,
-                    onDismissStatus = onDismissAppLockStatus
-                )
             }
 
             // Status Notification Banner
@@ -295,262 +267,54 @@ fun ModelManagerScreen(
                 }
             }
 
-            // 1. Target GGUF Model Status & File Actions Card
-            item {
+            // 1. Hybrid Switch + Multi-Provider API Key + Live Online AI Model Details Card
+            item(key = "online_ai_setup_and_details_card") {
                 Card(
                     shape = RoundedCornerShape(20.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    border = BorderStroke(1.dp, OnlineCobalt.copy(alpha = 0.38f))
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Memory,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(26.dp)
-                            )
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = GgufFileInspector.TARGET_MODEL_FILENAME,
-                                    style = MaterialTheme.typography.titleSmall.copy(fontFamily = MonoFontFamily),
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = "Quantization: Q4_K_M • আনুমানিক সাইজ ~808 MB",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            ModelStatusChip(status = ggufState.status)
-                        }
-
-                        if (ggufState.isImporting) {
-                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                LinearProgressIndicator(
-                                    progress = { ggufState.importProgress.coerceIn(0f, 1f) },
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                                Text(
-                                    text = "ইম্পোর্ট চলছে: ${(ggufState.importProgress * 100).roundToInt()}%",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                        }
-
-                        Button(
-                            onClick = {
-                                onPrepareSystemPicker()
-                                openDocumentLauncher.launch(arrayOf("*/*"))
-                            },
-                            enabled = !ggufState.isImporting,
-                            shape = RoundedCornerShape(14.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .minimumInteractiveComponentSize()
-                                .testTag("import_gguf_button")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.FileUpload,
-                                contentDescription = null,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(R.string.model_import_button))
-                        }
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            FilledTonalButton(
-                                onClick = onScanModels,
-                                enabled = !ggufState.isImporting,
-                                shape = RoundedCornerShape(12.dp),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .minimumInteractiveComponentSize()
-                                    .testTag("scan_gguf_button")
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Refresh,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = stringResource(R.string.model_scan_button),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-
-                            OutlinedButton(
-                                onClick = onCreateDiagnosticGguf,
-                                enabled = !ggufState.isImporting,
-                                shape = RoundedCornerShape(12.dp),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .minimumInteractiveComponentSize()
-                                    .testTag("create_diagnostic_gguf_button")
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Science,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = stringResource(R.string.model_test_gguf_button),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-
-                        Surface(
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(10.dp),
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.FolderOpen,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                    Text(
-                                        text = "লোকাল মডেল ফোল্ডার (Zero-Permission App Storage)",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                }
-                                Text(
-                                    text = "Internal: ${ggufState.internalModelsDirPath}\nExternal: ${ggufState.externalModelsDirPath}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Text(
-                                    text = if (ggufState.isNativeLlamaEngineBundled) {
-                                        "Native JNI Runtime (libllama_jni.so): Active"
-                                    } else {
-                                        "Runtime: GGUF Binary Inspector + WBBSE RAG Engine (JNI bridge ready for libllama_jni.so)"
-                                    },
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            // 2. Active GGUF Binary Header Inspector Card
-            ggufState.activeMetadata?.let { meta ->
-                item {
-                    GgufBinaryInspectorCard(
-                        metadata = meta,
-                        onUnload = onUnloadModel
-                    )
-                }
-            }
-
-            // 3. Discovered Local .gguf Files
-            if (ggufState.discoveredFiles.isNotEmpty()) {
-                item {
-                    Text(
-                        text = "পাওয়া গেছে (${ggufState.discoveredFiles.size}টি .gguf ফাইল)",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                }
-
-                items(ggufState.discoveredFiles, key = { it.absolutePath }) { file ->
-                    DiscoveredModelRow(
-                        file = file,
-                        onLoad = { onLoadModel(file.absolutePath) },
-                        onDelete = { onDeleteModel(file.absolutePath) }
-                    )
-                }
-            }
-
-            // 4. Voice & Speech Settings Card (Bengali bn-IN & English en-US TTS)
-            item {
-                VoiceSpeechSettingsCard(
-                    ttsState = uiState.ttsState,
-                    voiceSettings = uiState.ttsVoiceSettings,
-                    onUpdateSettings = onUpdateTtsVoiceSettings,
-                    onTestVoice = onTestTtsVoice,
-                    onRefreshVoices = onRefreshTtsVoices
-                )
-            }
-
-            // 5. Hybrid Mode & Llama Inference Parameters
-            item {
-                Card(
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Tune,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.secondary
-                            )
-                            Text(
-                                text = stringResource(R.string.model_settings_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = "হাইব্রিড মোড (অফলাইন ↔ অনলাইন)",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.SemiBold
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Cloud,
+                                    contentDescription = null,
+                                    tint = OnlineCobalt,
+                                    modifier = Modifier.size(22.dp)
                                 )
-                                Text(
-                                    text = if (isOnlineMode) {
-                                        if (onlineAiConfig.hasActiveApiKey) {
-                                            "অনলাইন AI সক্রিয় • ${onlineAiConfig.activeProviderBadge}"
+                                Column {
+                                    Text(
+                                        text = "হাইব্রিড ও অনলাইন AI সেটিংস",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = if (isOnlineMode) {
+                                            if (onlineAiConfig.hasActiveApiKey) {
+                                                "অনলাইন AI সক্রিয় • ${onlineAiConfig.activeProviderBadge}"
+                                            } else {
+                                                "অনলাইন মোড চালু • নিচে API Key সেভ করো"
+                                            }
                                         } else {
-                                            "অনলাইন মোড চালু • নিচে API Key সেভ করো"
-                                        }
-                                    } else {
-                                        "সম্পূর্ণ অফলাইন WBBSE + Llama-3.2 GGUF মোড সক্রিয়"
-                                    },
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                                            "সম্পূর্ণ অফলাইন WBBSE + GGUF মোড সক্রিয়"
+                                        },
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                             }
                             Switch(
                                 checked = isOnlineMode,
@@ -583,7 +347,7 @@ fun ModelManagerScreen(
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Text(
-                                    text = "অনলাইন AI প্রোভাইডার ও API Key সেটআপ",
+                                    text = "অনলাইন AI প্রোভাইডার ও API Key (অটো-ডিটেক্ট)",
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface
@@ -782,51 +546,395 @@ fun ModelManagerScreen(
                                 }
                             }
 
+                            // Real-Time Online AI Model Info Card right below API Key box
+                            OnlineAiModelInfoCard(
+                                onlineAiConfig = onlineAiConfig,
+                                isOnlineMode = isOnlineMode,
+                                isDeviceOnline = uiState.isDeviceOnline
+                            )
+
                             Text(
                                 text = "🔒 WBBSE স্টাডি-অনলি গার্ডরেল সক্রিয়: শুধুমাত্র মাধ্যমিক সিলেবাস, পাঠ্যবই ও খাতা যাচাইয়ের উত্তর দেবে। API Key কেবল তোমার ফোনেই সুরক্ষিত থাকে।",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-
-                        val cfg = uiState.llamaConfig
-                        SliderSettingRow(
-                            label = "Context Window (n_ctx)",
-                            valueText = "${cfg.contextLength} tokens",
-                            value = cfg.contextLength.toFloat(),
-                            valueRange = 512f..4096f,
-                            steps = 6,
-                            onValueChange = {
-                                val snapped = ((it / 512f).roundToInt() * 512).coerceIn(512, 4096)
-                                onUpdateLlamaConfig(cfg.copy(contextLength = snapped))
-                            }
-                        )
-
-                        SliderSettingRow(
-                            label = "Temperature",
-                            valueText = String.format(Locale.US, "%.2f", cfg.temperature),
-                            value = cfg.temperature,
-                            valueRange = 0.1f..1.0f,
-                            steps = 8,
-                            onValueChange = {
-                                onUpdateLlamaConfig(cfg.copy(temperature = it))
-                            }
-                        )
-
-                        SliderSettingRow(
-                            label = "CPU Threads (n_threads)",
-                            valueText = "${cfg.cpuThreads} cores",
-                            value = cfg.cpuThreads.toFloat(),
-                            valueRange = 1f..8f,
-                            steps = 6,
-                            onValueChange = {
-                                onUpdateLlamaConfig(cfg.copy(cpuThreads = it.roundToInt().coerceIn(1, 8)))
-                            }
-                        )
                     }
                 }
+            }
+
+            // 2. Offline Model Info Card ("অফলাইন মডেলের বিস্তারিত তথ্য")
+            item(key = "offline_model_info_card") {
+                val activeMeta = ggufState.activeMetadata
+                Card(
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.dp, SageOffline.copy(alpha = 0.40f)),
+                    modifier = Modifier.testTag("offline_model_info_card")
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Memory,
+                                contentDescription = null,
+                                tint = SageOffline,
+                                modifier = Modifier.size(24.dp)
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "অফলাইন মডেলের বিস্তারিত তথ্য",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = "Offline Model Info • ইন্টারনেট ছাড়াই ১০০% লোকাল",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            ModelStatusChip(status = ggufState.status)
+                        }
+
+                        Surface(
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                            shape = RoundedCornerShape(14.dp),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                ModelSpecRow(
+                                    label = "সক্রিয় মডেল",
+                                    value = activeMeta?.fileName ?: "বিল্ট-ইন WBBSE অফলাইন স্টাডি ইঞ্জিন"
+                                )
+                                ModelSpecRow(
+                                    label = "ফরম্যাট ও কোয়ান্টাইজেশন",
+                                    value = activeMeta?.quantizationHint?.ifBlank { null } ?: "GGUF - INT4 / Q4_K_M"
+                                )
+                                ModelSpecRow(
+                                    label = "ফাইল সাইজ",
+                                    value = activeMeta?.let { formatByteSize(it.fileSizeBytes) }
+                                        ?: "~৩০ MB (হালকা বিল্ট-ইন • ১–২ GB GGUF সাপোর্ট)"
+                                )
+                                ModelSpecRow(
+                                    label = "টোকেন লিমিট",
+                                    value = "${formatContextTokens(uiState.llamaConfig.contextLength)} Tokens Context Window"
+                                )
+                                ModelSpecRow(
+                                    label = "সাপোর্টেড ভাষা",
+                                    value = "বাংলা ও ইংরেজি — ১০০% অফলাইন"
+                                )
+                            }
+                        }
+
+                        if (ggufState.isImporting) {
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                LinearProgressIndicator(
+                                    progress = { ggufState.importProgress.coerceIn(0f, 1f) },
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                Text(
+                                    text = "ইম্পোর্ট চলছে: ${(ggufState.importProgress * 100).roundToInt()}%",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+
+                        Button(
+                            onClick = {
+                                onPrepareSystemPicker()
+                                openDocumentLauncher.launch(arrayOf("*/*"))
+                            },
+                            enabled = !ggufState.isImporting,
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .minimumInteractiveComponentSize()
+                                .testTag("import_gguf_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.FileUpload,
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(stringResource(R.string.model_import_button))
+                        }
+                    }
+                }
+            }
+
+            // 3. Collapsible "অ্যাডভান্সড GGUF সেটিংস" (Collapsed by default)
+            item(key = "advanced_gguf_collapsible_card") {
+                Card(
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { showAdvancedGguf = !showAdvancedGguf }
+                                .minimumInteractiveComponentSize()
+                                .testTag("advanced_gguf_settings_toggle"),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Tune,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.secondary,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                                Column {
+                                    Text(
+                                        text = "অ্যাডভান্সড GGUF সেটিংস",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = "ফোল্ডার স্ক্যান, GGUF চেক, বাইনারি ইন্সপেক্টর ও ইনফারেন্স স্লাইডার",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                            Icon(
+                                imageVector = if (showAdvancedGguf) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                                contentDescription = if (showAdvancedGguf) "বন্ধ করো" else "খোলো",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+
+                        AnimatedVisibility(visible = showAdvancedGguf) {
+                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    FilledTonalButton(
+                                        onClick = onScanModels,
+                                        enabled = !ggufState.isImporting,
+                                        shape = RoundedCornerShape(12.dp),
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .minimumInteractiveComponentSize()
+                                            .testTag("scan_gguf_button")
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Refresh,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text(
+                                            text = stringResource(R.string.model_scan_button),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+
+                                    OutlinedButton(
+                                        onClick = onCreateDiagnosticGguf,
+                                        enabled = !ggufState.isImporting,
+                                        shape = RoundedCornerShape(12.dp),
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .minimumInteractiveComponentSize()
+                                            .testTag("create_diagnostic_gguf_button")
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Science,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text(
+                                            text = stringResource(R.string.model_test_gguf_button),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+
+                                Surface(
+                                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(10.dp),
+                                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Outlined.FolderOpen,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                            Text(
+                                                text = "লোকাল মডেল ফোল্ডার (Target: ${GgufFileInspector.TARGET_MODEL_FILENAME})",
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
+                                        Text(
+                                            text = "Internal: ${ggufState.internalModelsDirPath}\nExternal: ${ggufState.externalModelsDirPath}",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        Text(
+                                            text = if (ggufState.isNativeLlamaEngineBundled) {
+                                                "Native JNI Runtime (libllama_jni.so): Active"
+                                            } else {
+                                                "Runtime: GGUF Binary Inspector + WBBSE RAG Engine (JNI bridge ready)"
+                                            },
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                }
+
+                                ggufState.activeMetadata?.let { meta ->
+                                    GgufBinaryInspectorCard(
+                                        metadata = meta,
+                                        onUnload = onUnloadModel
+                                    )
+                                }
+
+                                if (ggufState.discoveredFiles.isNotEmpty()) {
+                                    Text(
+                                        text = "পাওয়া গেছে (${ggufState.discoveredFiles.size}টি .gguf ফাইল)",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        ggufState.discoveredFiles.forEach { file ->
+                                            DiscoveredModelRow(
+                                                file = file,
+                                                onLoad = { onLoadModel(file.absolutePath) },
+                                                onDelete = { onDeleteModel(file.absolutePath) }
+                                            )
+                                        }
+                                    }
+                                }
+
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+                                val cfg = uiState.llamaConfig
+                                SliderSettingRow(
+                                    label = "Context Window (n_ctx)",
+                                    valueText = "${cfg.contextLength} tokens",
+                                    value = cfg.contextLength.toFloat(),
+                                    valueRange = 512f..4096f,
+                                    steps = 6,
+                                    onValueChange = {
+                                        val snapped = ((it / 512f).roundToInt() * 512).coerceIn(512, 4096)
+                                        onUpdateLlamaConfig(cfg.copy(contextLength = snapped))
+                                    }
+                                )
+
+                                SliderSettingRow(
+                                    label = "Temperature",
+                                    valueText = String.format(Locale.US, "%.2f", cfg.temperature),
+                                    value = cfg.temperature,
+                                    valueRange = 0.1f..1.0f,
+                                    steps = 8,
+                                    onValueChange = {
+                                        onUpdateLlamaConfig(cfg.copy(temperature = it))
+                                    }
+                                )
+
+                                SliderSettingRow(
+                                    label = "CPU Threads (n_threads)",
+                                    valueText = "${cfg.cpuThreads} cores",
+                                    value = cfg.cpuThreads.toFloat(),
+                                    valueRange = 1f..8f,
+                                    steps = 6,
+                                    onValueChange = {
+                                        onUpdateLlamaConfig(cfg.copy(cpuThreads = it.roundToInt().coerceIn(1, 8)))
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 4. Voice & Speech Settings Card (Bengali bn-IN & English en-US TTS)
+            item(key = "voice_speech_settings_card") {
+                VoiceSpeechSettingsCard(
+                    ttsState = uiState.ttsState,
+                    voiceSettings = uiState.ttsVoiceSettings,
+                    onUpdateSettings = onUpdateTtsVoiceSettings,
+                    onTestVoice = onTestTtsVoice,
+                    onRefreshVoices = onRefreshTtsVoices
+                )
+            }
+
+            // 5. Strict App Lock Security (4-Digit PIN + Fingerprint / Face Biometric)
+            item(key = "settings_app_lock_item") {
+                AppLockSecuritySettingsCard(
+                    lockState = appLockState,
+                    onEnableOrUpdatePin = onEnableOrUpdateAppLockPin,
+                    onEnableExistingPin = onEnableExistingAppLock,
+                    onDisableWithPinVerify = onDisableAppLockWithPinVerify,
+                    onToggleBiometric = onToggleBiometricUnlock,
+                    onTestLockNow = onTestLockNow,
+                    onDismissStatus = onDismissAppLockStatus
+                )
+            }
+
+            // 6. Home Screen Launcher Icon & Name Disguise (5 Activity-Alias Presets)
+            item(key = "settings_launcher_disguise_item") {
+                LauncherDisguiseSettingsCard(
+                    brandingState = brandingState,
+                    onSelectPreset = onSelectLauncherDisguise,
+                    onDismissStatus = onDismissBrandingStatus
+                )
+            }
+
+            // 7. Complete In-App Logo & Name Replacement (Gallery Logo + Custom App Title)
+            item(key = "settings_full_rebranding_item") {
+                FullAppRebrandingSettingsCard(
+                    brandingState = brandingState,
+                    onPrepareSystemPicker = onPrepareSystemPicker,
+                    onPickCustomLogoUri = onPickCustomLogoUri,
+                    onResetCustomLogo = onResetCustomLogo,
+                    onSaveCustomAppTitle = onSaveCustomAppTitle,
+                    onResetCustomAppTitle = onResetCustomAppTitle
+                )
             }
 
             // 5. Local Room Storage Summary & Maintenance
@@ -1302,3 +1410,110 @@ private fun formatByteSize(bytes: Long): String {
         else -> "$bytes B"
     }
 }
+
+private fun formatContextTokens(tokens: Int): String {
+    return String.format(Locale.US, "%,d", tokens)
+}
+
+@Composable
+private fun OnlineAiModelInfoCard(
+    onlineAiConfig: OnlineAiConfigState,
+    isOnlineMode: Boolean,
+    isDeviceOnline: Boolean
+) {
+    val provider = onlineAiConfig.activeProvider
+    val resolvedModel = onlineAiConfig.activeModelId
+    val providerTitle = when (provider) {
+        OnlineAiProvider.GEMINI -> "Google Gemini • $resolvedModel"
+        OnlineAiProvider.OPENAI -> "OpenAI ChatGPT • $resolvedModel"
+        OnlineAiProvider.CLAUDE -> "Anthropic Claude • $resolvedModel"
+    }
+    val tokenLimitText = when (provider) {
+        OnlineAiProvider.GEMINI -> "ইনপুট: ১০ লক্ষ+ (1M) টোকেন • আউটপুট: ৬৫,৫৩৬ টোকেন"
+        OnlineAiProvider.OPENAI -> "ইনপুট: ১,২৮,০০০ টোকেন • আউটপুট: ১৬,৩৮৪ টোকেন"
+        OnlineAiProvider.CLAUDE -> "ইনপুট: ২,০০,০০০ টোকেন • আউটপুট: ৮,১৯২ টোকেন"
+    }
+    val dailyQuotaText = when (provider) {
+        OnlineAiProvider.GEMINI -> "~২৫০–১,৫০০ রিকোয়েস্ট/দিন (ফ্রি টিয়ার)"
+        OnlineAiProvider.OPENAI -> "OpenAI API ক্রেডিট / টিয়ার অনুযায়ী"
+        OnlineAiProvider.CLAUDE -> "Anthropic API ক্রেডিট / টিয়ার অনুযায়ী"
+    }
+    val statusText = when {
+        !onlineAiConfig.hasActiveApiKey -> "API Key সেট করা নেই"
+        !isDeviceOnline -> "ইন্টারনেট সংযোগ বিচ্ছিন্ন"
+        isOnlineMode -> "সংযুক্ত ও সক্রিয় ✓"
+        else -> "API Key প্রস্তুত (অফলাইন মোডে আছে)"
+    }
+    val statusColor = when {
+        onlineAiConfig.hasActiveApiKey && isDeviceOnline && isOnlineMode -> SageOffline
+        onlineAiConfig.hasActiveApiKey -> OnlineCobalt
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+
+    Surface(
+        color = OnlineCobalt.copy(alpha = 0.08f),
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(1.dp, OnlineCobalt.copy(alpha = 0.30f)),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("online_ai_model_info_card")
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = "অনলাইন AI মডেলের বিস্তারিত তথ্য",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = OnlineCobalt
+                )
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = statusColor.copy(alpha = 0.16f)
+                ) {
+                    Text(
+                        text = statusText,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = statusColor,
+                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
+                    )
+                }
+            }
+            ModelSpecRow(label = "প্রোভাইডার ও মডেল", value = providerTitle)
+            ModelSpecRow(label = "টোকেন লিমিট", value = tokenLimitText)
+            ModelSpecRow(label = "দৈনিক লিমিট / কোটা", value = dailyQuotaText)
+            ModelSpecRow(label = "সক্ষমতা", value = "বাংলা, ইংরেজি • টেক্সট + খাতার ছবি Vision")
+        }
+    }
+}
+
+@Composable
+private fun ModelSpecRow(
+    label: String,
+    value: String
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(1.dp)
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+    }
+}
+

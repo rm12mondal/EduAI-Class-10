@@ -167,6 +167,11 @@ enum class ReadingStage {
     TEST_RESULT
 }
 
+enum class ReadingChapterTab(val labelBn: String) {
+    READING_AUDIO("রিডিং ও অডিও"),
+    SMART_LEARNING_FEYNMAN("স্মার্ট লার্নিং ও ফেইনম্যান")
+}
+
 @Immutable
 data class ReadingLearningUiState(
     val isOpen: Boolean = false,
@@ -174,11 +179,17 @@ data class ReadingLearningUiState(
     val selectedSubject: WbbseSubject? = null,
     val chaptersForSubject: List<ReadingChapterContent> = emptyList(),
     val selectedChapter: ReadingChapterContent? = null,
+    val activeChapterTab: ReadingChapterTab = ReadingChapterTab.READING_AUDIO,
     val showEnglishBengaliTranslation: Boolean = false,
     val audioState: ReadingAudioState = ReadingAudioState(),
     // Online AI Deep Dive State ("AI দিয়ে আরও বিস্তারিত পড়ো")
     val isLoadingDeepDive: Boolean = false,
     val deepDiveItems: List<ReadingDeepDiveItem> = emptyList(),
+    // Inline Feynman Check State ("AI-কে পড়া বোঝাও") inside Tab 2
+    val feynmanInputText: String = "",
+    val isEvaluatingFeynman: Boolean = false,
+    val feynmanScoreOutOf10: Int? = null,
+    val feynmanFeedbackBn: String? = null,
     // Non-Math Quick Test State
     val isPreparingQuiz: Boolean = false,
     val quizSourceLabel: String = "অফলাইন অধ্যায়ভিত্তিক কুইজ",

@@ -7,11 +7,11 @@
     <string name="disguise_label_vault">Personal Vault</string>
 
     <!-- Navigation -->
-    <string name="nav_chat">চ্যাট</string>
+    <string name="nav_chat">হোম</string>
     <string name="nav_subjects">৭টি বিষয়</string>
     <string name="nav_exams">পরীক্ষা</string>
     <string name="nav_topper">টপার</string>
-    <string name="nav_model">মডেল</string>
+    <string name="nav_model">সেটিংস</string>
 
     <!-- Hybrid Mode -->
     <string name="mode_offline">অফলাইন</string>
@@ -56,8 +56,8 @@
     <string name="exams_tab_progress">ফলাফল ও প্রগ্রেস</string>
 
     <!-- Model & Files -->
-    <string name="model_title">অফলাইন Llama মডেল ও ফাইল</string>
-    <string name="model_subtitle">Llama-3.2-1B-Instruct.Q4_K_M.gguf হ্যান্ডলিং</string>
+    <string name="model_title">স্মার্ট সেটিংস</string>
+    <string name="model_subtitle">অফলাইন ও অনলাইন AI মডেল ডিটেইলস • ভয়েস ও সিকিউরিটি</string>
     <string name="model_import_button">GGUF ফাইল নির্বাচন করুন</string>
     <string name="model_scan_button">স্ক্যান ফোল্ডার</string>
     <string name="model_test_gguf_button">GGUF চেক</string>
@@ -90,8 +90,8 @@
     <string name="exam_chat_placeholder">প্রশ্ন লেখো, “নরমাল টেস্ট” বা “মাধ্যমিক টেস্ট” বলো, অথবা খাতার ছবি দাও…</string>
 
     <!-- Smart Learning AI Tutor -->
-    <string name="smart_learning_title">স্মার্ট লার্নিং (Smart Learning)</string>
-    <string name="smart_learning_short">স্মার্ট লার্নিং</string>
+    <string name="smart_learning_title">স্মার্ট রিডিং ও লার্নিং</string>
+    <string name="smart_learning_short">স্মার্ট রিডিং</string>
     <string name="smart_learning_camera_btn">ক্যামেরায় ছবি তুলুন</string>
     <string name="smart_learning_gallery_btn">গ্যালারি থেকে ছবি দিন</string>
     <string name="smart_learning_visual_btn">ছবি তৈরি করে বুঝিয়ে দাও</string>

@@ -743,13 +743,13 @@ private fun DHubPopupMenuCard(
                     )
                 }
 
-                // 1. রিডিং লার্নিং (Reading Learning) (with ? guide button)
+                // 1. স্মার্ট রিডিং ও লার্নিং (Unified Reading + Audio + 2D Diagram + Smart Learning + Feynman)
                 item(key = "hub_card_reading_learning") {
                     DHubFeaturedGradientCard(
-                        pixelIcon = PixelToolIcon.SUBJECTS_LIBRARY,
-                        title = "রিডিং লার্নিং (Reading Learning)",
-                        subtitle = "গল্প, কবিতা, অনুবাদ ও অঙ্ক পড়ে-শুনে অধ্যায় শেষেই কুইক টেস্ট",
-                        badgeText = "অডিও",
+                        pixelIcon = PixelToolIcon.SMART_LEARNING,
+                        title = "স্মার্ট রিডিং ও লার্নিং",
+                        subtitle = "রিডিং, অডিও, ২ডি ডায়াগ্রাম, সহজ ব্যাখ্যা, ফেইনম্যান ও কুইক টেস্ট",
+                        badgeText = "ইউনিফায়েড",
                         badgeColor = Color(0xFF38BDF8),
                         gradientColors = listOf(
                             Color(0xFF0F172A),
@@ -1365,17 +1365,6 @@ private fun DHubPopupMenuCard(
                     )
                 }
 
-                item(key = "hub_shortcut_smart_learning") {
-                    DHubShortcutRow(
-                        pixelIcon = PixelToolIcon.SMART_LEARNING,
-                        tint = RoyalBlueStudy,
-                        title = "স্মার্ট লার্নিং ও ৭টি বিষয়",
-                        subtitle = "AI টিউটর ও ১০৩ অধ্যায়ের সম্পূর্ণ সিলেবাস",
-                        tag = "d_hub_shortcut_smart_learning",
-                        onClick = onShortcutSmartLearning
-                    )
-                }
-
                 item(key = "hub_shortcut_grammar_lab") {
                     DHubShortcutRow(
                         pixelIcon = PixelToolIcon.GRAMMAR_LAB,
@@ -1402,8 +1391,8 @@ private fun DHubPopupMenuCard(
                     DHubShortcutRow(
                         pixelIcon = PixelToolIcon.MODEL_HUB_SETTINGS,
                         tint = EmeraldGreenProgress,
-                        title = "অফলাইন মডেল ও সেটিংস",
-                        subtitle = "GGUF Llama মডেল, API Key, ভয়েস ও প্রোগ্রেস ব্যাকআপ",
+                        title = "স্মার্ট সেটিংস",
+                        subtitle = "অফলাইন GGUF ও অনলাইন AI মডেল ডিটেইলস, ভয়েস ও অ্যাপ লক",
                         tag = "d_hub_shortcut_settings",
                         helpGuide = FeatureHelpGuides.OFFLINE_MODEL_SETTINGS,
                         onClick = onShortcutSettings

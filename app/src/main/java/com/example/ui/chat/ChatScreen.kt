@@ -3,11 +3,17 @@ package com.example.ui.chat
 import android.Manifest
 import android.content.pm.PackageManager
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -18,6 +24,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -43,6 +50,7 @@ import androidx.compose.material.icons.rounded.AddAPhoto
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.AutoGraph
 import androidx.compose.material.icons.rounded.CameraAlt
+import androidx.compose.material.icons.rounded.ChatBubble
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Cloud
 import androidx.compose.material.icons.rounded.Key
@@ -55,6 +63,7 @@ import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.PictureAsPdf
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.StopCircle
+import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.Whatshot
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -186,6 +195,7 @@ fun ChatScreen(
     modifier: Modifier = Modifier
 ) {
     var inputText by rememberSaveable { mutableStateOf("") }
+    var isPopupChatOpen by rememberSaveable { mutableStateOf(false) }
     var showPhotoSourceDialog by remember { mutableStateOf(false) }
     var tempCameraUri by remember { mutableStateOf<Uri?>(null) }
     var zoomedDiagramPath by remember { mutableStateOf<String?>(null) }
@@ -193,7 +203,14 @@ fun ChatScreen(
     LaunchedEffect(voiceInjectedText) {
         if (!voiceInjectedText.isNullOrBlank()) {
             inputText = if (inputText.isBlank()) voiceInjectedText else "$inputText $voiceInjectedText"
+            isPopupChatOpen = true
             onConsumeVoiceInjectedText()
+        }
+    }
+
+    LaunchedEffect(uiState.streamingDraft != null) {
+        if (uiState.streamingDraft != null) {
+            isPopupChatOpen = true
         }
     }
 
@@ -266,19 +283,23 @@ fun ChatScreen(
         }
     }
 
-    Column(
+    Box(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .imePadding()
     ) {
-        // 1. Header with EduAI branding + Daily Plan pill + Smart Learning launcher + Offline/Online Hybrid Toggle Switch
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
+        // 1. Header with EduAI branding + Daily Plan pill + Smart Reading + Compact Popup Chat Icon + Hybrid Toggle
         HybridChatHeader(
             uiState = uiState,
             onlineAiConfig = onlineAiConfig,
             streakDays = maxOf(plannerState.streak.currentStreak, gamificationState.streakDays),
             onToggleMode = onToggleMode,
-            onClearChat = onClearChat,
+            onOpenPopupChat = { isPopupChatOpen = true },
             onOpenModelHub = onOpenModelHub,
             onOpenSmartLearning = { onOpenSmartLearning(uiState.selectedChatSubject) },
             onOpenPlannerSheet = onOpenPlannerSheet
@@ -378,119 +399,98 @@ fun ChatScreen(
             thickness = 1.dp
         )
 
-        // 3. Chat Conversation Area or Welcome Empty State
+        // 3. Clean, Uncluttered Home Dashboard (No inline bottom chat composer)
         Box(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth(),
             contentAlignment = Alignment.TopCenter
         ) {
-            if (uiState.chatMessages.isEmpty() && uiState.streamingDraft == null) {
-                ChatWelcomeState(
-                    selectedSubject = uiState.selectedChatSubject,
-                    inferenceMode = uiState.inferenceMode,
-                    plannerState = plannerState,
-                    scorePredictor = uiState.scorePredictor,
-                    spacedRevisionState = spacedRevisionState,
-                    savedPdfCount = savedPdfCount,
-                    onSelectDailyHours = onSelectDailyHours,
-                    onToggleDailyTask = onToggleDailyTask,
-                    onLaunchDailyTask = onLaunchDailyTask,
-                    onMarkRevisionDone = onMarkRevisionDone,
-                    onFocusWeakSubject = onFocusWeakSubject,
-                    onOpenBrahmastram = onOpenBrahmastram,
-                    onOpenPocketBook = onOpenPocketBook,
-                    onOpenSavedPdfs = onOpenSavedPdfs,
-                    onOpenFeynmanMode = onOpenFeynmanMode,
-                    onOpenBoardExaminer = onOpenBoardExaminer,
-                    onOpenShortMaster = onOpenShortMaster,
-                    onQuickPromptClick = { prompt ->
-                        onSendQuestion(prompt)
-                    },
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .widthIn(max = 680.dp)
-                )
-            } else {
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .widthIn(max = 680.dp)
-                        .testTag("chat_messages_list"),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    items(
-                        items = uiState.chatMessages,
-                        key = { it.id }
-                    ) { message ->
-                        ChatBubbleItem(
-                            message = message,
-                            isSpeaking = uiState.ttsState.speakingMessageId == message.id,
-                            onToggleSpeak = {
-                                onToggleSpeakMessage(message.id, message.content)
-                            },
-                            onCopyClick = {
-                                clipboard.setText(AnnotatedString(message.content))
-                                onShowToast(copiedToastMsg)
-                            },
-                            onExportPdf = {
-                                val subjName = WbbseSubject.fromId(message.subjectId)?.bengaliName ?: "EduAI"
-                                onExportPdf(
-                                    "${subjName}_চ্যাট_উত্তর_${message.id}",
-                                    "$subjName — AI টিউটর উত্তর",
-                                    message.sourceLabel,
-                                    message.content
-                                )
-                            },
-                            onZoomDiagram = { path -> zoomedDiagramPath = path }
-                        )
-                    }
-
-                    uiState.streamingDraft?.let { draft ->
-                        item(key = "streaming_draft") {
-                            StreamingBubbleItem(draft = draft)
-                        }
-                    }
-                }
-            }
+            ChatWelcomeState(
+                selectedSubject = uiState.selectedChatSubject,
+                inferenceMode = uiState.inferenceMode,
+                plannerState = plannerState,
+                scorePredictor = uiState.scorePredictor,
+                spacedRevisionState = spacedRevisionState,
+                savedPdfCount = savedPdfCount,
+                onSelectDailyHours = onSelectDailyHours,
+                onToggleDailyTask = onToggleDailyTask,
+                onLaunchDailyTask = onLaunchDailyTask,
+                onMarkRevisionDone = onMarkRevisionDone,
+                onFocusWeakSubject = onFocusWeakSubject,
+                onOpenBrahmastram = onOpenBrahmastram,
+                onOpenPocketBook = onOpenPocketBook,
+                onOpenSavedPdfs = onOpenSavedPdfs,
+                onOpenFeynmanMode = onOpenFeynmanMode,
+                onOpenBoardExaminer = onOpenBoardExaminer,
+                onOpenShortMaster = onOpenShortMaster,
+                onQuickPromptClick = { prompt ->
+                    isPopupChatOpen = true
+                    onSendQuestion(prompt)
+                },
+                modifier = Modifier
+                    .fillMaxSize()
+                    .widthIn(max = 680.dp)
+            )
         }
+    }
 
-        // 4. Message Composer Bar with Direct Camera, Gallery, Mic, Smart Answer & AI Visual Diagram
-        ChatComposerBar(
-            value = inputText,
-            onValueChange = { inputText = it },
-            selectedSubject = uiState.selectedChatSubject,
-            pendingPhoto = uiState.pendingChatPhoto,
-            smartToThePoint = uiState.chatSmartToThePoint,
-            visualMode = uiState.chatVisualMode,
-            translateMode = uiState.chatTranslateMode,
-            targetMarks = uiState.chatTargetMarks,
-            isGenerating = uiState.isGenerating,
+    // 4. Compact Popup Study Chat Sheet (Triggered by 💬 icon, voice, or starter prompts)
+    BackHandler(enabled = isPopupChatOpen) {
+        isPopupChatOpen = false
+    }
+    AnimatedVisibility(
+        visible = isPopupChatOpen,
+        enter = fadeIn() + slideInVertically(initialOffsetY = { it / 3 }),
+        exit = fadeOut() + slideOutVertically(targetOffsetY = { it / 3 }),
+        modifier = Modifier.fillMaxSize()
+    ) {
+        PopupStudyChatSheet(
+            uiState = uiState,
+            onlineAiConfig = onlineAiConfig,
+            inputText = inputText,
+            onInputTextChange = { inputText = it },
+            listState = listState,
+            onToggleSpeakMessage = onToggleSpeakMessage,
+            onCopyMessage = { content ->
+                clipboard.setText(AnnotatedString(content))
+                onShowToast(copiedToastMsg)
+            },
+            onExportPdf = onExportPdf,
+            onZoomDiagram = { path -> zoomedDiagramPath = path },
             onToggleSmartAnswer = onToggleSmartAnswer,
             onToggleVisualMode = onToggleVisualMode,
             onToggleTranslateMode = onToggleTranslateMode,
-            onSelectMarks = onSelectTargetMarks,
+            onSelectTargetMarks = onSelectTargetMarks,
             onCameraClick = ::launchDirectCamera,
             onGalleryClick = ::launchDirectGallery,
             onVoiceInputClick = launchVoiceInput,
             onClearPhoto = onClearPendingPhoto,
-            onOpenFeynmanMode = onOpenFeynmanMode,
-            onOpenBoardExaminer = onOpenBoardExaminer,
+            onOpenFeynmanMode = {
+                isPopupChatOpen = false
+                onOpenFeynmanMode()
+            },
+            onOpenBoardExaminer = {
+                isPopupChatOpen = false
+                onOpenBoardExaminer()
+            },
             onGradePendingPhotoAsExaminer = {
                 val hint = inputText
                 inputText = ""
+                isPopupChatOpen = false
                 onGradePendingPhotoAsExaminer(hint)
             },
-            onSend = {
-                if (inputText.isNotBlank() || uiState.pendingChatPhoto != null) {
-                    val toSend = inputText
-                    inputText = ""
-                    onSendQuestion(toSend)
-                }
-            }
+            onSendQuestion = { q ->
+                onSendQuestion(q)
+            },
+            onClearChat = onClearChat,
+            onOpenSettings = {
+                isPopupChatOpen = false
+                onOpenModelHub()
+            },
+            onDismiss = { isPopupChatOpen = false }
         )
+    }
     }
 
     zoomedDiagramPath?.let { path ->
@@ -592,7 +592,7 @@ private fun HybridChatHeader(
     onlineAiConfig: OnlineAiConfigState,
     streakDays: Int,
     onToggleMode: (Boolean) -> Unit,
-    onClearChat: () -> Unit,
+    onOpenPopupChat: () -> Unit,
     onOpenModelHub: () -> Unit,
     onOpenSmartLearning: () -> Unit,
     onOpenPlannerSheet: () -> Unit
@@ -720,32 +720,35 @@ private fun HybridChatHeader(
                         }
                     }
 
-                    if (uiState.chatMessages.isNotEmpty()) {
-                        Surface(
-                            onClick = onClearChat,
-                            shape = RoundedCornerShape(999.dp),
-                            color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.72f),
-                            modifier = Modifier
-                                .minimumInteractiveComponentSize()
-                                .testTag("clear_chat_button")
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(3.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.DeleteSweep,
-                                    contentDescription = stringResource(R.string.chat_clear_cd),
-                                    tint = MaterialTheme.colorScheme.onErrorContainer,
-                                    modifier = Modifier.size(15.dp)
-                                )
-                                Text(
-                                    text = "মুছো",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onErrorContainer
-                                )
+                    // Sleek Compact Popup Study Chat Icon Button (💬)
+                    val msgCount = uiState.chatMessages.size
+                    Surface(
+                        onClick = onOpenPopupChat,
+                        shape = CircleShape,
+                        color = RoyalBlueStudy,
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.25f)),
+                        shadowElevation = 3.dp,
+                        modifier = Modifier
+                            .size(44.dp)
+                            .minimumInteractiveComponentSize()
+                            .testTag("home_popup_chat_icon_btn")
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Rounded.ChatBubble,
+                                contentDescription = "পপ-আপ স্টাডি চ্যাট খোলো",
+                                tint = Color.White,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            if (msgCount > 0) {
+                                Surface(
+                                    shape = CircleShape,
+                                    color = EmeraldGreenProgress,
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .padding(top = 4.dp, end = 4.dp)
+                                        .size(10.dp)
+                                ) {}
                             }
                         }
                     }
@@ -2133,4 +2136,357 @@ private fun toBnGamificationDigits(value: Int): String {
     }
     return sb.toString()
 }
+
+@Composable
+private fun PopupStudyChatSheet(
+    uiState: EduAiUiState,
+    onlineAiConfig: OnlineAiConfigState,
+    inputText: String,
+    onInputTextChange: (String) -> Unit,
+    listState: androidx.compose.foundation.lazy.LazyListState,
+    onToggleSpeakMessage: (Long, String) -> Unit,
+    onCopyMessage: (String) -> Unit,
+    onExportPdf: (String, String, String, String) -> Unit,
+    onZoomDiagram: (String) -> Unit,
+    onToggleSmartAnswer: () -> Unit,
+    onToggleVisualMode: () -> Unit,
+    onToggleTranslateMode: () -> Unit,
+    onSelectTargetMarks: (Int?) -> Unit,
+    onCameraClick: () -> Unit,
+    onGalleryClick: () -> Unit,
+    onVoiceInputClick: () -> Unit,
+    onClearPhoto: () -> Unit,
+    onOpenFeynmanMode: () -> Unit,
+    onOpenBoardExaminer: () -> Unit,
+    onGradePendingPhotoAsExaminer: () -> Unit,
+    onSendQuestion: (String) -> Unit,
+    onClearChat: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val isOnlineMode = uiState.inferenceMode == InferenceMode.ONLINE
+    val activeEngineText = if (isOnlineMode) {
+        if (onlineAiConfig.hasActiveApiKey) {
+            "অনলাইন AI • ${onlineAiConfig.activeProviderBadge}"
+        } else {
+            "অনলাইন মোড • API Key সেট করো"
+        }
+    } else {
+        val meta = uiState.ggufState.activeMetadata
+        if (uiState.ggufState.status == GgufModelStatus.READY_LOADED && meta != null) {
+            "অফলাইন GGUF • ${meta.fileName}"
+        } else {
+            "অফলাইন WBBSE স্টাডি ইঞ্জিন"
+        }
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.58f))
+            .clickable(onClick = onDismiss),
+        contentAlignment = Alignment.BottomCenter
+    ) {
+        Surface(
+            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+            color = MaterialTheme.colorScheme.background,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            tonalElevation = 6.dp,
+            shadowElevation = 14.dp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .widthIn(max = 680.dp)
+                .fillMaxHeight(0.92f)
+                .imePadding()
+                .clickable(enabled = false, onClick = {})
+                .testTag("popup_study_chat_sheet")
+        ) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                // Sheet Top Handle + Header
+                Surface(
+                    color = MaterialTheme.colorScheme.surface,
+                    tonalElevation = 2.dp,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.CenterHorizontally)
+                                .width(42.dp)
+                                .height(4.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.outlineVariant)
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Surface(
+                                shape = CircleShape,
+                                color = if (isOnlineMode) OnlineCobaltContainer else SageOfflineContainer,
+                                modifier = Modifier.size(38.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = if (isOnlineMode) Icons.Rounded.Cloud else Icons.Rounded.Memory,
+                                        contentDescription = null,
+                                        tint = if (isOnlineMode) OnlineCobalt else SageOffline,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                            }
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clickable(onClick = onOpenSettings)
+                            ) {
+                                Text(
+                                    text = "পপ-আপ স্টাডি চ্যাট (WBBSE Class 10)",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = activeEngineText,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (isOnlineMode) OnlineCobalt else SageOffline,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            if (uiState.chatMessages.isNotEmpty()) {
+                                IconButton(
+                                    onClick = onClearChat,
+                                    modifier = Modifier
+                                        .minimumInteractiveComponentSize()
+                                        .testTag("popup_clear_chat_button")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.DeleteSweep,
+                                        contentDescription = stringResource(R.string.chat_clear_cd),
+                                        tint = MaterialTheme.colorScheme.error
+                                    )
+                                }
+                            }
+                            IconButton(
+                                onClick = onDismiss,
+                                modifier = Modifier
+                                    .minimumInteractiveComponentSize()
+                                    .testTag("popup_close_chat_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Close,
+                                    contentDescription = "পপ-আপ চ্যাট বন্ধ করো",
+                                    tint = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                        }
+
+                        // Strict WBBSE Study-Only Guardrail Pill
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = EmeraldGreenProgress.copy(alpha = 0.12f),
+                            border = BorderStroke(1.dp, EmeraldGreenProgress.copy(alpha = 0.35f)),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.VerifiedUser,
+                                    contentDescription = null,
+                                    tint = EmeraldGreenProgress,
+                                    modifier = Modifier.size(15.dp)
+                                )
+                                Text(
+                                    text = buildString {
+                                        append("শুধুমাত্র WBBSE ক্লাস ১০ পড়াশোনার উত্তর (স্টাডি গার্ডরেল সক্রিয়)")
+                                        uiState.selectedChatSubject?.let {
+                                            append(" • ")
+                                            append(it.bengaliName)
+                                        }
+                                    },
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = EmeraldGreenProgress,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+                }
+
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+                // Scrollable Chat Messages Area
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                ) {
+                    if (uiState.chatMessages.isEmpty() && uiState.streamingDraft == null) {
+                        val quickStarters = remember(uiState.selectedChatSubject) {
+                            val subj = uiState.selectedChatSubject
+                            if (subj != null) {
+                                listOf(
+                                    subj.sampleQuestion,
+                                    "${subj.bengaliName}-এর সবচেয়ে গুরুত্বপূর্ণ ৩টি বোর্ড প্রশ্ন ও উত্তর বলো",
+                                    "${subj.bengaliName}-এর অধ্যায়ভিত্তিক মূল সূত্রগুলো সংক্ষেপে দেখাও"
+                                )
+                            } else {
+                                listOf(
+                                    WbbseSubject.PHYSICAL_SCIENCE.sampleQuestion,
+                                    WbbseSubject.MATHEMATICS.sampleQuestion,
+                                    WbbseSubject.LIFE_SCIENCE.sampleQuestion
+                                )
+                            }
+                        }
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            item {
+                                Surface(
+                                    shape = RoundedCornerShape(18.dp),
+                                    color = MaterialTheme.colorScheme.surface,
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(16.dp),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Text(
+                                            text = "💬 তোমার পড়াশোনার প্রশ্ন জিজ্ঞেস করো",
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                        Text(
+                                            text = "বাংলা বা ইংরেজিতে যেকোনো মাধ্যমিক অধ্যায়, সূত্র, অঙ্ক বা খাতার ছবি পাঠাও — অ্যাক্টিভ অফলাইন GGUF বা অনলাইন AI সাথে সাথে সহজ বাংলায় উত্তর দেবে।",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                            }
+                            items(quickStarters) { starter ->
+                                Surface(
+                                    onClick = { onSendQuestion(starter) },
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = MaterialTheme.colorScheme.surface,
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .minimumInteractiveComponentSize()
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.AutoAwesome,
+                                            contentDescription = null,
+                                            tint = RoyalBlueStudy,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Text(
+                                            text = starter,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        LazyColumn(
+                            state = listState,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .testTag("chat_messages_list"),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            items(
+                                items = uiState.chatMessages,
+                                key = { it.id }
+                            ) { message ->
+                                ChatBubbleItem(
+                                    message = message,
+                                    isSpeaking = uiState.ttsState.speakingMessageId == message.id,
+                                    onToggleSpeak = {
+                                        onToggleSpeakMessage(message.id, message.content)
+                                    },
+                                    onCopyClick = { onCopyMessage(message.content) },
+                                    onExportPdf = {
+                                        val subjName = WbbseSubject.fromId(message.subjectId)?.bengaliName ?: "EduAI"
+                                        onExportPdf(
+                                            "${subjName}_চ্যাট_উত্তর_${message.id}",
+                                            "$subjName — AI টিউটর উত্তর",
+                                            message.sourceLabel,
+                                            message.content
+                                        )
+                                    },
+                                    onZoomDiagram = onZoomDiagram
+                                )
+                            }
+
+                            uiState.streamingDraft?.let { draft ->
+                                item(key = "streaming_draft") {
+                                    StreamingBubbleItem(draft = draft)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Bottom Composer Bar inside the Popup Chat Sheet
+                ChatComposerBar(
+                    value = inputText,
+                    onValueChange = onInputTextChange,
+                    selectedSubject = uiState.selectedChatSubject,
+                    pendingPhoto = uiState.pendingChatPhoto,
+                    smartToThePoint = uiState.chatSmartToThePoint,
+                    visualMode = uiState.chatVisualMode,
+                    translateMode = uiState.chatTranslateMode,
+                    targetMarks = uiState.chatTargetMarks,
+                    isGenerating = uiState.isGenerating,
+                    onToggleSmartAnswer = onToggleSmartAnswer,
+                    onToggleVisualMode = onToggleVisualMode,
+                    onToggleTranslateMode = onToggleTranslateMode,
+                    onSelectMarks = onSelectTargetMarks,
+                    onCameraClick = onCameraClick,
+                    onGalleryClick = onGalleryClick,
+                    onVoiceInputClick = onVoiceInputClick,
+                    onClearPhoto = onClearPhoto,
+                    onOpenFeynmanMode = onOpenFeynmanMode,
+                    onOpenBoardExaminer = onOpenBoardExaminer,
+                    onGradePendingPhotoAsExaminer = onGradePendingPhotoAsExaminer,
+                    onSend = {
+                        if (inputText.isNotBlank() || uiState.pendingChatPhoto != null) {
+                            val toSend = inputText
+                            onInputTextChange("")
+                            onSendQuestion(toSend)
+                        }
+                    }
+                )
+            }
+        }
+    }
+}
+
 

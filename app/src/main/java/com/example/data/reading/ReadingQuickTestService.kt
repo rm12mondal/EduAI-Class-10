@@ -383,4 +383,90 @@ class ReadingQuickTestService(private val appContext: Context) {
             sourceBadge = "🌐 AI ডিপ-ডাইভ • ${MultiProviderOnlineAiClient.activeProviderBadge()}"
         )
     }
+
+    /**
+     * Inline Feynman Technique Check ("AI-কে পড়া বোঝাও") inside Tab 2 of Unified Smart Reading & Learning:
+     * Evaluates a student's own-words explanation of the chapter via Online AI (when active)
+     * or instant zero-lag Offline WBBSE key-concept coverage analysis.
+     */
+    suspend fun evaluateInlineFeynmanExplanation(
+        chapter: ReadingChapterContent,
+        studentExplanation: String,
+        inferenceMode: InferenceMode
+    ): Pair<Int, String> = withContext(Dispatchers.IO) {
+        val cleanText = studentExplanation.trim()
+        val canUseOnline = inferenceMode == InferenceMode.ONLINE && OnlineApiKeyStore.hasActiveApiKey()
+
+        if (canUseOnline) {
+            val onlineResult = runCatching {
+                val prompt = """
+                    You are a friendly, encouraging WBBSE Class 10 teacher using the Feynman Technique.
+                    The student just tried to explain the chapter "${chapter.title}" (${chapter.subject.bengaliName}) in their own words.
+                    
+                    Chapter Reference Summary: ${chapter.summaryBn}
+                    Student's Own-Words Explanation: "$cleanText"
+                    
+                    Grade their conceptual clarity out of 10, praise what they understood correctly, point out 1-2 missing WBBSE key points/formulas gently, and give a crisp 1-line improvement tip — all in clear Bengali.
+                    Return ONLY JSON:
+                    {
+                      "score": 8,
+                      "feedbackBn": "✅ কী ভালো বুঝেছো: ...\n⚠️ যে অংশটি বাদ পড়েছে: ...\n💡 পরীক্ষার টিপ: ..."
+                    }
+                """.trimIndent()
+
+                val jsonStr = MultiProviderOnlineAiClient.generateJsonObject(
+                    userPrompt = prompt,
+                    roleInstruction = "You evaluate WBBSE Class 10 student Feynman explanations in warm, structured Bengali.",
+                    temperature = 0.4,
+                    maxTokens = 900
+                )
+                val obj = JSONObject(jsonStr)
+                val score = obj.optInt("score", 7).coerceIn(1, 10)
+                val fb = obj.optString("feedbackBn").trim()
+                if (fb.isNotBlank()) score to fb else null
+            }.getOrNull()
+
+            if (onlineResult != null) return@withContext onlineResult
+        }
+
+        // Fast, accurate Offline Feynman concept-gap evaluator
+        val referenceCorpus = buildString {
+            append(chapter.title).append(' ')
+            append(chapter.summaryBn).append(' ')
+            chapter.segments.forEach { append(it.keyLineMeaning).append(' ') }
+            chapter.mathProblems.forEach { append(it.methodAndFormulaBn).append(' ') }
+        }.lowercase()
+
+        val keyTokens = referenceCorpus
+            .split(Regex("[\\s,.;:!?()।\"'—–\\-/•]+"))
+            .filter { it.length >= 3 }
+            .distinct()
+            .take(28)
+
+        val userLower = cleanText.lowercase()
+        val matched = keyTokens.filter { userLower.contains(it) }
+        val wordCount = cleanText.split(Regex("\\s+")).filter { it.isNotBlank() }.size
+        val ratio = if (keyTokens.isEmpty()) 0.5f else (matched.size.toFloat() / keyTokens.size.coerceAtMost(10))
+        val score = when {
+            wordCount < 6 -> 4
+            ratio >= 0.45f && wordCount >= 18 -> 9
+            ratio >= 0.25f && wordCount >= 12 -> 8
+            wordCount >= 10 -> 7
+            else -> 6
+        }.coerceIn(1, 10)
+
+        val keyHint = chapter.segments.firstOrNull { it.keyLineMeaning.isNotBlank() }?.keyLineMeaning
+            ?: chapter.mathProblems.firstOrNull()?.methodAndFormulaBn
+            ?: chapter.summaryBn
+
+        val feedback = buildString {
+            appendLine("✅ চমৎকার চেষ্টা! নিজের ভাষায় '${chapter.title}' অধ্যায়টি ব্যাখ্যা করার জন্য ধন্যবাদ।")
+            if (matched.isNotEmpty()) {
+                appendLine("• সঠিক মূল শব্দ/ধারণা ধরা পড়েছে: ${matched.take(4).joinToString(", ")}")
+            }
+            appendLine("⚠️ আরও নিখুঁত করতে মনে রাখো: ${keyHint.take(160)}")
+            append("💡 টিপ: পরীক্ষায় পুরো নম্বর পেতে মূল সংজ্ঞা/সূত্রের সাথে অন্তত ১টি উদাহরণ যুক্ত করো।")
+        }
+        score to feedback
+    }
 }

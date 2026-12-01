@@ -37,6 +37,7 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Psychology
 import androidx.compose.material.icons.rounded.Quiz
 import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Stop
@@ -49,6 +50,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -70,6 +73,7 @@ import com.example.data.reading.ReadingScienceMathSstBank
 import com.example.model.MathSolvedProblem
 import com.example.model.ReadingAudioState
 import com.example.model.ReadingChapterContent
+import com.example.model.ReadingChapterTab
 import com.example.model.ReadingDeepDiveItem
 import com.example.model.ReadingLearningUiState
 import com.example.model.ReadingSegment
@@ -98,6 +102,7 @@ fun ReadingLearningScreen(
     onBack: () -> Unit,
     onSelectSubject: (WbbseSubject) -> Unit,
     onSelectChapter: (ReadingChapterContent) -> Unit,
+    onSelectChapterTab: (ReadingChapterTab) -> Unit,
     onToggleEnglishBengaliTranslation: () -> Unit,
     onTogglePlayPauseAudio: () -> Unit,
     onPlayAudioFromIndex: (Int) -> Unit,
@@ -113,6 +118,9 @@ fun ReadingLearningScreen(
     onEvaluateActiveMathPhoto: () -> Unit,
     onLoadDeepDive: () -> Unit,
     onSpeakDeepDive: (ReadingDeepDiveItem) -> Unit,
+    onUpdateFeynmanInput: (String) -> Unit,
+    onSubmitFeynmanCheck: () -> Unit,
+    onOpenFullFeynmanMode: () -> Unit = {},
     onPrepareSystemPicker: () -> Unit,
     onDismissError: () -> Unit,
     onShowToast: (String) -> Unit,
@@ -121,7 +129,7 @@ fun ReadingLearningScreen(
     BackHandler(enabled = true) { onBack() }
 
     val headerTitle = when (state.stage) {
-        ReadingStage.SUBJECT_GRID -> "রিডিং লার্নিং (Reading Learning)"
+        ReadingStage.SUBJECT_GRID -> "স্মার্ট রিডিং ও লার্নিং"
         ReadingStage.CHAPTER_LIST -> "${state.selectedSubject?.bengaliName.orEmpty()} • অধ্যায় তালিকা"
         ReadingStage.READER -> state.selectedChapter?.title ?: "অধ্যায় পাঠ"
         ReadingStage.QUICK_TEST -> if (state.isMathSelected) "গণিত খাতা চেকার টেস্ট" else "অধ্যায় শেষের কুইক টেস্ট"
@@ -129,8 +137,8 @@ fun ReadingLearningScreen(
     }
 
     val headerSubtitle = when (state.stage) {
-        ReadingStage.SUBJECT_GRID -> "পড়ে ও শুনে ৭ বিষয়ের সম্পূর্ণ প্রস্তুতি + অধ্যায় শেষে টেস্ট"
-        ReadingStage.CHAPTER_LIST -> "যেকোনো অধ্যায়ে ট্যাপ করে পড়া ও অডিও শুরু করো"
+        ReadingStage.SUBJECT_GRID -> "রিডিং, অডিও, ২ডি ডায়াগ্রাম, স্মার্ট লার্নিং, ফেইনম্যান ও কুইক টেস্ট"
+        ReadingStage.CHAPTER_LIST -> "যেকোনো অধ্যায়ে ট্যাপ করে রিডিং, অডিও ও স্মার্ট লার্নিং শুরু করো"
         ReadingStage.READER -> state.selectedChapter?.let { ch ->
             listOf(ch.categoryTag, ch.authorOrPoet).filter { it.isNotBlank() }.joinToString(" • ")
         } ?: ""
@@ -280,10 +288,16 @@ fun ReadingLearningScreen(
                     if (chapter != null) {
                         ReadingInteractiveChapterStage(
                             chapter = chapter,
+                            activeChapterTab = state.activeChapterTab,
                             audioState = state.audioState,
                             showEnglishBengaliTranslation = state.showEnglishBengaliTranslation,
                             isLoadingDeepDive = state.isLoadingDeepDive,
                             deepDiveItems = state.deepDiveItems,
+                            feynmanInputText = state.feynmanInputText,
+                            isEvaluatingFeynman = state.isEvaluatingFeynman,
+                            feynmanScoreOutOf10 = state.feynmanScoreOutOf10,
+                            feynmanFeedbackBn = state.feynmanFeedbackBn,
+                            onSelectChapterTab = onSelectChapterTab,
                             onToggleEnglishBengaliTranslation = onToggleEnglishBengaliTranslation,
                             onTogglePlayPauseAudio = onTogglePlayPauseAudio,
                             onPlayAudioFromIndex = onPlayAudioFromIndex,
@@ -291,6 +305,9 @@ fun ReadingLearningScreen(
                             onSetAudioSpeed = onSetAudioSpeed,
                             onLoadDeepDive = onLoadDeepDive,
                             onSpeakDeepDive = onSpeakDeepDive,
+                            onUpdateFeynmanInput = onUpdateFeynmanInput,
+                            onSubmitFeynmanCheck = onSubmitFeynmanCheck,
+                            onOpenFullFeynmanMode = onOpenFullFeynmanMode,
                             onStartQuickTest = onStartQuickTest,
                             modifier = Modifier.weight(1f)
                         )
@@ -388,13 +405,13 @@ private fun ReadingSubjectGridStage(
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "পড়ে ও শুনে মাধ্যমিকের ৭ বিষয় আয়ত্ত করো",
+                        text = "স্মার্ট রিডিং ও লার্নিং — ৭ বিষয়ের ৭৭টি অধ্যায়",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.ExtraBold,
                         color = Color.White
                     )
                     Text(
-                        text = "বাংলায় পুরুষ-নারী কণ্ঠে সংলাপ, ইংরেজির বাংলা অনুবাদ অডিও, অঙ্কের ধাপে ধাপে সমাধান ও অধ্যায় শেষে কুইক টেস্ট।",
+                        text = "১ম ট্যাবে রিডিং, অডিও ও ২ডি ডায়াগ্রাম; ২য় ট্যাবে সহজ পয়েন্ট, AI ডিপ-ডাইভ ও ফেইনম্যান চেক; শেষে কুইক টেস্ট।",
                         style = MaterialTheme.typography.labelSmall,
                         color = Color(0xFFE2E8F0),
                         lineHeight = 16.sp
@@ -631,10 +648,16 @@ private fun ReadingChapterListStage(
 @Composable
 private fun ReadingInteractiveChapterStage(
     chapter: ReadingChapterContent,
+    activeChapterTab: ReadingChapterTab,
     audioState: ReadingAudioState,
     showEnglishBengaliTranslation: Boolean,
     isLoadingDeepDive: Boolean,
     deepDiveItems: List<ReadingDeepDiveItem>,
+    feynmanInputText: String,
+    isEvaluatingFeynman: Boolean,
+    feynmanScoreOutOf10: Int?,
+    feynmanFeedbackBn: String?,
+    onSelectChapterTab: (ReadingChapterTab) -> Unit,
     onToggleEnglishBengaliTranslation: () -> Unit,
     onTogglePlayPauseAudio: () -> Unit,
     onPlayAudioFromIndex: (Int) -> Unit,
@@ -642,6 +665,9 @@ private fun ReadingInteractiveChapterStage(
     onSetAudioSpeed: (Float) -> Unit,
     onLoadDeepDive: () -> Unit,
     onSpeakDeepDive: (ReadingDeepDiveItem) -> Unit,
+    onUpdateFeynmanInput: (String) -> Unit,
+    onSubmitFeynmanCheck: () -> Unit,
+    onOpenFullFeynmanMode: () -> Unit,
     onStartQuickTest: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -649,13 +675,73 @@ private fun ReadingInteractiveChapterStage(
     val speeds = remember { listOf(0.75f, 1.0f, 1.25f, 1.5f) }
 
     Column(modifier = modifier.fillMaxSize()) {
-        // Sticky Multi-Voice Audio Player Bar
+        // Unified Chapter Top 2-Tab Switcher: Tab 1 (রিডিং ও অডিও) | Tab 2 (স্মার্ট লার্নিং ও ফেইনম্যান)
+        Surface(
+            color = DarkSlateContainerLow,
+            border = BorderStroke(1.dp, DarkSlateBorder),
+            shape = RoundedCornerShape(14.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 6.dp)
+                .testTag("reading_chapter_tab_switcher")
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                ReadingChapterTab.entries.forEach { tab ->
+                    val selected = tab == activeChapterTab
+                    Surface(
+                        onClick = { onSelectChapterTab(tab) },
+                        shape = RoundedCornerShape(10.dp),
+                        color = if (selected) RoyalBlueStudy else Color.Transparent,
+                        modifier = Modifier
+                            .weight(1f)
+                            .minimumInteractiveComponentSize()
+                            .testTag("reading_chapter_tab_${tab.name.lowercase()}")
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 8.dp, vertical = 9.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            Icon(
+                                imageVector = if (tab == ReadingChapterTab.READING_AUDIO) {
+                                    Icons.AutoMirrored.Rounded.MenuBook
+                                } else {
+                                    Icons.Rounded.Psychology
+                                },
+                                contentDescription = null,
+                                tint = if (selected) Color.White else MutedSlateText,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(5.dp))
+                            Text(
+                                text = tab.labelBn,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = if (selected) Color.White else MutedSlateText,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Sticky Multi-Voice Audio Player Bar (shown in Tab 1: রিডিং ও অডিও)
+        if (activeChapterTab == ReadingChapterTab.READING_AUDIO) {
         Surface(
             color = DarkSlateContainerLow,
             border = BorderStroke(1.dp, DarkSlateBorder),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .padding(horizontal = 12.dp, vertical = 4.dp),
             shape = RoundedCornerShape(16.dp)
         ) {
             Column(
@@ -822,8 +908,9 @@ private fun ReadingInteractiveChapterStage(
                 }
             }
         }
+        } // end if activeChapterTab == READING_AUDIO
 
-        // Scrollable Chapter Content
+        // Scrollable Chapter Content (Tab 1: রিডিং ও অডিও | Tab 2: স্মার্ট লার্নিং ও ফেইনম্যান)
         LazyColumn(
             modifier = Modifier
                 .weight(1f)
@@ -832,186 +919,419 @@ private fun ReadingInteractiveChapterStage(
             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            // Author / Poet / Source / Summary Header Card
-            item(key = "chapter_meta_header") {
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = DarkSlateCard,
-                    border = BorderStroke(1.dp, accent.copy(alpha = 0.5f)),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+            if (activeChapterTab == ReadingChapterTab.READING_AUDIO) {
+                // Author / Poet / Source / Summary Header Card
+                item(key = "chapter_meta_header") {
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = DarkSlateCard,
+                        border = BorderStroke(1.dp, accent.copy(alpha = 0.5f)),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(
-                            text = chapter.title,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = OffWhiteText
-                        )
-                        if (chapter.authorOrPoet.isNotBlank()) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
                             Text(
-                                text = "লেখক / কবি: ${chapter.authorOrPoet}",
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = WarmAmberQuiz
+                                text = chapter.title,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = OffWhiteText
                             )
-                        }
-                        if (chapter.sourceInfo.isNotBlank()) {
-                            Text(
-                                text = chapter.sourceInfo,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = EmeraldGreenProgress
-                            )
-                        }
-                        if (chapter.summaryBn.isNotBlank()) {
-                            Text(
-                                text = chapter.summaryBn,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MutedSlateText,
-                                lineHeight = 20.sp
-                            )
+                            if (chapter.authorOrPoet.isNotBlank()) {
+                                Text(
+                                    text = "লেখক / কবি: ${chapter.authorOrPoet}",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = WarmAmberQuiz
+                                )
+                            }
+                            if (chapter.sourceInfo.isNotBlank()) {
+                                Text(
+                                    text = chapter.sourceInfo,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = EmeraldGreenProgress
+                                )
+                            }
+                            if (chapter.summaryBn.isNotBlank()) {
+                                Text(
+                                    text = chapter.summaryBn,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MutedSlateText,
+                                    lineHeight = 20.sp
+                                )
+                            }
                         }
                     }
                 }
-            }
 
-            // 2D Zero-Bloat Vector Illustration & Diagram Card for EVERY chapter
-            item(key = "chapter_2d_illustration") {
-                ReadingChapterIllustrationCard(chapter = chapter)
-            }
+                // 2D Zero-Bloat Vector Illustration & Diagram Card for EVERY chapter
+                item(key = "chapter_2d_illustration") {
+                    ReadingChapterIllustrationCard(chapter = chapter)
+                }
 
-            if (chapter.subject == WbbseSubject.MATHEMATICS) {
-                itemsIndexed(chapter.mathProblems, key = { _, p -> p.id }) { idx, problem ->
-                    MathSolvedProblemCard(
-                        problem = problem,
-                        isCurrentlySpeaking = audioState.isPlaying && audioState.activeSegmentIndex == idx,
-                        onPlayProblemAudio = { onPlayAudioFromIndex(idx) }
-                    )
+                if (chapter.subject == WbbseSubject.MATHEMATICS) {
+                    itemsIndexed(chapter.mathProblems, key = { _, p -> p.id }) { idx, problem ->
+                        MathSolvedProblemCard(
+                            problem = problem,
+                            isCurrentlySpeaking = audioState.isPlaying && audioState.activeSegmentIndex == idx,
+                            onPlayProblemAudio = { onPlayAudioFromIndex(idx) }
+                        )
+                    }
+                } else {
+                    itemsIndexed(chapter.segments, key = { _, seg -> seg.id }) { idx, segment ->
+                        ReadingSegmentCard(
+                            segment = segment,
+                            isEnglishSubject = chapter.subject == WbbseSubject.ENGLISH,
+                            showBengaliTranslation = showEnglishBengaliTranslation,
+                            isCurrentlySpeaking = audioState.isPlaying && audioState.activeSegmentIndex == idx,
+                            onTapPlayFromHere = { onPlayAudioFromIndex(idx) }
+                        )
+                    }
                 }
             } else {
-                itemsIndexed(chapter.segments, key = { _, seg -> seg.id }) { idx, segment ->
-                    ReadingSegmentCard(
-                        segment = segment,
-                        isEnglishSubject = chapter.subject == WbbseSubject.ENGLISH,
-                        showBengaliTranslation = showEnglishBengaliTranslation,
-                        isCurrentlySpeaking = audioState.isPlaying && audioState.activeSegmentIndex == idx,
-                        onTapPlayFromHere = { onPlayAudioFromIndex(idx) }
-                    )
-                }
-            }
+                // ==================== TAB 2: স্মার্ট লার্নিং ও ফেইনম্যান ====================
+                item(key = "smart_bullet_summary_card") {
+                    val bulletPoints = remember(chapter.id) {
+                        buildList {
+                            if (chapter.summaryBn.isNotBlank()) {
+                                add("মূল সারাংশ: ${chapter.summaryBn}")
+                            }
+                            if (chapter.subject == WbbseSubject.MATHEMATICS) {
+                                chapter.mathProblems.forEach { prob ->
+                                    add("${prob.title}: ${prob.methodAndFormulaBn}")
+                                }
+                            } else {
+                                chapter.segments.forEach { seg ->
+                                    val keyNote = seg.keyLineMeaning.ifBlank { seg.bengaliTranslation }
+                                    if (keyNote.isNotBlank()) {
+                                        add(keyNote)
+                                    }
+                                }
+                            }
+                        }.distinct().take(10)
+                    }
 
-            // Loaded Online AI Deep-Dive Expansion Cards
-            items(deepDiveItems, key = { it.id }) { deepItem ->
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = RoyalBlueContainer.copy(alpha = 0.35f),
-                    border = BorderStroke(1.2.dp, RoyalBlueStudy.copy(alpha = 0.65f)),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("reading_deep_dive_card_${deepItem.id}")
-                ) {
-                    Column(
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = DarkSlateCard,
+                        border = BorderStroke(1.dp, accent.copy(alpha = 0.55f)),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                            .testTag("smart_learning_bullet_card")
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Surface(
-                                shape = RoundedCornerShape(8.dp),
-                                color = EmeraldGreenContainer
-                            ) {
-                                Text(
-                                    text = deepItem.sourceBadge,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = EmeraldGreenProgress,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                                )
-                            }
-                            IconButton(
-                                onClick = { onSpeakDeepDive(deepItem) },
-                                modifier = Modifier
-                                    .size(34.dp)
-                                    .clip(CircleShape)
-                                    .background(RoyalBlueStudy.copy(alpha = 0.25f))
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
-                                    contentDescription = "ডিপ-ডাইভ অডিও শোনো",
-                                    tint = OffWhiteText,
+                                    imageVector = Icons.Rounded.AutoAwesome,
+                                    contentDescription = null,
+                                    tint = EmeraldGreenProgress,
                                     modifier = Modifier.size(18.dp)
                                 )
+                                Text(
+                                    text = "সহজ বুলেট-পয়েন্ট ব্যাখ্যা ও মূল সূত্র",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = EmeraldGreenProgress
+                                )
+                            }
+                            bulletPoints.forEachIndexed { idx, pt ->
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.Top
+                                ) {
+                                    Text(
+                                        text = "•",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = WarmAmberQuiz
+                                    )
+                                    Text(
+                                        text = pt,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = OffWhiteText,
+                                        lineHeight = 20.sp,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
                             }
                         }
-                        Text(
-                            text = deepItem.titleBn,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = WarmAmberQuiz
-                        )
-                        Text(
-                            text = deepItem.bodyBn,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = OffWhiteText,
-                            lineHeight = 22.sp
-                        )
                     }
                 }
-            }
 
-            // Online AI Deep-Dive CTA Button ("AI দিয়ে আরও বিস্তারিত পড়ো")
-            item(key = "chapter_online_deep_dive_cta") {
-                OutlinedButton(
-                    onClick = onLoadDeepDive,
-                    enabled = !isLoadingDeepDive,
-                    shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(1.2.dp, WarmAmberQuiz.copy(alpha = 0.75f)),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = WarmAmberContainer.copy(alpha = 0.25f),
-                        contentColor = WarmAmberQuiz
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(50.dp)
-                        .testTag("reading_deep_dive_btn")
-                ) {
-                    if (isLoadingDeepDive) {
-                        CircularProgressIndicator(
-                            color = WarmAmberQuiz,
-                            strokeWidth = 2.5.dp,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "AI আরও বিস্তারিত পাঠ তৈরি করছে...",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.ExtraBold
-                        )
-                    } else {
-                        Icon(
-                            imageVector = Icons.Rounded.AutoAwesome,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = if (chapter.subject == WbbseSubject.MATHEMATICS) {
-                                "AI দিয়ে আরও বোর্ড অঙ্ক সমাধান পড়ো (Deep Dive)"
-                            } else {
-                                "AI দিয়ে আরও বিস্তারিত পড়ো (Deep Dive)"
-                            },
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.ExtraBold
-                        )
+                // Online AI Deep-Dive CTA Button ("AI দিয়ে আরও বিস্তারিত পড়ো")
+                item(key = "chapter_online_deep_dive_cta") {
+                    OutlinedButton(
+                        onClick = onLoadDeepDive,
+                        enabled = !isLoadingDeepDive,
+                        shape = RoundedCornerShape(14.dp),
+                        border = BorderStroke(1.2.dp, WarmAmberQuiz.copy(alpha = 0.75f)),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = WarmAmberContainer.copy(alpha = 0.25f),
+                            contentColor = WarmAmberQuiz
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(50.dp)
+                            .testTag("reading_deep_dive_btn")
+                    ) {
+                        if (isLoadingDeepDive) {
+                            CircularProgressIndicator(
+                                color = WarmAmberQuiz,
+                                strokeWidth = 2.5.dp,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "AI আরও বিস্তারিত পাঠ তৈরি করছে...",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.ExtraBold
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Rounded.AutoAwesome,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = if (chapter.subject == WbbseSubject.MATHEMATICS) {
+                                    "AI দিয়ে আরও বোর্ড অঙ্ক সমাধান পড়ো (Deep Dive)"
+                                } else {
+                                    "AI দিয়ে আরও বিস্তারিত পড়ো (Deep Dive)"
+                                },
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.ExtraBold
+                            )
+                        }
+                    }
+                }
+
+                // Loaded Online AI Deep-Dive Expansion Cards
+                items(deepDiveItems, key = { it.id }) { deepItem ->
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = RoyalBlueContainer.copy(alpha = 0.35f),
+                        border = BorderStroke(1.2.dp, RoyalBlueStudy.copy(alpha = 0.65f)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("reading_deep_dive_card_${deepItem.id}")
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Surface(
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = EmeraldGreenContainer
+                                ) {
+                                    Text(
+                                        text = deepItem.sourceBadge,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = EmeraldGreenProgress,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                    )
+                                }
+                                IconButton(
+                                    onClick = { onSpeakDeepDive(deepItem) },
+                                    modifier = Modifier
+                                        .size(34.dp)
+                                        .clip(CircleShape)
+                                        .background(RoyalBlueStudy.copy(alpha = 0.25f))
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
+                                        contentDescription = "ডিপ-ডাইভ অডিও শোনো",
+                                        tint = OffWhiteText,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                            }
+                            Text(
+                                text = deepItem.titleBn,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = WarmAmberQuiz
+                            )
+                            Text(
+                                text = deepItem.bodyBn,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = OffWhiteText,
+                                lineHeight = 22.sp
+                            )
+                        }
+                    }
+                }
+
+                // Inline "AI-কে পড়া বোঝাও" Feynman Technique Check Card
+                item(key = "chapter_inline_feynman_card") {
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = DarkSlateCard,
+                        border = BorderStroke(1.2.dp, RoyalBlueStudy.copy(alpha = 0.6f)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("reading_inline_feynman_card")
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Psychology,
+                                        contentDescription = null,
+                                        tint = RoyalBlueStudy,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                    Text(
+                                        text = "AI-কে পড়া বোঝাও (ফেইনম্যান চেক)",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = OffWhiteText
+                                    )
+                                }
+                                if (feynmanScoreOutOf10 != null) {
+                                    Surface(
+                                        shape = RoundedCornerShape(999.dp),
+                                        color = EmeraldGreenContainer
+                                    ) {
+                                        Text(
+                                            text = "স্কোর: $feynmanScoreOutOf10/10",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = EmeraldGreenProgress,
+                                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                                        )
+                                    }
+                                }
+                            }
+
+                            Text(
+                                text = "‘${chapter.title}’ থেকে তুমি যা বুঝেছো তা ২-৪ লাইনে নিজের সহজ ভাষায় লেখো — AI বলে দেবে কোথায় কনসেপ্টের ফাঁক রয়েছে!",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MutedSlateText,
+                                lineHeight = 18.sp
+                            )
+
+                            OutlinedTextField(
+                                value = feynmanInputText,
+                                onValueChange = onUpdateFeynmanInput,
+                                placeholder = {
+                                    Text(
+                                        text = "যেমন: এই অধ্যায়ের মূল সূত্র বা বিষয়বস্তু হল...",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MutedSlateText
+                                    )
+                                },
+                                minLines = 3,
+                                maxLines = 6,
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedTextColor = OffWhiteText,
+                                    unfocusedTextColor = OffWhiteText,
+                                    focusedBorderColor = RoyalBlueStudy,
+                                    unfocusedBorderColor = DarkSlateBorder
+                                ),
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("reading_feynman_input")
+                            )
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Button(
+                                    onClick = onSubmitFeynmanCheck,
+                                    enabled = !isEvaluatingFeynman && feynmanInputText.isNotBlank(),
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = RoyalBlueStudy,
+                                        contentColor = Color.White
+                                    ),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .minimumInteractiveComponentSize()
+                                        .testTag("reading_feynman_submit_btn")
+                                ) {
+                                    if (isEvaluatingFeynman) {
+                                        CircularProgressIndicator(
+                                            color = Color.White,
+                                            strokeWidth = 2.dp,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text("যাচাই হচ্ছে...", style = MaterialTheme.typography.labelMedium)
+                                    } else {
+                                        Text(
+                                            text = "AI-কে বোঝাও ও যাচাই করো",
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+                                OutlinedButton(
+                                    onClick = onOpenFullFeynmanMode,
+                                    shape = RoundedCornerShape(12.dp),
+                                    border = BorderStroke(1.dp, DarkSlateBorder),
+                                    modifier = Modifier
+                                        .minimumInteractiveComponentSize()
+                                        .testTag("reading_open_full_feynman_btn")
+                                ) {
+                                    Text(
+                                        text = "ভয়েস মোড",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = OffWhiteText
+                                    )
+                                }
+                            }
+
+                            feynmanFeedbackBn?.let { fb ->
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = EmeraldGreenContainer.copy(alpha = 0.45f),
+                                    border = BorderStroke(1.dp, EmeraldGreenProgress.copy(alpha = 0.55f)),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(
+                                        text = fb,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = OffWhiteText,
+                                        lineHeight = 20.sp,
+                                        modifier = Modifier.padding(12.dp)
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }

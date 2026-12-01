@@ -88,6 +88,7 @@ import com.example.model.MapPointingLocation
 import com.example.model.MathSolverModule
 import com.example.model.MathSolverUiState
 import com.example.model.McqQuestion
+import com.example.model.ReadingChapterTab
 import com.example.model.ReadingDeepDiveItem
 import com.example.model.MediaVaultItem
 import com.example.model.OnlineExamQuestionType
@@ -2879,11 +2880,15 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
     // ==================== Reading Learning ("রিডিং লার্নিং") ====================
 
     fun shortcutOpenReadingLearning() {
+        openUnifiedReadingLearning(subject = null)
+    }
+
+    fun openUnifiedReadingLearning(subject: WbbseSubject? = null) {
         ttsManager.stop()
         setDailyPlannerSheetOpen(false)
         closeMindMap()
         closeAllOverlaysForShortcut()
-        readingLearningController.open()
+        readingLearningController.openForSubject(subject)
     }
 
     fun readingLearningBack() = readingLearningController.goBack()
@@ -2891,6 +2896,12 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
     fun selectReadingSubject(subject: WbbseSubject) = readingLearningController.selectSubject(subject)
 
     fun selectReadingChapter(chapter: ReadingChapterContent) = readingLearningController.selectChapter(chapter)
+
+    fun selectReadingChapterTab(tab: ReadingChapterTab) = readingLearningController.selectChapterTab(tab)
+
+    fun updateReadingFeynmanInput(text: String) = readingLearningController.updateFeynmanInput(text)
+
+    fun submitReadingFeynmanCheck() = readingLearningController.submitInlineFeynmanCheck()
 
     fun toggleReadingEnglishTranslation() = readingLearningController.toggleEnglishBengaliTranslation()
 
