@@ -54,9 +54,15 @@ class ReadingLearningController(
 ) {
     private val audioEngine = ReadingAudioEngine(appContext)
     private val testService = ReadingQuickTestService(appContext)
+    private val readingPrefs = appContext.getSharedPreferences(READING_PROGRESS_PREFS, Context.MODE_PRIVATE)
 
     private val _state = MutableStateFlow(ReadingLearningUiState())
     val state: StateFlow<ReadingLearningUiState> = _state.asStateFlow()
+
+    private val _readChapterKeys = MutableStateFlow(
+        readingPrefs.getStringSet(KEY_READ_CHAPTER_KEYS, emptySet())?.toSet().orEmpty()
+    )
+    val readChapterKeys: StateFlow<Set<String>> = _readChapterKeys.asStateFlow()
 
     private var activeTaskJob: Job? = null
 
@@ -151,6 +157,7 @@ class ReadingLearningController(
     fun selectChapter(chapter: ReadingChapterContent) {
         audioEngine.stop()
         activeTaskJob?.cancel()
+        markChapterRead(chapter.subject, chapter.id)
         _state.update {
             it.copy(
                 selectedChapter = chapter,
@@ -688,6 +695,15 @@ class ReadingLearningController(
         audioEngine.shutdown()
     }
 
+    private fun markChapterRead(subject: WbbseSubject, chapterId: String) {
+        val key = "${subject.id}::$chapterId"
+        val current = _readChapterKeys.value
+        if (current.contains(key)) return
+        val updated = current + key
+        _readChapterKeys.value = updated
+        readingPrefs.edit().putStringSet(KEY_READ_CHAPTER_KEYS, updated).apply()
+    }
+
     private fun mapSubjectToTopperTrack(subject: WbbseSubject): TopperSubjectTrack = when (subject) {
         WbbseSubject.BENGALI -> TopperSubjectTrack.BENGALI
         WbbseSubject.ENGLISH -> TopperSubjectTrack.ENGLISH
@@ -696,5 +712,10 @@ class ReadingLearningController(
         WbbseSubject.LIFE_SCIENCE -> TopperSubjectTrack.LIFE_SCIENCE
         WbbseSubject.HISTORY -> TopperSubjectTrack.HISTORY
         WbbseSubject.GEOGRAPHY -> TopperSubjectTrack.GEOGRAPHY
+    }
+
+    companion object {
+        private const val READING_PROGRESS_PREFS = "eduai_reading_progress_prefs"
+        private const val KEY_READ_CHAPTER_KEYS = "read_chapter_keys"
     }
 }

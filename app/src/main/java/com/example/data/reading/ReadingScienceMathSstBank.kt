@@ -39,4 +39,16 @@ object ReadingScienceMathSstBank {
         WbbseSubject.HISTORY -> "৮ অধ্যায়"
         WbbseSubject.GEOGRAPHY -> "৬ অধ্যায়"
     }
+
+    fun chapterCount(subject: WbbseSubject): Int = when (subject) {
+        WbbseSubject.BENGALI -> 16
+        WbbseSubject.ENGLISH -> 8
+        WbbseSubject.MATHEMATICS -> 21
+        WbbseSubject.PHYSICAL_SCIENCE -> 13
+        WbbseSubject.LIFE_SCIENCE -> 5
+        WbbseSubject.HISTORY -> 8
+        WbbseSubject.GEOGRAPHY -> 6
+    }
+
+    const val TOTAL_CHAPTER_COUNT: Int = 77
 }

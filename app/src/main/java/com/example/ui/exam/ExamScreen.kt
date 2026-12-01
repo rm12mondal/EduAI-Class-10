@@ -82,7 +82,9 @@ import androidx.core.content.ContextCompat
 import com.example.R
 import com.example.data.exam.WbbseExamBank
 import com.example.data.media.NotebookImageHelper
+import com.example.model.DateStudyHubUiState
 import com.example.model.ExamFormat
+import com.example.model.GamificationUiState
 import com.example.model.InferenceMode
 import com.example.model.McqQuestion
 import com.example.model.SubjectiveEvaluationResult
@@ -129,6 +131,11 @@ fun ExamScreen(
     voiceInjectedText: String? = null,
     onConsumeVoiceInjectedText: () -> Unit = {},
     examHallRemainingSeconds: StateFlow<Long?> = remember { MutableStateFlow(null) },
+    dateStudyState: DateStudyHubUiState = DateStudyHubUiState(),
+    gamificationState: GamificationUiState = GamificationUiState(),
+    readChapterKeys: Set<String> = emptySet(),
+    onChangeExamDate: (() -> Unit)? = null,
+    onOpenReadingForSubject: ((WbbseSubject) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     // 0 = 3-in-1 Smart Exam Chat, 1 = Offline 252+ Question Bank, 2 = Score & Progress Dashboard
@@ -282,6 +289,11 @@ fun ExamScreen(
                 else -> ExamProgressDashboard(
                     stats = uiState.progressStats,
                     attempts = uiState.examAttempts,
+                    dateStudyState = dateStudyState,
+                    gamificationState = gamificationState,
+                    readChapterKeys = readChapterKeys,
+                    onChangeExamDate = onChangeExamDate,
+                    onOpenReadingForSubject = onOpenReadingForSubject,
                     onPracticeSubject = { subj ->
                         onSelectSubject(subj)
                         activeSubTab = 1

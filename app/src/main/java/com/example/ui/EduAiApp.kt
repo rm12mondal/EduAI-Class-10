@@ -74,6 +74,7 @@ import com.example.ui.crafting.CraftingScreen
 import com.example.ui.exam.ExamScreen
 import com.example.ui.exam.OnlineExamStudioScreen
 import com.example.ui.exam.ShortMasterScreen
+import com.example.ui.exam.TenYearsExamScreen
 import com.example.ui.extras.AudioRevisionPlayerModal
 import com.example.ui.extras.DailyPlannerSheetDialog
 import com.example.ui.extras.InteractiveMapBoardScreen
@@ -200,6 +201,8 @@ fun EduAiApp(
     val craftingState by viewModel.craftingState.collectAsStateWithLifecycle()
     val onlineExamStudioState by viewModel.onlineExamStudioState.collectAsStateWithLifecycle()
     val readingLearningState by viewModel.readingLearningState.collectAsStateWithLifecycle()
+    val readChapterKeys by viewModel.readChapterKeys.collectAsStateWithLifecycle()
+    val tenYearsExamState by viewModel.tenYearsExamState.collectAsStateWithLifecycle()
     val gamificationState by viewModel.gamificationState.collectAsStateWithLifecycle()
     val onlineAiConfig by viewModel.onlineAiConfig.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -288,7 +291,8 @@ fun EduAiApp(
         shortMasterState.isOpen ||
         craftingState.isOpen ||
         onlineExamStudioState.isOpen ||
-        readingLearningState.isOpen
+        readingLearningState.isOpen ||
+        tenYearsExamState.isOpen
 
     LaunchedEffect(uiState.errorMessage) {
         val error = uiState.errorMessage
@@ -877,6 +881,32 @@ fun EduAiApp(
                     )
                 }
 
+                tenYearsExamState.isOpen -> {
+                    TenYearsExamScreen(
+                        state = tenYearsExamState,
+                        inferenceMode = uiState.inferenceMode,
+                        onBack = viewModel::tenYearsExamBack,
+                        onSelectSubject = viewModel::selectTenYearsSubject,
+                        onSelectSlot = viewModel::selectTenYearsSlot,
+                        onToggleShowAnswers = viewModel::toggleTenYearsShowAnswers,
+                        onGenerateOnlineFreshSet = viewModel::generateTenYearsOnlineFreshSet,
+                        onStartTimedTest = viewModel::startTenYearsTimedTest,
+                        onToggleTimerPause = viewModel::toggleTenYearsTimerPause,
+                        onSelectMcqOption = viewModel::selectTenYearsMcqOption,
+                        onUpdateTypedAnswer = viewModel::updateTenYearsTypedAnswer,
+                        onAttachPhotoUri = viewModel::attachTenYearsPhotoUri,
+                        onClearPhoto = viewModel::clearTenYearsPhoto,
+                        onSubmitTest = viewModel::submitTenYearsTest,
+                        onOpenReportCard = viewModel::openResultsFromTenYearsExam,
+                        onPrepareSystemPicker = viewModel::suppressNextStartLockForSystemPicker,
+                        onDismissError = viewModel::dismissTenYearsError,
+                        onShowToast = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } },
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding)
+                    )
+                }
+
                 smartLearningState.isOpen -> {
                     SmartLearningScreen(
                         state = smartLearningState,
@@ -978,6 +1008,8 @@ fun EduAiApp(
                                 secretRecoveryKey = recoveryState.secretRecoveryKey,
                                 brandingState = brandingState,
                                 appLockState = appLockState,
+                                dateStudyState = dateStudyState,
+                                readChapterKeys = readChapterKeys,
                                 voiceInjectedText = voiceInjectedText,
                                 viewModel = viewModel,
                                 onShowSnackbar = { msg ->
@@ -1119,6 +1151,7 @@ private fun IsolatedFloatingDHubHost(
         onShortcutCrafting = viewModel::shortcutOpenCrafting,
         onShortcutOnlineExamStudio = viewModel::shortcutOpenOnlineExamStudio,
         onShortcutReadingLearning = viewModel::shortcutOpenReadingLearning,
+        onShortcutTenYearsExam = { viewModel.shortcutOpenTenYearsExam() },
         onShortcutBoardExaminer = viewModel::shortcutOpenBoardExaminer,
         onShortcutFeynmanMode = viewModel::shortcutOpenFeynmanMode,
         onShortcutMapBoard = viewModel::shortcutOpenMapBoard,
@@ -1158,6 +1191,8 @@ private fun ActiveScreenHost(
     secretRecoveryKey: String,
     brandingState: AppBrandingUiState,
     appLockState: AppLockUiState,
+    dateStudyState: com.example.model.DateStudyHubUiState,
+    readChapterKeys: Set<String>,
     voiceInjectedText: String?,
     viewModel: EduAiViewModel,
     onShowSnackbar: (String) -> Unit
@@ -1261,7 +1296,12 @@ private fun ActiveScreenHost(
             onShowSnackbar = onShowSnackbar,
             voiceInjectedText = voiceInjectedText,
             onConsumeVoiceInjectedText = viewModel::consumeVoiceInjectedText,
-            examHallRemainingSeconds = viewModel.examHallRemainingSeconds
+            examHallRemainingSeconds = viewModel.examHallRemainingSeconds,
+            dateStudyState = dateStudyState,
+            gamificationState = gamificationState,
+            readChapterKeys = readChapterKeys,
+            onChangeExamDate = viewModel::openDateStudyChangeDate,
+            onOpenReadingForSubject = { subj -> viewModel.openUnifiedReadingLearning(subject = subj) }
         )
 
         AppTab.TOPPER -> TopperScreen(

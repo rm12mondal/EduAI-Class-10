@@ -150,6 +150,7 @@ fun FloatingDActionHub(
     onShortcutCrafting: () -> Unit,
     onShortcutOnlineExamStudio: () -> Unit = {},
     onShortcutReadingLearning: () -> Unit = {},
+    onShortcutTenYearsExam: () -> Unit = {},
     onShortcutBoardExaminer: () -> Unit = {},
     onShortcutFeynmanMode: () -> Unit = {},
     onShortcutMapBoard: () -> Unit = {},
@@ -297,6 +298,10 @@ fun FloatingDActionHub(
                         onShortcutReadingLearning = {
                             isMenuOpen = false
                             onShortcutReadingLearning()
+                        },
+                        onShortcutTenYearsExam = {
+                            isMenuOpen = false
+                            onShortcutTenYearsExam()
                         },
                         onShortcutBoardExaminer = {
                             isMenuOpen = false
@@ -621,6 +626,7 @@ private fun DHubPopupMenuCard(
     onShortcutCrafting: () -> Unit,
     onShortcutOnlineExamStudio: () -> Unit,
     onShortcutReadingLearning: () -> Unit,
+    onShortcutTenYearsExam: () -> Unit,
     onShortcutBoardExaminer: () -> Unit,
     onShortcutFeynmanMode: () -> Unit,
     onShortcutMapBoard: () -> Unit,
@@ -762,7 +768,26 @@ private fun DHubPopupMenuCard(
                     )
                 }
 
-                // 2. অনলাইন MCQ, SAQ ও বড় প্রশ্ন (with ? guide button)
+                // 2. Ten Years Exam (বিগত ১০ বছরের বোর্ড প্রশ্নপত্র ২০১৭–২০২৬ ও টেস্ট পেপার)
+                item(key = "hub_card_ten_years_exam") {
+                    DHubFeaturedGradientCard(
+                        pixelIcon = PixelToolIcon.EXAMS_QUIZ,
+                        title = "Ten Years Exam",
+                        subtitle = "বিগত ১০ বছরের বোর্ড প্রশ্নপত্র ২০১৭–২০২৬ ও টেস্ট পেপার",
+                        badgeText = "১০ বছর",
+                        badgeColor = WarmAmberQuiz,
+                        gradientColors = listOf(
+                            Color(0xFF0F172A),
+                            Color(0xFF7C2D12),
+                            Color(0xFFB45309)
+                        ),
+                        helpGuide = FeatureHelpGuides.TEN_YEARS_EXAM,
+                        tag = "d_hub_shortcut_ten_years_exam",
+                        onClick = onShortcutTenYearsExam
+                    )
+                }
+
+                // 3. অনলাইন MCQ, SAQ ও বড় প্রশ্ন (with ? guide button)
                 item(key = "hub_card_online_exam_studio") {
                     DHubFeaturedGradientCard(
                         pixelIcon = PixelToolIcon.EXAMS_QUIZ,

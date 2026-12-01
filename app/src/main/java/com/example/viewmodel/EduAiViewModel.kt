@@ -103,6 +103,8 @@ import com.example.model.ScorePredictorSummary
 import com.example.model.SectionChatUiState
 import com.example.model.ShortMasterScopeMode
 import com.example.model.ShortMasterTestMode
+import com.example.model.TenYearsExamUiState
+import com.example.model.TenYearsPaperSlot
 import com.example.model.ShortMasterUiState
 import com.example.model.SpacedRevisionUiState
 import com.example.model.StepByStepMemoryUiState
@@ -459,6 +461,16 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
         getInferenceMode = { uiState.value.inferenceMode }
     )
     val readingLearningState: StateFlow<ReadingLearningUiState> = readingLearningController.state
+    val readChapterKeys: StateFlow<Set<String>> = readingLearningController.readChapterKeys
+
+    private val tenYearsExamController = TenYearsExamController(
+        appContext = appContext,
+        scope = viewModelScope,
+        studyRepository = studyRepository,
+        gamificationController = gamificationController,
+        getInferenceMode = { uiState.value.inferenceMode }
+    )
+    val tenYearsExamState: StateFlow<TenYearsExamUiState> = tenYearsExamController.state
 
     private val localState = MutableStateFlow(LocalUiNavigationState())
     private var generationJob: Job? = null
@@ -2261,6 +2273,7 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
         craftingController.close()
         onlineExamStudioController.close()
         readingLearningController.close()
+        tenYearsExamController.close()
     }
 
     // ==================== Fast Learning Hub & Section Chats ====================
@@ -2937,6 +2950,50 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
     fun speakReadingDeepDiveItem(item: ReadingDeepDiveItem) = readingLearningController.speakDeepDiveItem(item)
 
     fun dismissReadingError() = readingLearningController.dismissError()
+
+    // ==================== Ten Years Exam (২০১৭–২০২৬ ও টেস্ট পেপার) ====================
+
+    fun shortcutOpenTenYearsExam(subject: WbbseSubject? = null) {
+        ttsManager.stop()
+        setDailyPlannerSheetOpen(false)
+        closeMindMap()
+        closeAllOverlaysForShortcut()
+        tenYearsExamController.open(subject)
+    }
+
+    fun tenYearsExamBack() = tenYearsExamController.goBack()
+
+    fun selectTenYearsSubject(subject: WbbseSubject) = tenYearsExamController.selectSubject(subject)
+
+    fun selectTenYearsSlot(slot: TenYearsPaperSlot) = tenYearsExamController.selectSlot(slot)
+
+    fun toggleTenYearsShowAnswers() = tenYearsExamController.toggleShowAnswersInReadMode()
+
+    fun generateTenYearsOnlineFreshSet() = tenYearsExamController.generateOnlineFreshSet()
+
+    fun startTenYearsTimedTest() = tenYearsExamController.startTimedTest()
+
+    fun toggleTenYearsTimerPause() = tenYearsExamController.toggleTimerPause()
+
+    fun selectTenYearsMcqOption(questionId: String, optionIndex: Int) =
+        tenYearsExamController.selectMcqOption(questionId, optionIndex)
+
+    fun updateTenYearsTypedAnswer(questionId: String, text: String) =
+        tenYearsExamController.updateTypedAnswer(questionId, text)
+
+    fun attachTenYearsPhotoUri(questionId: String, uri: Uri) =
+        tenYearsExamController.attachPhotoUri(questionId, uri)
+
+    fun clearTenYearsPhoto(questionId: String) = tenYearsExamController.clearPhoto(questionId)
+
+    fun submitTenYearsTest() = tenYearsExamController.submitTest()
+
+    fun dismissTenYearsError() = tenYearsExamController.dismissError()
+
+    fun openResultsFromTenYearsExam() {
+        tenYearsExamController.close()
+        selectTab(AppTab.EXAMS)
+    }
 
     private data class DataBundle(
         val settings: StoredAppSettings,
