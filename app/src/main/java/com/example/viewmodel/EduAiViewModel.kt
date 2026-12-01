@@ -88,11 +88,14 @@ import com.example.model.MapPointingLocation
 import com.example.model.MathSolverModule
 import com.example.model.MathSolverUiState
 import com.example.model.McqQuestion
+import com.example.model.ReadingDeepDiveItem
 import com.example.model.MediaVaultItem
 import com.example.model.OnlineExamQuestionType
 import com.example.model.OnlineExamStudioUiState
 import com.example.model.PocketBookCategory
 import com.example.model.PocketBookUiState
+import com.example.model.ReadingChapterContent
+import com.example.model.ReadingLearningUiState
 import com.example.model.RecoveryKeyBackupUiState
 import com.example.model.SavedPdfLibraryUiState
 import com.example.model.ScorePredictorSummary
@@ -446,6 +449,16 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
     )
     val onlineExamStudioState: StateFlow<OnlineExamStudioUiState> = onlineExamStudioController.state
 
+    private val readingLearningController = ReadingLearningController(
+        appContext = appContext,
+        scope = viewModelScope,
+        studyRepository = studyRepository,
+        gamificationController = gamificationController,
+        getMasterNotes = { uiState.value.masterNotes },
+        getInferenceMode = { uiState.value.inferenceMode }
+    )
+    val readingLearningState: StateFlow<ReadingLearningUiState> = readingLearningController.state
+
     private val localState = MutableStateFlow(LocalUiNavigationState())
     private var generationJob: Job? = null
     private var examChatJob: Job? = null
@@ -604,6 +617,7 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
         masterUpgradeController.stopAll()
         speechRecognizer.destroy()
         ttsManager.shutdown()
+        readingLearningController.shutdown()
         super.onCleared()
     }
 
@@ -2245,6 +2259,7 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
         shortMasterController.close()
         craftingController.close()
         onlineExamStudioController.close()
+        readingLearningController.close()
     }
 
     // ==================== Fast Learning Hub & Section Chats ====================
@@ -2421,6 +2436,59 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
     fun shortcutOpenSettings() {
         closeAllOverlaysForShortcut()
         selectTab(AppTab.MODEL_HUB)
+    }
+
+    fun shortcutOpenBoardExaminer() {
+        ttsManager.stop()
+        setDailyPlannerSheetOpen(false)
+        closeMindMap()
+        closeAllOverlaysForShortcut()
+        openBoardExaminer(subject = uiState.value.selectedChatSubject ?: WbbseSubject.PHYSICAL_SCIENCE)
+    }
+
+    fun shortcutOpenFeynmanMode() {
+        ttsManager.stop()
+        setDailyPlannerSheetOpen(false)
+        closeMindMap()
+        closeAllOverlaysForShortcut()
+        openFeynmanMode(subject = uiState.value.selectedChatSubject ?: WbbseSubject.PHYSICAL_SCIENCE)
+    }
+
+    fun shortcutOpenMapBoard() {
+        ttsManager.stop()
+        setDailyPlannerSheetOpen(false)
+        closeMindMap()
+        closeAllOverlaysForShortcut()
+        val domain = if (uiState.value.selectedChatSubject == WbbseSubject.HISTORY) {
+            MapBoardDomain.HISTORY
+        } else {
+            MapBoardDomain.GEOGRAPHY
+        }
+        openMapBoard(domain)
+    }
+
+    fun shortcutOpenDiagramLab() {
+        ttsManager.stop()
+        setDailyPlannerSheetOpen(false)
+        closeMindMap()
+        closeAllOverlaysForShortcut()
+        val subj = if (uiState.value.selectedChatSubject == WbbseSubject.PHYSICAL_SCIENCE) {
+            WbbseSubject.PHYSICAL_SCIENCE
+        } else {
+            WbbseSubject.LIFE_SCIENCE
+        }
+        openDiagramLab(subj)
+    }
+
+    fun shortcutOpenMistakeNotebook() {
+        ttsManager.stop()
+        setDailyPlannerSheetOpen(false)
+        closeMindMap()
+        closeAllOverlaysForShortcut()
+        selectTab(AppTab.TOPPER)
+        if (topperState.value.totalActiveMistakesCount > 0) {
+            startMistakeRecoveryTest(null)
+        }
     }
 
     // ==================== Subject-Wise Media & PDF Vault ====================
@@ -2807,6 +2875,57 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
         onlineExamStudioController.close()
         selectTab(AppTab.MODEL_HUB)
     }
+
+    // ==================== Reading Learning ("রিডিং লার্নিং") ====================
+
+    fun shortcutOpenReadingLearning() {
+        ttsManager.stop()
+        setDailyPlannerSheetOpen(false)
+        closeMindMap()
+        closeAllOverlaysForShortcut()
+        readingLearningController.open()
+    }
+
+    fun readingLearningBack() = readingLearningController.goBack()
+
+    fun selectReadingSubject(subject: WbbseSubject) = readingLearningController.selectSubject(subject)
+
+    fun selectReadingChapter(chapter: ReadingChapterContent) = readingLearningController.selectChapter(chapter)
+
+    fun toggleReadingEnglishTranslation() = readingLearningController.toggleEnglishBengaliTranslation()
+
+    fun toggleReadingPlayPauseAudio() = readingLearningController.togglePlayPauseChapterAudio()
+
+    fun playReadingAudioFromIndex(index: Int) = readingLearningController.playChapterAudioFrom(index)
+
+    fun stopReadingAudio() = readingLearningController.stopChapterAudio()
+
+    fun setReadingAudioSpeed(speed: Float) = readingLearningController.setAudioSpeed(speed)
+
+    fun startReadingQuickTest() = readingLearningController.startEndOfChapterQuickTest()
+
+    fun selectReadingQuizMcq(itemId: String, optionIndex: Int) =
+        readingLearningController.selectQuizMcqOption(itemId, optionIndex)
+
+    fun updateReadingQuizSaq(itemId: String, text: String) =
+        readingLearningController.updateQuizSaqAnswer(itemId, text)
+
+    fun submitReadingNonMathQuiz() = readingLearningController.submitNonMathQuickTest()
+
+    fun selectReadingMathProblem(index: Int) = readingLearningController.selectMathPracticeProblem(index)
+
+    fun attachReadingMathPhotoUri(problemIndex: Int, uri: Uri) =
+        readingLearningController.attachMathPhotoUri(problemIndex, uri)
+
+    fun clearReadingMathPhoto(problemIndex: Int) = readingLearningController.clearMathPhoto(problemIndex)
+
+    fun evaluateReadingMathPhoto() = readingLearningController.evaluateActiveMathPhoto()
+
+    fun loadReadingChapterDeepDive() = readingLearningController.loadOnlineDeepDive()
+
+    fun speakReadingDeepDiveItem(item: ReadingDeepDiveItem) = readingLearningController.speakDeepDiveItem(item)
+
+    fun dismissReadingError() = readingLearningController.dismissError()
 
     private data class DataBundle(
         val settings: StoredAppSettings,

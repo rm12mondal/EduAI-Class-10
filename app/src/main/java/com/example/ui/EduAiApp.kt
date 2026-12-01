@@ -100,6 +100,7 @@ import com.example.ui.master.PocketBookScreen
 import com.example.ui.master.SavedPdfLibraryScreen
 import com.example.ui.master.WritingStudioScreen
 import com.example.ui.model.ModelManagerScreen
+import com.example.ui.reading.ReadingLearningScreen
 import com.example.ui.security.AppLockScreen
 import com.example.ui.subjects.SubjectsScreen
 import com.example.ui.theme.DarkSlateCard
@@ -198,6 +199,7 @@ fun EduAiApp(
     val shortMasterState by viewModel.shortMasterState.collectAsStateWithLifecycle()
     val craftingState by viewModel.craftingState.collectAsStateWithLifecycle()
     val onlineExamStudioState by viewModel.onlineExamStudioState.collectAsStateWithLifecycle()
+    val readingLearningState by viewModel.readingLearningState.collectAsStateWithLifecycle()
     val gamificationState by viewModel.gamificationState.collectAsStateWithLifecycle()
     val onlineAiConfig by viewModel.onlineAiConfig.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -285,7 +287,8 @@ fun EduAiApp(
         boardExaminerState.isOpen ||
         shortMasterState.isOpen ||
         craftingState.isOpen ||
-        onlineExamStudioState.isOpen
+        onlineExamStudioState.isOpen ||
+        readingLearningState.isOpen
 
     LaunchedEffect(uiState.errorMessage) {
         val error = uiState.errorMessage
@@ -840,6 +843,36 @@ fun EduAiApp(
                     )
                 }
 
+                readingLearningState.isOpen -> {
+                    ReadingLearningScreen(
+                        state = readingLearningState,
+                        onBack = viewModel::readingLearningBack,
+                        onSelectSubject = viewModel::selectReadingSubject,
+                        onSelectChapter = viewModel::selectReadingChapter,
+                        onToggleEnglishBengaliTranslation = viewModel::toggleReadingEnglishTranslation,
+                        onTogglePlayPauseAudio = viewModel::toggleReadingPlayPauseAudio,
+                        onPlayAudioFromIndex = viewModel::playReadingAudioFromIndex,
+                        onStopAudio = viewModel::stopReadingAudio,
+                        onSetAudioSpeed = viewModel::setReadingAudioSpeed,
+                        onStartQuickTest = viewModel::startReadingQuickTest,
+                        onSelectQuizMcq = viewModel::selectReadingQuizMcq,
+                        onUpdateQuizSaq = viewModel::updateReadingQuizSaq,
+                        onSubmitNonMathQuiz = viewModel::submitReadingNonMathQuiz,
+                        onSelectMathPracticeProblem = viewModel::selectReadingMathProblem,
+                        onAttachMathPhotoUri = viewModel::attachReadingMathPhotoUri,
+                        onClearMathPhoto = viewModel::clearReadingMathPhoto,
+                        onEvaluateActiveMathPhoto = viewModel::evaluateReadingMathPhoto,
+                        onLoadDeepDive = viewModel::loadReadingChapterDeepDive,
+                        onSpeakDeepDive = viewModel::speakReadingDeepDiveItem,
+                        onPrepareSystemPicker = viewModel::suppressNextStartLockForSystemPicker,
+                        onDismissError = viewModel::dismissReadingError,
+                        onShowToast = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } },
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding)
+                    )
+                }
+
                 smartLearningState.isOpen -> {
                     SmartLearningScreen(
                         state = smartLearningState,
@@ -978,6 +1011,7 @@ fun EduAiApp(
         IsolatedFloatingDHubHost(
             viewModel = viewModel,
             exactTextbookMode = uiState.exactTextbookMode,
+            activeMistakesCount = topperState.totalActiveMistakesCount,
             hasLatestAnswerForMindMap = uiState.chatMessages.any { it.role != "user" } ||
                 smartLearningState.messages.any { it.role != "user" } ||
                 uiState.examChat.messages.any { it.role != "user" } ||
@@ -1056,6 +1090,7 @@ fun EduAiApp(
 private fun IsolatedFloatingDHubHost(
     viewModel: EduAiViewModel,
     exactTextbookMode: Boolean,
+    activeMistakesCount: Int,
     hasLatestAnswerForMindMap: Boolean,
     onShowMessage: (String) -> Unit
 ) {
@@ -1067,6 +1102,7 @@ private fun IsolatedFloatingDHubHost(
         exactTextbookMode = exactTextbookMode,
         podcastState = podcastState,
         hasLatestAnswerForMindMap = hasLatestAnswerForMindMap,
+        activeMistakesCount = activeMistakesCount,
         onSelectVoiceLanguage = viewModel::setVoiceInputLanguage,
         onToggleVoiceListening = viewModel::toggleVoiceListening,
         onToggleExactTextbookMode = viewModel::toggleExactTextbookMode,
@@ -1078,6 +1114,12 @@ private fun IsolatedFloatingDHubHost(
         onShortcutDateStudyStart = viewModel::shortcutOpenDateStudyStart,
         onShortcutCrafting = viewModel::shortcutOpenCrafting,
         onShortcutOnlineExamStudio = viewModel::shortcutOpenOnlineExamStudio,
+        onShortcutReadingLearning = viewModel::shortcutOpenReadingLearning,
+        onShortcutBoardExaminer = viewModel::shortcutOpenBoardExaminer,
+        onShortcutFeynmanMode = viewModel::shortcutOpenFeynmanMode,
+        onShortcutMapBoard = viewModel::shortcutOpenMapBoard,
+        onShortcutDiagramLab = viewModel::shortcutOpenDiagramLab,
+        onShortcutMistakeNotebook = viewModel::shortcutOpenMistakeNotebook,
         onShortcutFastLearning = viewModel::shortcutOpenFastLearning,
         onShortcutStepByStepMemory = viewModel::shortcutOpenStepByStepMemory,
         onShortcutMediaVault = viewModel::shortcutOpenMediaVault,
