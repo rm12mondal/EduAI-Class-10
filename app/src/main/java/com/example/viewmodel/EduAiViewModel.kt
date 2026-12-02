@@ -583,8 +583,7 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
             }.onFailure { err ->
                 OnlineApiKeyStore.setVerificationResult(
                     succeeded = false,
-                    message = err.localizedMessage
-                        ?: "❌ ${resolvedProvider.displayName} API Key যাচাই ব্যর্থ হয়েছে। Key ও ইন্টারনেট চেক করো।"
+                    message = MultiProviderOnlineAiClient.toCleanBengaliErrorMessage(err, resolvedProvider)
                 )
             }
         }
@@ -874,7 +873,7 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
                         throw e
                     } catch (e: Exception) {
                         Log.e("EduAiViewModel", "AI Visual Diagram failed", e)
-                        finalContent += "\n\n⚠️ ডায়াগ্রাম জেনারেশন ত্রুটি: ${e.localizedMessage ?: "ছবি তৈরি করা যায়নি।"}"
+                        finalContent += "\n\n⚠️ ডায়াগ্রাম তৈরি করা যায়নি: ${MultiProviderOnlineAiClient.toCleanBengaliErrorMessage(e)}"
                     }
                 }
 
@@ -912,7 +911,7 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
                     state.copy(
                         isGenerating = false,
                         streamingDraft = null,
-                        errorMessage = e.localizedMessage ?: "উত্তর তৈরি করতে সমস্যা হয়েছে।"
+                        errorMessage = MultiProviderOnlineAiClient.toCleanBengaliErrorMessage(e)
                     )
                 }
             }
@@ -1226,7 +1225,7 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
                         throw e
                     } catch (e: Exception) {
                         Log.e("EduAiViewModel", "Exam Chat Visual Diagram failed", e)
-                        diagramErr = e.localizedMessage ?: "ভিজ্যুয়াল ডায়াগ্রাম তৈরি করা যায়নি।"
+                        diagramErr = MultiProviderOnlineAiClient.toCleanBengaliErrorMessage(e)
                     }
                 }
 
@@ -1288,7 +1287,7 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
                 localState.update { state ->
                     state.copy(
                         examChat = state.examChat.copy(isGenerating = false, streamingDraft = null),
-                        errorMessage = e.localizedMessage ?: "পরীক্ষা সহায়ক উত্তর তৈরি করতে সমস্যা হয়েছে।"
+                        errorMessage = MultiProviderOnlineAiClient.toCleanBengaliErrorMessage(e)
                     )
                 }
             }
@@ -1785,7 +1784,7 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
                 localState.update {
                     it.copy(
                         isEvaluatingExam = false,
-                        errorMessage = e.localizedMessage ?: "উত্তর মূল্যায়ন করতে সমস্যা হয়েছে।"
+                        errorMessage = MultiProviderOnlineAiClient.toCleanBengaliErrorMessage(e)
                     )
                 }
             }

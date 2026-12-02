@@ -2,6 +2,7 @@ package com.example.viewmodel
 
 import android.content.Context
 import android.net.Uri
+import com.example.data.ai.MultiProviderOnlineAiClient
 import com.example.data.exam.TenYearsBoardBank
 import com.example.data.local.ExamAttemptEntity
 import com.example.data.local.StudyRepository
@@ -161,7 +162,7 @@ class TenYearsExamController(
                 _state.update {
                     it.copy(
                         isGeneratingOnlinePaper = false,
-                        errorMessage = e.message ?: "অনলাইন ফ্রেশ সেট তৈরি করা যায়নি। অফলাইন বোর্ড সেট ব্যবহার করো।"
+                        errorMessage = "${MultiProviderOnlineAiClient.toCleanBengaliErrorMessage(e)} অফলাইন বোর্ড সেট ব্যবহার করো।"
                     )
                 }
             }
@@ -362,7 +363,7 @@ class TenYearsExamController(
                 _state.update {
                     it.copy(
                         isSubmittingTest = false,
-                        errorMessage = e.message ?: "উত্তরপত্র মূল্যায়ন করতে সমস্যা হয়েছে। আবার চেষ্টা করো।"
+                        errorMessage = MultiProviderOnlineAiClient.toCleanBengaliErrorMessage(e)
                     )
                 }
             }

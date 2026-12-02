@@ -363,6 +363,7 @@ fun InteractiveMapBoardScreen(
                                 }
                                 .pointerInput(boardMode, currentTarget, locations, zoomScale, panOffset) {
                                     detectTapGestures { tapPos ->
+                                        if (size.width <= 0 || size.height <= 0) return@detectTapGestures
                                         val cx = size.width / 2f
                                         val cy = size.height / 2f
                                         val unscaledX = ((tapPos.x - cx - panOffset.x) / zoomScale) + cx
@@ -401,6 +402,7 @@ fun InteractiveMapBoardScreen(
                                         translationY = panOffset.y
                                     )
                             ) {
+                                if (size.width <= 2f || size.height <= 2f) return@Canvas
                                 drawIndiaBaseMap()
 
                                 if (boardMode == 0 && currentTarget != null) {

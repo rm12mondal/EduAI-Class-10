@@ -5,6 +5,7 @@ import android.net.Uri
 import android.util.Log
 import com.example.data.ai.AiRepository
 import com.example.data.ai.AiStreamEvent
+import com.example.data.ai.MultiProviderOnlineAiClient
 import com.example.data.local.ChatMessageEntity
 import com.example.data.local.StudyRepository
 import com.example.data.media.NotebookImageHelper
@@ -304,7 +305,7 @@ class SectionChatController(
                     it.copy(
                         isGenerating = false,
                         streamingDraft = null,
-                        errorMessage = e.localizedMessage ?: "উত্তর তৈরি করতে সমস্যা হয়েছে।"
+                        errorMessage = MultiProviderOnlineAiClient.toCleanBengaliErrorMessage(e)
                     )
                 }
             }

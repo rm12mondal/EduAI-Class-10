@@ -495,6 +495,7 @@ private fun MadhyamikCountdownAndReadinessCard(
                         contentAlignment = Alignment.Center
                     ) {
                         Canvas(modifier = Modifier.fillMaxSize()) {
+                            if (size.width <= 2f || size.height <= 2f) return@Canvas
                             val strokeWidthPx = 8.dp.toPx()
                             drawArc(
                                 color = Color.White.copy(alpha = 0.14f),

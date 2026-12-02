@@ -3,6 +3,7 @@ package com.example.viewmodel
 import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
+import com.example.data.ai.MultiProviderOnlineAiClient
 import com.example.data.backup.StudyProgressBackupManager
 import com.example.data.exam.WbbseExamBank
 import com.example.data.gguf.GgufModelManager
@@ -992,7 +993,7 @@ class MasterUpgradeController(
                 _feynmanState.update {
                     it.copy(
                         isEvaluating = false,
-                        errorMessage = "মূল্যায়নে সমস্যা হয়েছে: ${e.localizedMessage ?: "আবার চেষ্টা করো"}"
+                        errorMessage = MultiProviderOnlineAiClient.toCleanBengaliErrorMessage(e)
                     )
                 }
             }
@@ -1136,7 +1137,7 @@ class MasterUpgradeController(
                 _boardExaminerState.update {
                     it.copy(
                         isGrading = false,
-                        errorMessage = "খাতা মূল্যায়নে সমস্যা হয়েছে: ${e.localizedMessage ?: "আবার চেষ্টা করো"}"
+                        errorMessage = MultiProviderOnlineAiClient.toCleanBengaliErrorMessage(e)
                     )
                 }
             }

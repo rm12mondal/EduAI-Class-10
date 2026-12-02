@@ -5,6 +5,7 @@ import android.net.Uri
 import android.util.Log
 import com.example.data.ai.AiRepository
 import com.example.data.ai.AiStreamEvent
+import com.example.data.ai.MultiProviderOnlineAiClient
 import com.example.data.ai.SmartLearningService
 import com.example.data.local.ChatMessageEntity
 import com.example.data.local.ExamAttemptEntity
@@ -411,7 +412,7 @@ class SmartLearningController(
                     s.copy(
                         isGenerating = false,
                         streamingDraft = null,
-                        errorMessage = e.localizedMessage ?: "স্মার্ট লার্নিং উত্তর তৈরি করতে সমস্যা হয়েছে।"
+                        errorMessage = MultiProviderOnlineAiClient.toCleanBengaliErrorMessage(e)
                     )
                 }
             }
@@ -465,7 +466,7 @@ class SmartLearningController(
                         messages = s.messages.map {
                             if (it.id == message.id) it.copy(
                                 isGeneratingDiagram = false,
-                                diagramError = e.localizedMessage ?: "ডায়াগ্রাম তৈরি করা যায়নি।"
+                                diagramError = MultiProviderOnlineAiClient.toCleanBengaliErrorMessage(e)
                             ) else it
                         }
                     )
@@ -514,7 +515,7 @@ class SmartLearningController(
                 _uiState.update {
                     it.copy(
                         isLoadingQuiz = false,
-                        errorMessage = e.localizedMessage ?: "২ মিনিটের কুইজ তৈরি করতে সমস্যা হয়েছে।"
+                        errorMessage = MultiProviderOnlineAiClient.toCleanBengaliErrorMessage(e)
                     )
                 }
             }
@@ -620,7 +621,7 @@ class SmartLearningController(
                 _uiState.update {
                     it.copy(
                         isLoadingMemorizer = false,
-                        errorMessage = e.localizedMessage ?: "স্মার্ট মেমোরাইজার তৈরি করতে সমস্যা হয়েছে।"
+                        errorMessage = MultiProviderOnlineAiClient.toCleanBengaliErrorMessage(e)
                     )
                 }
             }

@@ -134,7 +134,7 @@ class CraftingAiService {
             throw e
         } catch (e: Exception) {
             Log.e(CRAFT_TAG, "Online crafting formula failed", e)
-            Result.failure(Exception("অনলাইন AI চালু করা যায়নি: ${e.localizedMessage ?: "ইন্টারনেট সংযোগ যাচাই করো।"}"))
+            Result.failure(Exception(MultiProviderOnlineAiClient.toCleanBengaliErrorMessage(e)))
         }
     }
 
@@ -289,7 +289,7 @@ class CraftingAiService {
             throw e
         } catch (e: Exception) {
             Log.e(CRAFT_TAG, "Online photo check failed", e)
-            Result.failure(Exception("খাতার ছবি যাচাই করা যায়নি: ${e.localizedMessage ?: "ইন্টারনেট সংযোগ যাচাই করো।"}"))
+            Result.failure(Exception(MultiProviderOnlineAiClient.toCleanBengaliErrorMessage(e)))
         }
     }
 
@@ -429,7 +429,7 @@ class CraftingAiService {
             throw e
         } catch (e: Exception) {
             Log.e(CRAFT_TAG, "Online master answer failed", e)
-            Result.failure(Exception("অনলাইন AI মাস্টার উত্তর তৈরি করতে পারেনি: ${e.localizedMessage ?: "ইন্টারনেট সংযোগ যাচাই করো।"}"))
+            Result.failure(Exception(MultiProviderOnlineAiClient.toCleanBengaliErrorMessage(e)))
         }
     }
 

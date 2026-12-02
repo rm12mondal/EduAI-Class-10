@@ -430,6 +430,7 @@ private fun InteractiveDiagramCanvasCard(
             val heightPx = constraints.maxHeight.toFloat()
 
             Canvas(modifier = Modifier.fillMaxSize()) {
+                if (size.width <= 2f || size.height <= 2f) return@Canvas
                 // Soft notebook blueprint grid
                 val gridColor = Color(0xFFE8EFEA)
                 val step = 28.dp.toPx()
@@ -706,7 +707,7 @@ private fun DrawScope.drawHumanEyeDiagram() {
     // Sclera & Retina outer rings
     drawCircle(Color(0xFFE1F5FE), radius = r, center = center)
     drawCircle(Color(0xFF0277BD), radius = r, center = center, style = Stroke(6f))
-    drawCircle(Color(0xFFFFAB91), radius = r - 7f, center = center, style = Stroke(4f))
+    drawCircle(Color(0xFFFFAB91), radius = (r - 7f).coerceAtLeast(1f), center = center, style = Stroke(4f))
     // Cornea bulge on left
     drawArc(
         color = Color(0xFF00ACC1),

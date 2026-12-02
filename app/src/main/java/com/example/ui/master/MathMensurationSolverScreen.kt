@@ -269,6 +269,7 @@ fun MathMensurationSolverScreen(
                                     .fillMaxWidth()
                                     .height(175.dp)
                             ) {
+                                if (size.width <= 2f || size.height <= 2f) return@Canvas
                                 when (state.module) {
                                     MathSolverModule.SPHERE -> drawSphereShape()
                                     MathSolverModule.CYLINDER -> drawCylinderShape()

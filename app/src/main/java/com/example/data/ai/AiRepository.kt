@@ -208,14 +208,52 @@ class HybridEduAiRepository(
                     )
                 }
 
-                streamFromOnlineModel(
-                    userPrompt = promptText,
-                    images = listOfNotNull(imageBitmap),
-                    rawUserQuery = query,
-                    sourceLabel = sourceLabel,
-                    resolvedSubject = resolvedSubject,
-                    startMs = startMs
-                )
+                try {
+                    streamFromOnlineModel(
+                        userPrompt = promptText,
+                        images = listOfNotNull(imageBitmap),
+                        rawUserQuery = query,
+                        sourceLabel = sourceLabel,
+                        resolvedSubject = resolvedSubject,
+                        startMs = startMs
+                    )
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w(TAG, "Online chat failed; falling back gracefully to Offline engine", e)
+                    val cleanNotice = MultiProviderOnlineAiClient.toCleanBengaliErrorMessage(e)
+                    val (offlineText, _) = if (imageBitmap != null) {
+                        buildOfflineImagePromptNotice(resolvedSubject)
+                    } else {
+                        buildOfflineAnswer(
+                            query = query,
+                            subject = resolvedSubject,
+                            topMatches = topMatches,
+                            config = config,
+                            smartToThePoint = analysis.effectiveSmartAnswer,
+                            visualRequested = analysis.effectiveVisualDiagram,
+                            targetMarks = analysis.detectedMarks,
+                            exactTextbookDefinition = analysis.exactTextbookDefinition,
+                            targetExamYear = analysis.targetExamYear,
+                            fastLearningMicroMode = analysis.fastLearningMicroMode,
+                            stepByStepInteractiveMode = analysis.stepByStepInteractiveMode,
+                            memoryTrickMode = analysis.memoryTrickMode,
+                            recentConversationContext = analysis.recentConversationContext
+                        )
+                    }
+                    val fallbackBody = buildString {
+                        append("🛡️ **অফলাইন ফ্যালব্যাক সক্রিয়:** ")
+                        append(cleanNotice)
+                        append("\n\n")
+                        append(MathUnicodeFormatter.format(offlineText))
+                    }
+                    emitWordStream(
+                        fullText = fallbackBody,
+                        sourceLabel = "📚 অফলাইন ইঞ্জিন (অটো-ফ্যালব্যাক)",
+                        resolvedSubject = resolvedSubject,
+                        startMs = startMs
+                    )
+                }
             }
         }
     }
@@ -245,7 +283,7 @@ class HybridEduAiRepository(
             throw e
         } catch (e: Exception) {
             Log.e(TAG, "AI Visual diagram generation failed", e)
-            throw e
+            throw IllegalStateException(MultiProviderOnlineAiClient.toCleanBengaliErrorMessage(e))
         }
     }
 
@@ -305,14 +343,41 @@ class HybridEduAiRepository(
             hasPhoto = handwrittenImage != null
         )
 
-        streamFromOnlineModel(
-            userPrompt = prompt,
-            images = listOfNotNull(handwrittenImage),
-            rawUserQuery = query,
-            sourceLabel = sourceLabel,
-            resolvedSubject = resolvedSubject,
-            startMs = startMs
-        )
+        try {
+            streamFromOnlineModel(
+                userPrompt = prompt,
+                images = listOfNotNull(handwrittenImage),
+                rawUserQuery = query,
+                sourceLabel = sourceLabel,
+                resolvedSubject = resolvedSubject,
+                startMs = startMs
+            )
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Online exam assistant failed; falling back gracefully to Offline engine", e)
+            val cleanNotice = MultiProviderOnlineAiClient.toCleanBengaliErrorMessage(e)
+            val (offlineText, _) = buildOfflineExamChatReply(
+                query = query,
+                analysis = analysis,
+                subject = resolvedSubject,
+                topMatches = topMatches,
+                hasPhoto = handwrittenImage != null,
+                config = config
+            )
+            val fallbackBody = buildString {
+                append("🛡️ **অফলাইন ফ্যালব্যাক সক্রিয়:** ")
+                append(cleanNotice)
+                append("\n\n")
+                append(MathUnicodeFormatter.format(offlineText))
+            }
+            emitWordStream(
+                fullText = fallbackBody,
+                sourceLabel = "📚 অফলাইন পরীক্ষা ইঞ্জিন (অটো-ফ্যালব্যাক)",
+                resolvedSubject = resolvedSubject,
+                startMs = startMs
+            )
+        }
     }
 
     override suspend fun evaluateSubjectiveAnswer(
@@ -326,14 +391,37 @@ class HybridEduAiRepository(
         mode: InferenceMode
     ): SubjectiveEvaluationResult {
         val baseResult = if (mode == InferenceMode.ONLINE) {
-            evaluateOnlineWithGemini(
-                subject = subject,
-                question = question,
-                maxMarks = maxMarks,
-                modelAnswer = modelAnswer,
-                studentTypedAnswer = studentTypedAnswer,
-                handwrittenImage = handwrittenImage
-            )
+            try {
+                evaluateOnlineWithGemini(
+                    subject = subject,
+                    question = question,
+                    maxMarks = maxMarks,
+                    modelAnswer = modelAnswer,
+                    studentTypedAnswer = studentTypedAnswer,
+                    handwrittenImage = handwrittenImage
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "Online subjective evaluation failed; attempting graceful offline rubric fallback", e)
+                val cleanNotice = MultiProviderOnlineAiClient.toCleanBengaliErrorMessage(e)
+                if (studentTypedAnswer.isNotBlank()) {
+                    val offlineRes = evaluateOfflineByRubric(
+                        maxMarks = maxMarks,
+                        modelAnswer = modelAnswer,
+                        keyTerms = keyTerms,
+                        studentTypedAnswer = studentTypedAnswer
+                    )
+                    offlineRes.copy(
+                        verdict = "🛡️ $cleanNotice\n\nঅফলাইন রুব্রিক মূল্যায়ন: ${offlineRes.verdict}",
+                        evaluatorSource = "📚 অফলাইন রুব্রিক (অটো-ফ্যালব্যাক)"
+                    )
+                } else {
+                    throw IllegalStateException(
+                        "$cleanNotice খাতার ছবি অনলাইনে যাচাই করা না গেলে উত্তরটি নিচে টাইপ করে ১০০% অফলাইন মোডে মূল্যায়ন করতে পারো।"
+                    )
+                }
+            }
         } else {
             if (handwrittenImage != null && studentTypedAnswer.isBlank()) {
                 throw IllegalStateException(

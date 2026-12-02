@@ -15,17 +15,25 @@ import com.example.data.master.WbbseSyllabusGuard
 import com.example.model.WbbseSubject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
+import java.io.IOException
 import java.io.OutputStreamWriter
+import java.net.ConnectException
 import java.net.HttpURLConnection
+import java.net.NoRouteToHostException
+import java.net.SocketTimeoutException
 import java.net.URL
 import java.net.URLEncoder
+import java.net.UnknownHostException
+import javax.net.ssl.SSLException
 
 private const val MULTI_AI_TAG = "MultiProviderOnlineAi"
 private const val PREFS_NAME = "eduai_online_api_keys_prefs"
@@ -366,6 +374,88 @@ object MultiProviderOnlineAiClient {
     fun activeProviderBadge(): String = OnlineApiKeyStore.state.value.activeProviderBadge
 
     /**
+     * Converts any Online AI / network / API / parsing exception into a clean, student-friendly
+     * Bengali message so raw English stack traces, Java class names, or server JSON errors
+     * are NEVER shown in the UI.
+     */
+    fun toCleanBengaliErrorMessage(
+        error: Throwable?,
+        fallbackProvider: OnlineAiProvider? = null
+    ): String {
+        val provider = fallbackProvider ?: OnlineApiKeyStore.getActiveProvider()
+        val providerName = provider.displayName
+        if (error == null) {
+            return "অনলাইন AI ($providerName) সংযোগ করা যায়নি। অফলাইন ইঞ্জিন ব্যবহার করা হচ্ছে।"
+        }
+        if (error is MissingOnlineApiKeyException) {
+            return "🔑 ${error.provider.displayName}-এর API Key সেট করা নেই। 'স্মার্ট সেটিংস' থেকে API Key সেভ করো, অথবা এখনই ১০০% অফলাইন মোডে পড়ো।"
+        }
+        if (error is ProviderHttpException) {
+            val pName = error.provider.displayName
+            return when {
+                error.statusCode == 401 || error.statusCode == 403 || error.isAuthOrQuotaError() && error.statusCode != 429 ->
+                    "🔑 $pName API Key সঠিক নয় বা মেয়াদ শেষ হয়েছে। 'স্মার্ট সেটিংস'-এ গিয়ে সঠিক API Key যাচাই করো।"
+                error.statusCode == 429 ->
+                    "⏳ $pName API-এর দৈনিক কোটা বা রেট লিমিট পূর্ণ হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করো — এখন অফলাইন ইঞ্জিন ব্যবহার করা হচ্ছে।"
+                error.statusCode == 404 ->
+                    "📡 $pName-এর সক্রিয় মডেল এই মুহূর্তে পাওয়া যায়নি। 'স্মার্ট সেটিংস' থেকে API Key পুনরায় যাচাই করো।"
+                error.statusCode == 400 ->
+                    "⚠️ $pName API অনুরোধটি গ্রহণ করা যায়নি। API Key-এর ফরম্যাট যাচাই করে আবার চেষ্টা করো।"
+                error.statusCode in 500..599 ->
+                    "🌐 $pName সার্ভার সাময়িকভাবে ব্যস্ত আছে। কিছুক্ষণ পর আবার চেষ্টা করো।"
+                else ->
+                    "🌐 $pName অনলাইন সার্ভারে সংযোগ করা যায়নি। ইন্টারনেট সংযোগ যাচাই করো।"
+            }
+        }
+        if (error is TimeoutCancellationException || error is SocketTimeoutException) {
+            return "⏱️ অনলাইন AI ($providerName) উত্তর দিতে অতিরিক্ত সময় নিচ্ছে (Timeout)। ইন্টারনেট গতি যাচাই করে আবার চেষ্টা করো।"
+        }
+        if (error is UnknownHostException || error is ConnectException || error is NoRouteToHostException || error is SSLException) {
+            return "📶 ইন্টারনেট সংযোগ পাওয়া যায়নি। Wi-Fi বা মোবাইল ডেটা চালু করো, অথবা অফলাইন ইঞ্জিনে পড়াশোনা চালিয়ে যাও।"
+        }
+        if (error is JSONException) {
+            return "⚠️ অনলাইন AI থেকে প্রাপ্ত তথ্য পড়া যায়নি। আবার চেষ্টা করো বা অফলাইন মোড ব্যবহার করো।"
+        }
+        if (error is IOException) {
+            return "📶 নেটওয়ার্ক সংযোগে বিঘ্ন ঘটেছে। ইন্টারনেট যাচাই করে আবার চেষ্টা করো।"
+        }
+
+        val rawMsg = error.message?.trim().orEmpty()
+        val hasBengali = rawMsg.any { ch -> ch in '\u0980'..'\u09FF' }
+        val leaksRawTechnicalEnglish = rawMsg.contains("Exception", ignoreCase = true) ||
+            rawMsg.contains("java.", ignoreCase = true) ||
+            rawMsg.contains("javax.", ignoreCase = true) ||
+            rawMsg.contains("kotlin.", ignoreCase = true) ||
+            rawMsg.contains("okhttp", ignoreCase = true) ||
+            rawMsg.contains("Unable to resolve host", ignoreCase = true) ||
+            rawMsg.contains("Failed to connect", ignoreCase = true) ||
+            rawMsg.contains("Software caused connection", ignoreCase = true) ||
+            rawMsg.contains("Socket", ignoreCase = true) ||
+            rawMsg.contains("SSL", ignoreCase = true) ||
+            rawMsg.contains("EAI_NODATA", ignoreCase = true) ||
+            rawMsg.contains("ENOENT", ignoreCase = true) ||
+            rawMsg.contains("stacktrace", ignoreCase = true) ||
+            rawMsg.contains("NullPointer", ignoreCase = true)
+
+        if (hasBengali && !leaksRawTechnicalEnglish && rawMsg.length <= 280) {
+            return rawMsg
+        }
+        val lower = rawMsg.lowercase()
+        return when {
+            lower.contains("429") || lower.contains("quota") || lower.contains("rate limit") ->
+                "⏳ $providerName API-এর দৈনিক কোটা বা রেট লিমিট পূর্ণ হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করো।"
+            lower.contains("401") || lower.contains("403") || lower.contains("api key") || lower.contains("unauthorized") ->
+                "🔑 $providerName API Key সঠিক নয় বা অনুমতি নেই। 'স্মার্ট সেটিংস'-এ সঠিক API Key সেভ করো।"
+            lower.contains("timeout") || lower.contains("timed out") ->
+                "⏱️ অনলাইন AI ($providerName) সংযোগের সময়সীমা শেষ হয়েছে। আবার চেষ্টা করো।"
+            lower.contains("network") || lower.contains("host") || lower.contains("connect") || lower.contains("offline") ->
+                "📶 ইন্টারনেট সংযোগ পাওয়া যায়নি। মোবাইল ডেটা বা Wi-Fi যাচাই করো।"
+            else ->
+                "⚠️ অনলাইন AI ($providerName) এই মুহূর্তে উত্তর দিতে পারেনি। অফলাইন মোডে নির্বিঘ্নে পড়াশোনা চালিয়ে যাও।"
+        }
+    }
+
+    /**
      * Executes a text or multimodal (Vision) prompt on the currently selected online provider
      * with automatic model discovery & seamless 400/404 retirement fallback.
      * Always enforces the strict WBBSE Class 10 Study-Only guardrail.
@@ -471,7 +561,7 @@ object MultiProviderOnlineAiClient {
             throw e
         } catch (e: Exception) {
             Log.w(MULTI_AI_TAG, "API Key verification failed for ${effectiveProvider.id}", e)
-            Result.failure(e)
+            Result.failure(IllegalStateException(toCleanBengaliErrorMessage(e, effectiveProvider)))
         }
     }
 
@@ -1007,12 +1097,20 @@ object MultiProviderOnlineAiClient {
 
             if (code !in 200..299) {
                 val serverMsg = extractProviderErrorMessage(text)
-                val friendlyBn = when (code) {
-                    400 -> "${provider.displayName} অনুরোধ ত্রুটি (400): ${serverMsg.ifBlank { "API Key বা অনুরোধের ফরম্যাট যাচাই করো।" }}"
-                    401, 403 -> "❌ ${provider.displayName} API Key সঠিক নয় বা অনুমতি নেই ($code)। 'মডেল' সেটিংসে সঠিক Key দাও।"
-                    404 -> "${provider.displayName} মডেল পাওয়া যায়নি (404): ${serverMsg.ifBlank { modelId }}"
-                    429 -> "⏳ ${provider.displayName} API কোটা বা রেট লিমিট পূর্ণ হয়েছে (429)। কিছুক্ষণ পর আবার চেষ্টা করো।"
-                    else -> "${provider.displayName} সার্ভার ত্রুটি (HTTP $code): ${serverMsg.ifBlank { "ইন্টারনেট সংযোগ যাচাই করো।" }}"
+                val lowerErr = serverMsg.lowercase()
+                val friendlyBn = when {
+                    code == 401 || code == 403 || lowerErr.contains("api key") || lowerErr.contains("invalid x-api-key") ->
+                        "🔑 ${provider.displayName} API Key সঠিক নয় বা অনুমতি নেই। 'স্মার্ট সেটিংস'-এ গিয়ে সঠিক Key যাচাই করো।"
+                    code == 429 || lowerErr.contains("quota") || lowerErr.contains("rate limit") ->
+                        "⏳ ${provider.displayName} API কোটা বা রেট লিমিট পূর্ণ হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করো।"
+                    code == 400 ->
+                        "⚠️ ${provider.displayName} অনুরোধটি প্রক্রিয়া করা যায়নি। API Key ও ইন্টারনেট সংযোগ যাচাই করো।"
+                    code == 404 ->
+                        "📡 ${provider.displayName} সক্রিয় মডেলটি এই মুহূর্তে পাওয়া যায়নি। 'স্মার্ট সেটিংস' থেকে API Key পুনরায় যাচাই করো।"
+                    code in 500..599 ->
+                        "🌐 ${provider.displayName} সার্ভার সাময়িকভাবে ব্যস্ত আছে। কিছুক্ষণ পর আবার চেষ্টা করো।"
+                    else ->
+                        "🌐 ${provider.displayName} অনলাইন সার্ভারে সংযোগ করা যায়নি। ইন্টারনেট সংযোগ যাচাই করো।"
                 }
                 throw ProviderHttpException(
                     statusCode = code,
@@ -1028,9 +1126,7 @@ object MultiProviderOnlineAiClient {
         } catch (e: IllegalStateException) {
             throw e
         } catch (e: Exception) {
-            throw IllegalStateException(
-                "ইন্টারনেট সংযোগে সমস্যা হয়েছে (${provider.displayName}): ${e.localizedMessage ?: "নেটওয়ার্ক যাচাই করো।"}"
-            )
+            throw IllegalStateException(toCleanBengaliErrorMessage(e, provider))
         } finally {
             conn?.disconnect()
         }

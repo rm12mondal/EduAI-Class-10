@@ -575,6 +575,7 @@ fun VisualMindMapModal(
                                 .fillMaxWidth()
                                 .height(34.dp)
                         ) {
+                            if (size.width <= 2f || size.height <= 2f) return@Canvas
                             val centerX = size.width / 2f
                             drawLine(
                                 color = spineColor,
@@ -621,6 +622,7 @@ fun VisualMindMapModal(
                                         .width(28.dp)
                                         .height(64.dp)
                                 ) {
+                                    if (size.width <= 2f || size.height <= 2f) return@Canvas
                                     val x = size.width * 0.42f
                                     drawLine(
                                         color = branch.accentColor.copy(alpha = 0.65f),

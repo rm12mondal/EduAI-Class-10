@@ -291,7 +291,7 @@ class OnlineExamStudioService(
             Log.e(ONLINE_EXAM_TAG, "Failed to generate unique online exam paper", e)
             Result.failure(
                 IllegalStateException(
-                    e.localizedMessage ?: "অনলাইন প্রশ্নপত্র তৈরি করা যায়নি। আবার চেষ্টা করো।"
+                    MultiProviderOnlineAiClient.toCleanBengaliErrorMessage(e)
                 )
             )
         }

@@ -2,6 +2,7 @@ package com.example.viewmodel
 
 import android.content.Context
 import android.net.Uri
+import com.example.data.ai.MultiProviderOnlineAiClient
 import com.example.data.ai.OnlineApiKeyStore
 import com.example.data.local.ExamAttemptEntity
 import com.example.data.local.MasterDataEntity
@@ -233,7 +234,7 @@ class ReadingLearningController(
                 _state.update {
                     it.copy(
                         isEvaluatingFeynman = false,
-                        errorMessage = e.localizedMessage ?: "ফেইনম্যান যাচাই করা যায়নি। আবার চেষ্টা করো।"
+                        errorMessage = MultiProviderOnlineAiClient.toCleanBengaliErrorMessage(e)
                     )
                 }
             }
@@ -279,7 +280,7 @@ class ReadingLearningController(
                 _state.update {
                     it.copy(
                         isLoadingDeepDive = false,
-                        errorMessage = e.localizedMessage ?: "অনলাইন ডিপ-ডাইভ লোড করা যায়নি। ইন্টারনেট ও API Key যাচাই করো।"
+                        errorMessage = MultiProviderOnlineAiClient.toCleanBengaliErrorMessage(e)
                     )
                 }
             }
@@ -446,7 +447,7 @@ class ReadingLearningController(
                 _state.update {
                     it.copy(
                         isPreparingQuiz = false,
-                        errorMessage = e.localizedMessage ?: "কুইক টেস্ট তৈরি করা যায়নি। আবার চেষ্টা করো।"
+                        errorMessage = MultiProviderOnlineAiClient.toCleanBengaliErrorMessage(e)
                     )
                 }
             }
@@ -679,7 +680,7 @@ class ReadingLearningController(
                 _state.update {
                     it.copy(
                         isEvaluatingMathPhoto = false,
-                        errorMessage = e.localizedMessage ?: "খাতা যাচাই করা যায়নি। আবার চেষ্টা করো।"
+                        errorMessage = MultiProviderOnlineAiClient.toCleanBengaliErrorMessage(e)
                     )
                 }
             }

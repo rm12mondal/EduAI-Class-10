@@ -173,19 +173,51 @@ class SmartLearningService(
                     rawUserQueryForPreFilter = query
                 )
             }
-        } catch (e: TimeoutCancellationException) {
-            Log.e(TAG, "Smart Learning tutor timed out", e)
-            throw e
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.e(TAG, "Smart Learning tutor failed", e)
-            throw e
+            Log.w(TAG, "Smart Learning online tutor failed; falling back gracefully to Offline tutor", e)
+            val cleanNotice = MultiProviderOnlineAiClient.toCleanBengaliErrorMessage(e)
+            val (offlineText, _) = buildOfflineTutorExplanation(
+                query = query,
+                subject = resolvedSubject,
+                chapterName = selectedChapter,
+                matchedNotes = matchedNotes,
+                config = config,
+                diagramRequested = diagramRequested
+            )
+            val fallbackText = buildString {
+                append("🛡️ **অফলাইন ফ্যালব্যাক সক্রিয়:** ")
+                append(cleanNotice)
+                append("\n\n")
+                append(MathUnicodeFormatter.format(offlineText))
+            }
+            emitWordByWord(
+                fullText = fallbackText,
+                sourceLabel = "📚 অফলাইন স্মার্ট টিউটর (অটো-ফ্যালব্যাক)",
+                resolvedSubject = resolvedSubject,
+                startMs = startMs
+            )
+            return@flow
         }
 
         val finalText = MathUnicodeFormatter.format(rawReply.trim())
         if (finalText.isBlank()) {
-            throw IllegalStateException("AI টিউটর কোনো উত্তর দেয়নি। আবার চেষ্টা করো।")
+            val (offlineText, _) = buildOfflineTutorExplanation(
+                query = query,
+                subject = resolvedSubject,
+                chapterName = selectedChapter,
+                matchedNotes = matchedNotes,
+                config = config,
+                diagramRequested = diagramRequested
+            )
+            emitWordByWord(
+                fullText = MathUnicodeFormatter.format(offlineText),
+                sourceLabel = "📚 অফলাইন স্মার্ট টিউটর",
+                resolvedSubject = resolvedSubject,
+                startMs = startMs
+            )
+            return@flow
         }
 
         emitWordByWord(finalText, sourceLabel, resolvedSubject, startMs)

@@ -2,6 +2,7 @@ package com.example.viewmodel
 
 import android.content.Context
 import android.net.Uri
+import com.example.data.ai.MultiProviderOnlineAiClient
 import com.example.data.ai.OnlineApiKeyStore
 import com.example.data.exam.OnlineExamStudioService
 import com.example.data.exam.ShortMasterLocalBank
@@ -218,8 +219,7 @@ class OnlineExamStudioController(
                 _state.update {
                     it.copy(
                         stage = OnlineExamStudioStage.CONFIG,
-                        errorMessage = err.localizedMessage
-                            ?: "অনলাইন প্রশ্নপত্র তৈরি করা যায়নি। API Key ও নেটওয়ার্ক চেক করো।"
+                        errorMessage = MultiProviderOnlineAiClient.toCleanBengaliErrorMessage(err)
                     )
                 }
             }
@@ -352,7 +352,7 @@ class OnlineExamStudioController(
                 _state.update {
                     it.copy(
                         stage = OnlineExamStudioStage.ACTIVE_EXAM,
-                        errorMessage = err.localizedMessage ?: "পরীক্ষা মূল্যায়ন করা যায়নি। আবার চেষ্টা করো।"
+                        errorMessage = MultiProviderOnlineAiClient.toCleanBengaliErrorMessage(err)
                     )
                 }
             }

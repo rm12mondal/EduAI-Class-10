@@ -318,6 +318,7 @@ private fun diagramLegendSpec(type: ReadingDiagramType): DiagramLegendSpec = whe
 }
 
 private fun DrawScope.drawDiagramArtwork(type: ReadingDiagramType) {
+    if (size.width <= 2f || size.height <= 2f) return
     when (type) {
         ReadingDiagramType.MATH_QUADRATIC_PARABOLA -> drawQuadraticParabola()
         ReadingDiagramType.MATH_INTEREST_GROWTH -> drawInterestGrowth()
@@ -388,7 +389,8 @@ private fun DrawScope.drawQuadraticParabola() {
     drawPath(path, Color(0xFF38BDF8), style = Stroke(width = 5f, cap = StrokeCap.Round))
 
     // Roots alpha, beta where curve crosses axisY
-    val rootDx = w * 0.32f * kotlin.math.sqrt(((vertexY - axisY) / (h * 0.68f)).coerceAtLeast(0.01f))
+    val denom = (h * 0.68f).coerceAtLeast(1f)
+    val rootDx = w * 0.32f * kotlin.math.sqrt(((vertexY - axisY) / denom).coerceAtLeast(0.01f))
     drawCircle(Color(0xFFF59E0B), 8f, Offset(vertexX - rootDx, axisY))
     drawCircle(Color(0xFFF59E0B), 8f, Offset(vertexX + rootDx, axisY))
     // Vertex highlight
@@ -479,7 +481,7 @@ private fun DrawScope.drawTangentSimilarity() {
     drawCircle(Color(0xFF38BDF8), r, Offset(cx, cy), style = Stroke(width = 4f))
 
     val extP = Offset(w * 0.80f, cy)
-    val dx = extP.x - cx
+    val dx = (extP.x - cx).coerceAtLeast(1f)
     val angle = kotlin.math.acos((r / dx).coerceIn(-1f, 1f))
     val t1 = Offset(cx + r * cos(angle), cy - r * sin(angle))
     val t2 = Offset(cx + r * cos(angle), cy + r * sin(angle))
@@ -568,12 +570,12 @@ private fun DrawScope.drawConeSphere() {
     // Right: 3D Sphere with equatorial ellipse
     val sx = w * 0.72f
     val sy = h * 0.50f
-    val sr = h * 0.34f
+    val sr = (h * 0.34f).coerceAtLeast(1f)
     drawCircle(
         brush = Brush.radialGradient(
             listOf(Color(0xFF7DD3FC).copy(alpha = 0.45f), Color(0xFF38BDF8).copy(alpha = 0.14f), Color(0xFF1E3A8A).copy(alpha = 0.2f)),
             center = Offset(sx - sr * 0.3f, sy - sr * 0.3f),
-            radius = sr * 1.4f
+            radius = (sr * 1.4f).coerceAtLeast(1f)
         ),
         radius = sr,
         center = Offset(sx, sy)
@@ -628,11 +630,11 @@ private fun DrawScope.drawStatisticsOgive() {
     val barW = (rightX - leftX - 20f) / heights.size
     heights.forEachIndexed { idx, frac ->
         val bx = leftX + 10f + idx * barW
-        val bh = (baseY - 22f) * frac
+        val bh = ((baseY - 22f) * frac).coerceAtLeast(1f)
         drawRoundRect(
             color = Color(0xFF38BDF8).copy(alpha = 0.35f),
             topLeft = Offset(bx + 4f, baseY - bh),
-            size = Size(barW - 8f, bh),
+            size = Size((barW - 8f).coerceAtLeast(2f), bh),
             cornerRadius = CornerRadius(6f, 6f)
         )
     }
@@ -877,16 +879,17 @@ private fun DrawScope.drawNeuronReflex() {
     val segLen = (axonEnd.x - axonStart.x - 18f) / sheaths
     for (i in 0 until sheaths) {
         val sx = axonStart.x + 8f + i * segLen
+        val capsuleW = (segLen - 10f).coerceAtLeast(4f)
         drawRoundRect(
             color = Color(0xFF38BDF8).copy(alpha = 0.35f),
             topLeft = Offset(sx, cy - 12f),
-            size = Size(segLen - 10f, 24f),
+            size = Size(capsuleW, 24f),
             cornerRadius = CornerRadius(12f, 12f)
         )
         drawRoundRect(
             color = Color(0xFF38BDF8),
             topLeft = Offset(sx, cy - 12f),
-            size = Size(segLen - 10f, 24f),
+            size = Size(capsuleW, 24f),
             cornerRadius = CornerRadius(12f, 12f),
             style = Stroke(2.2f)
         )
