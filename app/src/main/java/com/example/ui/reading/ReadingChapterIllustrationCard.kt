@@ -53,7 +53,7 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-private data class DiagramLegendSpec(
+internal data class DiagramLegendSpec(
     val badgeTitleBn: String,
     val tags: List<Pair<String, Color>>,
     val bgTop: Color,
@@ -164,7 +164,7 @@ fun ReadingChapterIllustrationCard(
     }
 }
 
-private fun diagramLegendSpec(type: ReadingDiagramType): DiagramLegendSpec = when (type) {
+internal fun diagramLegendSpec(type: ReadingDiagramType): DiagramLegendSpec = when (type) {
     ReadingDiagramType.MATH_QUADRATIC_PARABOLA -> DiagramLegendSpec(
         "দ্বিঘাত বক্ররেখা ও বীজ",
         listOf("পরাবৃত্ত y=ax²+bx+c" to Color(0xFF38BDF8), "বীজদ্বয় α, β" to Color(0xFFF59E0B), "শীর্ষবিন্দু (−b/2a)" to Color(0xFF34D399)),
@@ -317,7 +317,7 @@ private fun diagramLegendSpec(type: ReadingDiagramType): DiagramLegendSpec = whe
     )
 }
 
-private fun DrawScope.drawDiagramArtwork(type: ReadingDiagramType) {
+internal fun DrawScope.drawDiagramArtwork(type: ReadingDiagramType) {
     if (size.width <= 2f || size.height <= 2f) return
     when (type) {
         ReadingDiagramType.MATH_QUADRATIC_PARABOLA -> drawQuadraticParabola()

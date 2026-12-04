@@ -16,8 +16,11 @@ import com.example.model.WbbseSubject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -38,12 +41,14 @@ import javax.net.ssl.SSLException
 private const val MULTI_AI_TAG = "MultiProviderOnlineAi"
 private const val PREFS_NAME = "eduai_online_api_keys_prefs"
 private const val KEY_ACTIVE_PROVIDER = "active_online_provider"
+private const val KEY_ACTIVE_SLOT_INDEX = "active_api_key_slot_index"
 private const val KEY_GEMINI_API = "api_key_gemini"
 private const val KEY_OPENAI_API = "api_key_openai"
 private const val KEY_CLAUDE_API = "api_key_claude"
 private const val KEY_GEMINI_MODEL = "cached_model_gemini"
 private const val KEY_OPENAI_MODEL = "cached_model_openai"
 private const val KEY_CLAUDE_MODEL = "cached_model_claude"
+private const val MAX_API_KEY_SLOTS = 4
 
 enum class OnlineAiProvider(
     val id: String,
@@ -98,9 +103,46 @@ enum class OnlineAiProvider(
     }
 }
 
+enum class ApiKeySlotStatus(
+    val id: String,
+    val badgeBn: String
+) {
+    EMPTY("empty", "খালি"),
+    READY("ready", "প্রস্তুত (Ready)"),
+    ACTIVE("active", "সক্রিয় (Active)"),
+    EXHAUSTED("exhausted", "লিমিট শেষ (Exhausted)");
+
+    companion object {
+        fun fromId(id: String?): ApiKeySlotStatus =
+            entries.firstOrNull { it.id.equals(id, ignoreCase = true) } ?: EMPTY
+    }
+}
+
+@Immutable
+data class ApiKeySlotInfo(
+    val slotNumber: Int, // 1..4 ("Key 1", "Key 2", "Key 3", "Key 4")
+    val provider: OnlineAiProvider = OnlineAiProvider.GEMINI,
+    val hasKey: Boolean = false,
+    val maskedKey: String = "",
+    val cachedModelId: String = "",
+    val status: ApiKeySlotStatus = ApiKeySlotStatus.EMPTY,
+    val lastStatusNoteBn: String = ""
+) {
+    val slotLabel: String
+        get() = "Key $slotNumber"
+
+    val resolvedModelLabel: String
+        get() = cachedModelId.ifBlank { provider.defaultModelLabel }
+
+    val providerWithModelBadge: String
+        get() = "${provider.displayName} ($resolvedModelLabel)"
+}
+
 @Immutable
 data class OnlineAiConfigState(
     val activeProvider: OnlineAiProvider = OnlineAiProvider.GEMINI,
+    val activeSlotNumber: Int = 1,
+    val keySlots: List<ApiKeySlotInfo> = (1..4).map { ApiKeySlotInfo(slotNumber = it) },
     val hasGeminiKey: Boolean = false,
     val hasOpenAiKey: Boolean = false,
     val hasClaudeKey: Boolean = false,
@@ -111,25 +153,42 @@ data class OnlineAiConfigState(
     val openAiCachedModel: String = "",
     val claudeCachedModel: String = "",
     val isVerifying: Boolean = false,
+    val verifyingSlotNumber: Int? = null,
     val verificationMessage: String? = null,
-    val verificationSucceeded: Boolean? = null
+    val verificationSucceeded: Boolean? = null,
+    val latestRotationNoticeBn: String? = null
 ) {
+    val activeSlotInfo: ApiKeySlotInfo?
+        get() = keySlots.firstOrNull { it.slotNumber == activeSlotNumber && it.hasKey }
+            ?: keySlots.firstOrNull { it.hasKey && it.status != ApiKeySlotStatus.EXHAUSTED }
+            ?: keySlots.firstOrNull { it.hasKey }
+
+    val savedKeysCount: Int
+        get() = keySlots.count { it.hasKey }
+
+    val availableKeysCount: Int
+        get() = keySlots.count { it.hasKey && it.status != ApiKeySlotStatus.EXHAUSTED }
+
     val hasActiveApiKey: Boolean
-        get() = hasKeyFor(activeProvider)
+        get() = keySlots.any { it.hasKey } || hasKeyFor(activeProvider)
 
     val activeMaskedKey: String
-        get() = maskedKeyFor(activeProvider)
+        get() = activeSlotInfo?.maskedKey?.takeIf { it.isNotBlank() } ?: maskedKeyFor(activeProvider)
 
     val activeModelId: String
-        get() = resolvedModelIdFor(activeProvider)
+        get() = activeSlotInfo?.resolvedModelLabel ?: resolvedModelIdFor(activeProvider)
 
     val activeProviderBadge: String
-        get() = "${activeProvider.displayName} ($activeModelId)"
+        get() = activeSlotInfo?.let { "${it.slotLabel} • ${it.provider.displayName} (${it.resolvedModelLabel})" }
+            ?: "${activeProvider.displayName} ($activeModelId)"
+
+    fun slotInfo(slotNumber: Int): ApiKeySlotInfo =
+        keySlots.firstOrNull { it.slotNumber == slotNumber } ?: ApiKeySlotInfo(slotNumber = slotNumber)
 
     fun hasKeyFor(provider: OnlineAiProvider): Boolean = when (provider) {
-        OnlineAiProvider.GEMINI -> hasGeminiKey
-        OnlineAiProvider.OPENAI -> hasOpenAiKey
-        OnlineAiProvider.CLAUDE -> hasClaudeKey
+        OnlineAiProvider.GEMINI -> hasGeminiKey || keySlots.any { it.hasKey && it.provider == OnlineAiProvider.GEMINI }
+        OnlineAiProvider.OPENAI -> hasOpenAiKey || keySlots.any { it.hasKey && it.provider == OnlineAiProvider.OPENAI }
+        OnlineAiProvider.CLAUDE -> hasClaudeKey || keySlots.any { it.hasKey && it.provider == OnlineAiProvider.CLAUDE }
     }
 
     fun maskedKeyFor(provider: OnlineAiProvider): String = when (provider) {
@@ -139,6 +198,8 @@ data class OnlineAiConfigState(
     }
 
     fun resolvedModelIdFor(provider: OnlineAiProvider): String {
+        val slotModel = keySlots.firstOrNull { it.hasKey && it.provider == provider && it.cachedModelId.isNotBlank() }?.cachedModelId
+        if (!slotModel.isNullOrBlank()) return slotModel
         val cached = when (provider) {
             OnlineAiProvider.GEMINI -> geminiCachedModel
             OnlineAiProvider.OPENAI -> openAiCachedModel
@@ -196,11 +257,16 @@ internal class ProviderHttpException(
  * Zero Firebase dependency, zero main-thread blocking, instant reactive StateFlow updates.
  */
 object OnlineApiKeyStore {
+    const val MAX_API_KEY_SLOTS = 4
+
     @Volatile
     private var prefs: SharedPreferences? = null
 
     private val _state = MutableStateFlow(OnlineAiConfigState())
     val state: StateFlow<OnlineAiConfigState> = _state.asStateFlow()
+
+    private val _rotationToastEvents = MutableSharedFlow<String>(extraBufferCapacity = 8)
+    val rotationToastEvents: SharedFlow<String> = _rotationToastEvents.asSharedFlow()
 
     fun init(context: Context) {
         if (prefs == null) {
@@ -210,19 +276,136 @@ object OnlineApiKeyStore {
                 }
             }
         }
+        migrateLegacySingleKeysToSlotsIfNeeded()
         refreshState(preserveStatus = false)
     }
 
-    fun getActiveProvider(): OnlineAiProvider = _state.value.activeProvider
+    private fun migrateLegacySingleKeysToSlotsIfNeeded() {
+        val p = prefs ?: return
+        val anySlotPopulated = (1..MAX_API_KEY_SLOTS).any { slot ->
+            p.getString(slotKeyPref(slot), "").orEmpty().isNotBlank()
+        }
+        if (anySlotPopulated) return
+
+        val legacyGemini = p.getString(KEY_GEMINI_API, "").orEmpty().trim()
+        val legacyOpenAi = p.getString(KEY_OPENAI_API, "").orEmpty().trim()
+        val legacyClaude = p.getString(KEY_CLAUDE_API, "").orEmpty().trim()
+        val legacyItems = buildList {
+            if (legacyGemini.isNotBlank()) add(Triple(OnlineAiProvider.GEMINI, legacyGemini, p.getString(KEY_GEMINI_MODEL, "").orEmpty().trim()))
+            if (legacyOpenAi.isNotBlank()) add(Triple(OnlineAiProvider.OPENAI, legacyOpenAi, p.getString(KEY_OPENAI_MODEL, "").orEmpty().trim()))
+            if (legacyClaude.isNotBlank()) add(Triple(OnlineAiProvider.CLAUDE, legacyClaude, p.getString(KEY_CLAUDE_MODEL, "").orEmpty().trim()))
+        }
+        if (legacyItems.isEmpty()) return
+
+        val editor = p.edit()
+        legacyItems.forEachIndexed { idx, (prov, keyVal, modelVal) ->
+            val slot = idx + 1
+            editor.putString(slotKeyPref(slot), keyVal)
+            editor.putString(slotProviderPref(slot), prov.id)
+            if (modelVal.isNotBlank()) {
+                editor.putString(slotModelPref(slot), modelVal)
+            }
+            editor.putString(slotStatusPref(slot), if (slot == 1) ApiKeySlotStatus.ACTIVE.id else ApiKeySlotStatus.READY.id)
+        }
+        editor.putInt(KEY_ACTIVE_SLOT_INDEX, 1)
+        editor.apply()
+    }
+
+    fun getActiveProvider(): OnlineAiProvider = _state.value.activeSlotInfo?.provider ?: _state.value.activeProvider
+
+    fun getActiveSlotNumber(): Int = _state.value.activeSlotInfo?.slotNumber ?: _state.value.activeSlotNumber
+
+    fun getSlotRawApiKey(slotNumber: Int): String {
+        val p = prefs ?: return ""
+        return p.getString(slotKeyPref(slotNumber.coerceIn(1, MAX_API_KEY_SLOTS)), "").orEmpty().trim()
+    }
+
+    fun getSlotProvider(slotNumber: Int): OnlineAiProvider {
+        val p = prefs ?: return OnlineAiProvider.GEMINI
+        val slotNum = slotNumber.coerceIn(1, MAX_API_KEY_SLOTS)
+        val rawKey = getSlotRawApiKey(slotNum)
+        val detected = OnlineAiProvider.detectFromApiKey(rawKey)
+        if (detected != null) return detected
+        return OnlineAiProvider.fromId(p.getString(slotProviderPref(slotNum), OnlineAiProvider.GEMINI.id))
+    }
 
     fun getApiKeyFor(provider: OnlineAiProvider): String {
         val p = prefs ?: return ""
+        val activeSlot = _state.value.activeSlotInfo
+        if (activeSlot != null && activeSlot.hasKey && activeSlot.provider == provider) {
+            val k = getSlotRawApiKey(activeSlot.slotNumber)
+            if (k.isNotBlank()) return k
+        }
+        for (slot in 1..MAX_API_KEY_SLOTS) {
+            val k = getSlotRawApiKey(slot)
+            if (k.isNotBlank() && getSlotProvider(slot) == provider) return k
+        }
         return p.getString(prefKeyFor(provider), "").orEmpty().trim()
     }
 
-    fun getActiveApiKey(): String = getApiKeyFor(getActiveProvider())
+    fun getActiveApiKey(): String {
+        val activeSlot = _state.value.activeSlotInfo
+        if (activeSlot != null && activeSlot.hasKey) {
+            val k = getSlotRawApiKey(activeSlot.slotNumber)
+            if (k.isNotBlank()) return k
+        }
+        for (slot in 1..MAX_API_KEY_SLOTS) {
+            val k = getSlotRawApiKey(slot)
+            if (k.isNotBlank()) return k
+        }
+        return getApiKeyFor(_state.value.activeProvider)
+    }
 
     fun hasActiveApiKey(): Boolean = getActiveApiKey().isNotBlank()
+
+    /**
+     * Returns all populated slots (1..4) ordered starting from the currently active slot,
+     * prioritizing non-exhausted slots first, then exhausted slots as a final retry pass.
+     */
+    fun getRotationOrderedPopulatedSlots(): List<Int> {
+        val populated = (1..MAX_API_KEY_SLOTS).filter { getSlotRawApiKey(it).isNotBlank() }
+        if (populated.isEmpty()) return emptyList()
+        val currentActive = _state.value.activeSlotNumber.coerceIn(1, MAX_API_KEY_SLOTS)
+        val startIdx = populated.indexOf(currentActive).takeIf { it >= 0 } ?: 0
+        val circular = populated.indices.map { offset ->
+            populated[(startIdx + offset) % populated.size]
+        }
+        val nonExhausted = circular.filter { slot ->
+            _state.value.slotInfo(slot).status != ApiKeySlotStatus.EXHAUSTED
+        }
+        val exhausted = circular.filter { slot ->
+            _state.value.slotInfo(slot).status == ApiKeySlotStatus.EXHAUSTED
+        }
+        return (nonExhausted + exhausted).distinct()
+    }
+
+    fun getCachedModelIdForSlot(slotNumber: Int, provider: OnlineAiProvider): String? {
+        val p = prefs ?: return null
+        val slotModel = p.getString(slotModelPref(slotNumber.coerceIn(1, MAX_API_KEY_SLOTS)), null)
+            ?.trim()
+            ?.takeIf { it.isNotBlank() }
+        return slotModel ?: getCachedModelId(provider)
+    }
+
+    fun saveCachedModelIdForSlot(slotNumber: Int, provider: OnlineAiProvider, modelId: String) {
+        val clean = modelId.trim()
+        if (clean.isBlank()) return
+        val slot = slotNumber.coerceIn(1, MAX_API_KEY_SLOTS)
+        prefs?.edit()
+            ?.putString(slotModelPref(slot), clean)
+            ?.putString(modelPrefKeyFor(provider), clean)
+            ?.apply()
+        refreshState(preserveStatus = true)
+    }
+
+    fun clearCachedModelIdForSlot(slotNumber: Int, provider: OnlineAiProvider) {
+        val slot = slotNumber.coerceIn(1, MAX_API_KEY_SLOTS)
+        prefs?.edit()
+            ?.remove(slotModelPref(slot))
+            ?.remove(modelPrefKeyFor(provider))
+            ?.apply()
+        refreshState(preserveStatus = true)
+    }
 
     fun getCachedModelId(provider: OnlineAiProvider): String? {
         val p = prefs ?: return null
@@ -232,7 +415,11 @@ object OnlineApiKeyStore {
     fun saveCachedModelId(provider: OnlineAiProvider, modelId: String) {
         val clean = modelId.trim()
         if (clean.isBlank()) return
-        prefs?.edit()?.putString(modelPrefKeyFor(provider), clean)?.apply()
+        val activeSlot = getActiveSlotNumber()
+        prefs?.edit()
+            ?.putString(modelPrefKeyFor(provider), clean)
+            ?.putString(slotModelPref(activeSlot), clean)
+            ?.apply()
         refreshState(preserveStatus = true)
     }
 
@@ -243,30 +430,105 @@ object OnlineApiKeyStore {
 
     fun selectProvider(provider: OnlineAiProvider) {
         prefs?.edit()?.putString(KEY_ACTIVE_PROVIDER, provider.id)?.apply()
-        _state.value = _state.value.copy(
-            activeProvider = provider,
-            verificationMessage = null,
-            verificationSucceeded = null
-        )
+        val matchingSlot = _state.value.keySlots.firstOrNull { it.hasKey && it.provider == provider }?.slotNumber
+        if (matchingSlot != null) {
+            selectActiveSlot(matchingSlot)
+        } else {
+            _state.value = _state.value.copy(
+                activeProvider = provider,
+                verificationMessage = null,
+                verificationSucceeded = null
+            )
+        }
     }
 
-    /**
-     * Saves the API key (auto-detecting provider from key prefix if applicable) and clears
-     * any previously cached model ID for that provider so fresh active discovery runs cleanly.
-     */
-    fun saveApiKey(provider: OnlineAiProvider, rawKey: String): OnlineAiProvider {
+    fun selectActiveSlot(slotNumber: Int) {
+        val slot = slotNumber.coerceIn(1, MAX_API_KEY_SLOTS)
+        val p = prefs ?: return
+        val keyVal = getSlotRawApiKey(slot)
+        val prov = if (keyVal.isNotBlank()) getSlotProvider(slot) else _state.value.activeProvider
+        val editor = p.edit()
+            .putInt(KEY_ACTIVE_SLOT_INDEX, slot)
+            .putString(KEY_ACTIVE_PROVIDER, prov.id)
+        if (keyVal.isNotBlank()) {
+            editor.putString(slotStatusPref(slot), ApiKeySlotStatus.ACTIVE.id)
+        }
+        editor.apply()
+        refreshState(preserveStatus = true)
+    }
+
+    fun saveApiKeyInSlot(
+        slotNumber: Int,
+        fallbackProvider: OnlineAiProvider,
+        rawKey: String,
+        makeActive: Boolean = true
+    ): OnlineAiProvider {
+        val slot = slotNumber.coerceIn(1, MAX_API_KEY_SLOTS)
         val clean = rawKey.trim()
-        val resolvedProvider = OnlineAiProvider.detectFromApiKey(clean) ?: provider
-        prefs?.edit()
-            ?.putString(KEY_ACTIVE_PROVIDER, resolvedProvider.id)
+        val resolvedProvider = OnlineAiProvider.detectFromApiKey(clean) ?: fallbackProvider
+        val editor = prefs?.edit()
+            ?.putString(slotKeyPref(slot), clean)
+            ?.putString(slotProviderPref(slot), resolvedProvider.id)
+            ?.remove(slotModelPref(slot))
+            ?.putString(slotStatusPref(slot), if (makeActive) ApiKeySlotStatus.ACTIVE.id else ApiKeySlotStatus.READY.id)
+            ?.putString(slotNotePref(slot), "প্রস্তুত • ${resolvedProvider.chipLabel}")
             ?.putString(prefKeyFor(resolvedProvider), clean)
             ?.remove(modelPrefKeyFor(resolvedProvider))
-            ?.apply()
+        if (makeActive) {
+            editor?.putInt(KEY_ACTIVE_SLOT_INDEX, slot)
+            editor?.putString(KEY_ACTIVE_PROVIDER, resolvedProvider.id)
+        }
+        editor?.apply()
         refreshState(preserveStatus = false)
         return resolvedProvider
     }
 
+    /**
+     * Legacy single-key save entry point — saves into the currently selected slot (or Slot 1).
+     */
+    fun saveApiKey(provider: OnlineAiProvider, rawKey: String): OnlineAiProvider {
+        val targetSlot = _state.value.activeSlotNumber.coerceIn(1, MAX_API_KEY_SLOTS)
+        return saveApiKeyInSlot(
+            slotNumber = targetSlot,
+            fallbackProvider = provider,
+            rawKey = rawKey,
+            makeActive = true
+        )
+    }
+
+    fun clearApiKeySlot(slotNumber: Int) {
+        val slot = slotNumber.coerceIn(1, MAX_API_KEY_SLOTS)
+        val prevProvider = getSlotProvider(slot)
+        prefs?.edit()
+            ?.remove(slotKeyPref(slot))
+            ?.remove(slotProviderPref(slot))
+            ?.remove(slotModelPref(slot))
+            ?.remove(slotStatusPref(slot))
+            ?.remove(slotNotePref(slot))
+            ?.apply()
+
+        // If another slot exists, make the first available slot active
+        val nextAvailable = (1..MAX_API_KEY_SLOTS).firstOrNull { it != slot && getSlotRawApiKey(it).isNotBlank() }
+        if (nextAvailable != null) {
+            prefs?.edit()
+                ?.putInt(KEY_ACTIVE_SLOT_INDEX, nextAvailable)
+                ?.putString(KEY_ACTIVE_PROVIDER, getSlotProvider(nextAvailable).id)
+                ?.putString(slotStatusPref(nextAvailable), ApiKeySlotStatus.ACTIVE.id)
+                ?.apply()
+        }
+        refreshState(preserveStatus = false)
+        _state.value = _state.value.copy(
+            verificationMessage = "Key $slot (${prevProvider.displayName}) মুছে ফেলা হয়েছে।",
+            verificationSucceeded = null
+        )
+    }
+
     fun clearApiKey(provider: OnlineAiProvider) {
+        val matchingSlot = _state.value.keySlots.firstOrNull { it.hasKey && it.provider == provider }?.slotNumber
+        if (matchingSlot != null) {
+            clearApiKeySlot(matchingSlot)
+            return
+        }
         prefs?.edit()
             ?.remove(prefKeyFor(provider))
             ?.remove(modelPrefKeyFor(provider))
@@ -278,11 +540,80 @@ object OnlineApiKeyStore {
         )
     }
 
-    fun setVerifying(verifying: Boolean, provider: OnlineAiProvider = getActiveProvider()) {
+    fun resetExhaustedKeyStatuses() {
+        val p = prefs ?: return
+        val editor = p.edit()
+        val activeSlot = p.getInt(KEY_ACTIVE_SLOT_INDEX, 1).coerceIn(1, MAX_API_KEY_SLOTS)
+        for (slot in 1..MAX_API_KEY_SLOTS) {
+            if (getSlotRawApiKey(slot).isNotBlank()) {
+                val status = if (slot == activeSlot) ApiKeySlotStatus.ACTIVE else ApiKeySlotStatus.READY
+                editor.putString(slotStatusPref(slot), status.id)
+                editor.putString(slotNotePref(slot), "পুনরায় সক্রিয় করা হয়েছে")
+            }
+        }
+        editor.apply()
+        refreshState(preserveStatus = false)
+        _state.value = _state.value.copy(
+            verificationMessage = "✅ সব সেভ করা API Key পুনরায় সক্রিয় (Ready) করা হয়েছে।",
+            verificationSucceeded = true
+        )
+    }
+
+    internal fun markSlotExhaustedAndRotate(
+        failedSlotNumber: Int,
+        reasonBn: String,
+        nextSlotNumber: Int?
+    ): String? {
+        val p = prefs ?: return null
+        val failedSlot = failedSlotNumber.coerceIn(1, MAX_API_KEY_SLOTS)
+        val editor = p.edit()
+            .putString(slotStatusPref(failedSlot), ApiKeySlotStatus.EXHAUSTED.id)
+            .putString(slotNotePref(failedSlot), reasonBn)
+
+        var rotationToast: String? = null
+        if (nextSlotNumber != null && nextSlotNumber != failedSlot) {
+            val nextSlot = nextSlotNumber.coerceIn(1, MAX_API_KEY_SLOTS)
+            val nextProvider = getSlotProvider(nextSlot)
+            editor.putInt(KEY_ACTIVE_SLOT_INDEX, nextSlot)
+            editor.putString(KEY_ACTIVE_PROVIDER, nextProvider.id)
+            editor.putString(slotStatusPref(nextSlot), ApiKeySlotStatus.ACTIVE.id)
+            editor.putString(slotNotePref(nextSlot), "অটো-ফেইলওভার সক্রিয়")
+            rotationToast = "🔄 Key $failedSlot-এর লিমিট শেষ বা ত্রুটি হয়েছে, স্বয়ংক্রিয়ভাবে Key $nextSlot (${nextProvider.displayName}) চালু হয়েছে"
+        }
+        editor.apply()
+        refreshState(preserveStatus = true)
+        if (rotationToast != null) {
+            _state.value = _state.value.copy(latestRotationNoticeBn = rotationToast)
+            _rotationToastEvents.tryEmit(rotationToast)
+        }
+        return rotationToast
+    }
+
+    internal fun markSlotActiveSuccess(slotNumber: Int, provider: OnlineAiProvider, modelId: String) {
+        val slot = slotNumber.coerceIn(1, MAX_API_KEY_SLOTS)
+        prefs?.edit()
+            ?.putInt(KEY_ACTIVE_SLOT_INDEX, slot)
+            ?.putString(KEY_ACTIVE_PROVIDER, provider.id)
+            ?.putString(slotProviderPref(slot), provider.id)
+            ?.putString(slotModelPref(slot), modelId)
+            ?.putString(slotStatusPref(slot), ApiKeySlotStatus.ACTIVE.id)
+            ?.putString(slotNotePref(slot), "সক্রিয় • $modelId")
+            ?.putString(modelPrefKeyFor(provider), modelId)
+            ?.apply()
+        refreshState(preserveStatus = true)
+    }
+
+    fun setVerifying(
+        verifying: Boolean,
+        provider: OnlineAiProvider = getActiveProvider(),
+        slotNumber: Int? = null
+    ) {
+        val slotTag = slotNumber?.let { "Key $it (${provider.displayName})" } ?: provider.displayName
         _state.value = _state.value.copy(
             isVerifying = verifying,
+            verifyingSlotNumber = if (verifying) slotNumber else null,
             verificationMessage = if (verifying) {
-                "${provider.displayName}-এর সর্বশেষ সক্রিয় মডেল খোঁজা ও Key যাচাই করা হচ্ছে..."
+                "$slotTag-এর সর্বশেষ সক্রিয় মডেল খোঁজা ও Key যাচাই করা হচ্ছে..."
             } else {
                 _state.value.verificationMessage
             },
@@ -293,6 +624,7 @@ object OnlineApiKeyStore {
     fun setVerificationResult(succeeded: Boolean, message: String) {
         _state.value = _state.value.copy(
             isVerifying = false,
+            verifyingSlotNumber = null,
             verificationSucceeded = succeeded,
             verificationMessage = message
         )
@@ -300,16 +632,64 @@ object OnlineApiKeyStore {
 
     private fun refreshState(preserveStatus: Boolean) {
         val p = prefs ?: return
-        val provider = OnlineAiProvider.fromId(p.getString(KEY_ACTIVE_PROVIDER, OnlineAiProvider.GEMINI.id))
+        val savedActiveSlot = p.getInt(KEY_ACTIVE_SLOT_INDEX, 1).coerceIn(1, MAX_API_KEY_SLOTS)
+        val firstPopulatedSlot = (1..MAX_API_KEY_SLOTS).firstOrNull {
+            p.getString(slotKeyPref(it), "").orEmpty().isNotBlank()
+        }
+        val effectiveActiveSlot = if (p.getString(slotKeyPref(savedActiveSlot), "").orEmpty().isNotBlank()) {
+            savedActiveSlot
+        } else {
+            firstPopulatedSlot ?: savedActiveSlot
+        }
+
+        val slots = (1..MAX_API_KEY_SLOTS).map { slotNum ->
+            val rawKey = p.getString(slotKeyPref(slotNum), "").orEmpty().trim()
+            val hasKey = rawKey.isNotBlank()
+            val storedProvider = OnlineAiProvider.fromId(p.getString(slotProviderPref(slotNum), OnlineAiProvider.GEMINI.id))
+            val resolvedProvider = OnlineAiProvider.detectFromApiKey(rawKey) ?: storedProvider
+            val cachedModel = p.getString(slotModelPref(slotNum), "").orEmpty().trim()
+            val rawStatus = ApiKeySlotStatus.fromId(p.getString(slotStatusPref(slotNum), null))
+            val effectiveStatus = when {
+                !hasKey -> ApiKeySlotStatus.EMPTY
+                rawStatus == ApiKeySlotStatus.EXHAUSTED -> ApiKeySlotStatus.EXHAUSTED
+                slotNum == effectiveActiveSlot -> ApiKeySlotStatus.ACTIVE
+                else -> ApiKeySlotStatus.READY
+            }
+            val note = p.getString(slotNotePref(slotNum), "").orEmpty().trim()
+            ApiKeySlotInfo(
+                slotNumber = slotNum,
+                provider = resolvedProvider,
+                hasKey = hasKey,
+                maskedKey = maskKey(rawKey),
+                cachedModelId = cachedModel,
+                status = effectiveStatus,
+                lastStatusNoteBn = note
+            )
+        }
+
+        val activeSlotObj = slots.firstOrNull { it.slotNumber == effectiveActiveSlot && it.hasKey }
+            ?: slots.firstOrNull { it.hasKey && it.status != ApiKeySlotStatus.EXHAUSTED }
+            ?: slots.firstOrNull { it.hasKey }
+
+        val provider = activeSlotObj?.provider
+            ?: OnlineAiProvider.fromId(p.getString(KEY_ACTIVE_PROVIDER, OnlineAiProvider.GEMINI.id))
+
         val gemini = p.getString(KEY_GEMINI_API, "").orEmpty().trim()
+            .ifBlank { slots.firstOrNull { it.hasKey && it.provider == OnlineAiProvider.GEMINI }?.let { getSlotRawApiKey(it.slotNumber) }.orEmpty() }
         val openai = p.getString(KEY_OPENAI_API, "").orEmpty().trim()
+            .ifBlank { slots.firstOrNull { it.hasKey && it.provider == OnlineAiProvider.OPENAI }?.let { getSlotRawApiKey(it.slotNumber) }.orEmpty() }
         val claude = p.getString(KEY_CLAUDE_API, "").orEmpty().trim()
+            .ifBlank { slots.firstOrNull { it.hasKey && it.provider == OnlineAiProvider.CLAUDE }?.let { getSlotRawApiKey(it.slotNumber) }.orEmpty() }
+
         val geminiModel = p.getString(KEY_GEMINI_MODEL, "").orEmpty().trim()
         val openaiModel = p.getString(KEY_OPENAI_MODEL, "").orEmpty().trim()
         val claudeModel = p.getString(KEY_CLAUDE_MODEL, "").orEmpty().trim()
         val prev = _state.value
+
         _state.value = OnlineAiConfigState(
             activeProvider = provider,
+            activeSlotNumber = effectiveActiveSlot,
+            keySlots = slots,
             hasGeminiKey = gemini.isNotBlank(),
             hasOpenAiKey = openai.isNotBlank(),
             hasClaudeKey = claude.isNotBlank(),
@@ -320,10 +700,18 @@ object OnlineApiKeyStore {
             openAiCachedModel = openaiModel,
             claudeCachedModel = claudeModel,
             isVerifying = if (preserveStatus) prev.isVerifying else false,
+            verifyingSlotNumber = if (preserveStatus) prev.verifyingSlotNumber else null,
             verificationMessage = if (preserveStatus) prev.verificationMessage else null,
-            verificationSucceeded = if (preserveStatus) prev.verificationSucceeded else null
+            verificationSucceeded = if (preserveStatus) prev.verificationSucceeded else null,
+            latestRotationNoticeBn = if (preserveStatus) prev.latestRotationNoticeBn else null
         )
     }
+
+    private fun slotKeyPref(slot: Int): String = "api_key_slot_$slot"
+    private fun slotProviderPref(slot: Int): String = "api_provider_slot_$slot"
+    private fun slotModelPref(slot: Int): String = "api_model_slot_$slot"
+    private fun slotStatusPref(slot: Int): String = "api_status_slot_$slot"
+    private fun slotNotePref(slot: Int): String = "api_note_slot_$slot"
 
     private fun prefKeyFor(provider: OnlineAiProvider): String = when (provider) {
         OnlineAiProvider.GEMINI -> KEY_GEMINI_API
@@ -456,9 +844,12 @@ object MultiProviderOnlineAiClient {
     }
 
     /**
-     * Executes a text or multimodal (Vision) prompt on the currently selected online provider
-     * with automatic model discovery & seamless 400/404 retirement fallback.
-     * Always enforces the strict WBBSE Class 10 Study-Only guardrail.
+     * Executes a text or multimodal (Vision) prompt across the 4-slot API key rotation pool:
+     * - Starts with the currently active API key slot.
+     * - If the active key hits a rate limit (429), quota error, auth error (401/403), or server failure,
+     *   marks that slot as EXHAUSTED, automatically rotates to the next saved API key (Key 1 -> Key 2 -> Key 3 -> Key 4),
+     *   and emits a Bengali failover toast (e.g., "🔄 Key 1-এর লিমিট শেষ, স্বয়ংক্রিয়ভাবে Key 2 চালু হয়েছে").
+     * - Only throws when ALL saved API keys have failed so the caller can fall back to the Offline engine.
      */
     suspend fun generateText(
         userPrompt: String,
@@ -475,27 +866,83 @@ object MultiProviderOnlineAiClient {
             return@withContext WbbseSyllabusGuard.STUDY_ONLY_REFUSAL_BN
         }
 
-        val activeProvider = OnlineApiKeyStore.getActiveProvider()
-        val rawApiKey = OnlineApiKeyStore.getApiKeyFor(activeProvider)
-        if (rawApiKey.isBlank()) {
-            throw MissingOnlineApiKeyException(activeProvider)
-        }
-        // Extra safety: if key prefix explicitly belongs to a provider, route to that provider
-        val provider = OnlineAiProvider.detectFromApiKey(rawApiKey) ?: activeProvider
-
+        val candidateSlots = OnlineApiKeyStore.getRotationOrderedPopulatedSlots()
         val fullSystemInstruction = buildSystemInstruction(roleInstruction, jsonMode)
-        val (reply, _) = callProviderWithAutoDiscovery(
-            provider = provider,
-            apiKey = rawApiKey,
-            systemInstruction = fullSystemInstruction,
-            userPrompt = userPrompt,
-            images = images,
-            jsonMode = jsonMode,
-            temperature = temperature,
-            maxTokens = maxTokens,
-            forceRediscover = false
-        )
-        reply
+
+        if (candidateSlots.isEmpty()) {
+            val activeProvider = OnlineApiKeyStore.getActiveProvider()
+            val legacyKey = OnlineApiKeyStore.getApiKeyFor(activeProvider)
+            if (legacyKey.isBlank()) {
+                throw MissingOnlineApiKeyException(activeProvider)
+            }
+            val provider = OnlineAiProvider.detectFromApiKey(legacyKey) ?: activeProvider
+            val (reply, _) = callProviderWithAutoDiscovery(
+                provider = provider,
+                apiKey = legacyKey,
+                systemInstruction = fullSystemInstruction,
+                userPrompt = userPrompt,
+                images = images,
+                jsonMode = jsonMode,
+                temperature = temperature,
+                maxTokens = maxTokens,
+                forceRediscover = false,
+                slotNumber = 1
+            )
+            return@withContext reply
+        }
+
+        var lastError: Exception? = null
+        for ((attemptIdx, slotNum) in candidateSlots.withIndex()) {
+            val rawApiKey = OnlineApiKeyStore.getSlotRawApiKey(slotNum)
+            if (rawApiKey.isBlank()) continue
+            val slotProvider = OnlineApiKeyStore.getSlotProvider(slotNum)
+            val provider = OnlineAiProvider.detectFromApiKey(rawApiKey) ?: slotProvider
+            try {
+                val (reply, resolvedModelId) = callProviderWithAutoDiscovery(
+                    provider = provider,
+                    apiKey = rawApiKey,
+                    systemInstruction = fullSystemInstruction,
+                    userPrompt = userPrompt,
+                    images = images,
+                    jsonMode = jsonMode,
+                    temperature = temperature,
+                    maxTokens = maxTokens,
+                    forceRediscover = false,
+                    slotNumber = slotNum
+                )
+                OnlineApiKeyStore.markSlotActiveSuccess(slotNum, provider, resolvedModelId)
+                return@withContext reply
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                lastError = e
+                val nextSlot = candidateSlots.getOrNull(attemptIdx + 1)
+                val reasonBn = when {
+                    e is ProviderHttpException && e.statusCode == 429 -> "লিমিট শেষ (429)"
+                    e is ProviderHttpException && (e.statusCode == 401 || e.statusCode == 403) -> "Key অবৈধ (${e.statusCode})"
+                    else -> "সংযোগ ব্যর্থ"
+                }
+                val isNetworkDown = e is UnknownHostException || e is ConnectException || e is NoRouteToHostException
+                if (!isNetworkDown) {
+                    OnlineApiKeyStore.markSlotExhaustedAndRotate(
+                        failedSlotNumber = slotNum,
+                        reasonBn = reasonBn,
+                        nextSlotNumber = nextSlot
+                    )
+                }
+                if (nextSlot != null && !isNetworkDown) {
+                    Log.w(
+                        MULTI_AI_TAG,
+                        "Key $slotNum (${provider.displayName}) failed ($reasonBn); auto-rotating to Key $nextSlot"
+                    )
+                    continue
+                } else {
+                    break
+                }
+            }
+        }
+
+        throw lastError ?: MissingOnlineApiKeyException(OnlineApiKeyStore.getActiveProvider())
     }
 
     /**
@@ -527,7 +974,8 @@ object MultiProviderOnlineAiClient {
      */
     suspend fun verifyApiKey(
         provider: OnlineAiProvider,
-        rawApiKey: String
+        rawApiKey: String,
+        slotNumber: Int? = null
     ): Result<String> = withContext(Dispatchers.IO) {
         val cleanKey = rawApiKey.trim()
         if (cleanKey.length < 10) {
@@ -549,11 +997,16 @@ object MultiProviderOnlineAiClient {
                 jsonMode = false,
                 temperature = 0.0,
                 maxTokens = 32,
-                forceRediscover = true
+                forceRediscover = true,
+                slotNumber = slotNumber
             )
             if (reply.isNotBlank()) {
+                if (slotNumber != null) {
+                    OnlineApiKeyStore.markSlotActiveSuccess(slotNumber, effectiveProvider, activeModelId)
+                }
                 val prefix = if (wasAutoDetected) "✅ অটো-ডিটেক্ট: " else "✅ "
-                Result.success("$prefix${effectiveProvider.chipLabel} ($activeModelId) সফলভাবে যাচাই ও সেভ হয়েছে!")
+                val slotTag = slotNumber?.let { "Key $it • " }.orEmpty()
+                Result.success("$prefix$slotTag${effectiveProvider.chipLabel} ($activeModelId) সফলভাবে যাচাই ও সেভ হয়েছে!")
             } else {
                 Result.failure(IllegalStateException("সার্ভার থেকে খালি উত্তর এসেছে। আবার চেষ্টা করো।"))
             }
@@ -659,10 +1112,17 @@ object MultiProviderOnlineAiClient {
         jsonMode: Boolean,
         temperature: Double,
         maxTokens: Int,
-        forceRediscover: Boolean
+        forceRediscover: Boolean,
+        slotNumber: Int? = null
     ): Pair<String, String> {
         var failedCachedModel: String? = null
-        val cachedModel = if (forceRediscover) null else OnlineApiKeyStore.getCachedModelId(provider)
+        val cachedModel = if (forceRediscover) {
+            null
+        } else if (slotNumber != null) {
+            OnlineApiKeyStore.getCachedModelIdForSlot(slotNumber, provider)
+        } else {
+            OnlineApiKeyStore.getCachedModelId(provider)
+        }
 
         // 1. Fast path using cached active model
         if (!cachedModel.isNullOrBlank()) {
@@ -685,7 +1145,11 @@ object MultiProviderOnlineAiClient {
                         MULTI_AI_TAG,
                         "Cached ${provider.id} model '$cachedModel' returned HTTP ${e.statusCode}; clearing cache & rediscovering active models"
                     )
-                    OnlineApiKeyStore.clearCachedModelId(provider)
+                    if (slotNumber != null) {
+                        OnlineApiKeyStore.clearCachedModelIdForSlot(slotNumber, provider)
+                    } else {
+                        OnlineApiKeyStore.clearCachedModelId(provider)
+                    }
                     failedCachedModel = cachedModel
                 } else {
                     throw e
@@ -712,7 +1176,11 @@ object MultiProviderOnlineAiClient {
                     temperature = temperature,
                     maxTokens = maxTokens
                 )
-                OnlineApiKeyStore.saveCachedModelId(provider, candidateModelId)
+                if (slotNumber != null) {
+                    OnlineApiKeyStore.saveCachedModelIdForSlot(slotNumber, provider, candidateModelId)
+                } else {
+                    OnlineApiKeyStore.saveCachedModelId(provider, candidateModelId)
+                }
                 return reply to candidateModelId
             } catch (e: ProviderHttpException) {
                 lastError = e

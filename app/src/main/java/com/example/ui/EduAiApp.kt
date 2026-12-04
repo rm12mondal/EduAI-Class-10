@@ -326,6 +326,20 @@ fun EduAiApp(
         }
     }
 
+    val appContext = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(viewModel) {
+        viewModel.onlineKeyRotationToastEvents.collect { rotationToastMsg ->
+            if (rotationToastMsg.isNotBlank()) {
+                android.widget.Toast.makeText(
+                    appContext,
+                    rotationToastMsg,
+                    android.widget.Toast.LENGTH_SHORT
+                ).show()
+                snackbarHostState.showSnackbar(rotationToastMsg)
+            }
+        }
+    }
+
     CompositionLocalProvider(LocalAppBranding provides resolvedBranding) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val useNavRail = maxWidth >= 600.dp
@@ -1043,7 +1057,7 @@ fun EduAiApp(
             )
         }
 
-        // Isolated Draggable AssistiveTouch-Style Floating "D" Action Hub
+        // Isolated Draggable AssistiveTouch-Style Stacked "Raj" + "D" Floating Action Hub
         IsolatedFloatingDHubHost(
             viewModel = viewModel,
             exactTextbookMode = uiState.exactTextbookMode,
@@ -1055,6 +1069,11 @@ fun EduAiApp(
                 brahmastramChatState.messages.any { it.role != "user" } ||
                 stepByStepMemoryChatState.messages.any { it.role != "user" } ||
                 dateStudyChatState.messages.any { it.role != "user" },
+            isAnyExternalModalOpen = plannerState.isSheetOpen ||
+                pdfState.pendingExportRequest != null ||
+                mindMapTree != null ||
+                dateStudyState.isDatePickerDialogOpen ||
+                appLockState.isLocked,
             onShowMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } }
         )
 
@@ -1128,6 +1147,7 @@ private fun IsolatedFloatingDHubHost(
     exactTextbookMode: Boolean,
     activeMistakesCount: Int,
     hasLatestAnswerForMindMap: Boolean,
+    isAnyExternalModalOpen: Boolean = false,
     onShowMessage: (String) -> Unit
 ) {
     val speechState by viewModel.speechState.collectAsStateWithLifecycle()
@@ -1166,6 +1186,8 @@ private fun IsolatedFloatingDHubHost(
         onShortcutGrammarLab = viewModel::shortcutOpenGrammarLab,
         onShortcutExportPdf = viewModel::exportLatestToPdfFromDHub,
         onShortcutSettings = viewModel::shortcutOpenSettings,
+        isAnyExternalModalOpen = isAnyExternalModalOpen,
+        onTriggerRajTextbookAction = viewModel::handleRajTextbookPageAction,
         onShowMessage = onShowMessage
     )
 }
@@ -1341,8 +1363,12 @@ private fun ActiveScreenHost(
             uiState = uiState,
             onlineAiConfig = onlineAiConfig,
             onSelectOnlineProvider = viewModel::selectOnlineAiProvider,
+            onSelectApiKeySlot = viewModel::selectOnlineApiKeySlot,
             onSaveAndVerifyApiKey = viewModel::saveAndVerifyOnlineApiKey,
+            onSaveAndVerifyApiKeySlot = viewModel::saveAndVerifyOnlineApiKeySlot,
             onClearApiKey = viewModel::clearOnlineApiKey,
+            onClearApiKeySlot = viewModel::clearOnlineApiKeySlot,
+            onResetExhaustedApiKeys = viewModel::resetExhaustedOnlineApiKeys,
             onImportGgufUri = viewModel::importGgufFromUri,
             onScanModels = viewModel::scanGgufModels,
             onCreateDiagnosticGguf = viewModel::createDiagnosticGgufTestFile,

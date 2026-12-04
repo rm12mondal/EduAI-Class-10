@@ -192,9 +192,51 @@ class EduAiAuditIntegrityTest {
     }
 
     @Test
-    fun apiKeyAutoDetectionIdentifiesAllThreeProviders() {
+    fun apiKeyAutoDetectionIdentifiesAllThreeProvidersAndFourKeySlots() {
         assertEquals(OnlineAiProvider.GEMINI, OnlineAiProvider.detectFromApiKey("AIzaSyD1234567890abcdef"))
         assertEquals(OnlineAiProvider.CLAUDE, OnlineAiProvider.detectFromApiKey("sk-ant-api03-1234567890"))
         assertEquals(OnlineAiProvider.OPENAI, OnlineAiProvider.detectFromApiKey("sk-proj-1234567890abcdef"))
+
+        val defaultConfig = com.example.data.ai.OnlineAiConfigState()
+        assertEquals(4, defaultConfig.keySlots.size)
+        assertEquals("Key 1", defaultConfig.keySlots[0].slotLabel)
+        assertEquals("Key 2", defaultConfig.keySlots[1].slotLabel)
+        assertEquals("Key 3", defaultConfig.keySlots[2].slotLabel)
+        assertEquals("Key 4", defaultConfig.keySlots[3].slotLabel)
+    }
+
+    @Test
+    fun rajOfficialTextbookBankProvidesAllSevenWbbseTextbooksWithPageByPageContent() {
+        val textbooks = com.example.data.textbook.WbbseOfficialTextbookBank.allTextbooks
+        assertEquals(7, textbooks.size)
+
+        val expectedBookTitles = listOf(
+            "সাহিত্য সঞ্চয়ন",
+            "Bliss",
+            "গণিত প্রকাশ",
+            "ইতিহাস ও পরিবেশ",
+            "ভূগোল ও পরিবেশ",
+            "ভৌতবিজ্ঞান ও পরিবেশ",
+            "জীবনবিজ্ঞান ও পরিবেশ"
+        )
+        assertEquals(expectedBookTitles, textbooks.map { it.bookTitleBn })
+
+        textbooks.forEach { book ->
+            assertTrue("${book.bookTitleBn} must have chapters", book.chapters.isNotEmpty())
+            assertEquals("পৃষ্ঠা ১–১১", book.chapters[0].pageRangeLabelBn)
+            if (book.chapters.size >= 2) {
+                assertEquals("পৃষ্ঠা ১২–২৪", book.chapters[1].pageRangeLabelBn)
+            }
+            book.chapters.forEach { ch ->
+                assertTrue("${ch.id} must have pages", ch.pages.isNotEmpty())
+                assertEquals(ch.endPage - ch.startPage + 1, ch.pages.size)
+                ch.pages.forEach { page ->
+                    assertTrue("Page ${page.pageNumber} paragraphs empty", page.paragraphs.isNotEmpty())
+                    assertTrue("Page ${page.pageNumber} keyDefinitions empty", page.keyDefinitions.isNotEmpty())
+                    assertTrue("Page ${page.pageNumber} formulasAndFacts empty", page.formulasAndFacts.isNotEmpty())
+                    assertTrue("Page ${page.pageNumber} fullPageText blank", page.fullPageText().isNotBlank())
+                }
+            }
+        }
     }
 }

@@ -541,6 +541,7 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
     )
 
     val onlineAiConfig: StateFlow<OnlineAiConfigState> = OnlineApiKeyStore.state
+    val onlineKeyRotationToastEvents = OnlineApiKeyStore.rotationToastEvents
 
     init {
         OnlineApiKeyStore.init(appContext)
@@ -565,19 +566,46 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
         OnlineApiKeyStore.selectProvider(provider)
     }
 
+    fun selectOnlineApiKeySlot(slotNumber: Int) {
+        OnlineApiKeyStore.selectActiveSlot(slotNumber)
+    }
+
     fun saveAndVerifyOnlineApiKey(provider: OnlineAiProvider, rawKey: String) {
+        val targetSlot = OnlineApiKeyStore.state.value.activeSlotNumber.coerceIn(1, OnlineApiKeyStore.MAX_API_KEY_SLOTS)
+        saveAndVerifyOnlineApiKeySlot(
+            slotNumber = targetSlot,
+            fallbackProvider = provider,
+            rawKey = rawKey
+        )
+    }
+
+    fun saveAndVerifyOnlineApiKeySlot(
+        slotNumber: Int,
+        fallbackProvider: OnlineAiProvider,
+        rawKey: String
+    ) {
+        val slot = slotNumber.coerceIn(1, OnlineApiKeyStore.MAX_API_KEY_SLOTS)
         val clean = rawKey.trim()
         if (clean.isBlank()) {
             OnlineApiKeyStore.setVerificationResult(
                 succeeded = false,
-                message = "অনুগ্রহ করে প্রথমে ${provider.chipLabel}-এর API Key পেস্ট করো।"
+                message = "অনুগ্রহ করে প্রথমে Key $slot-এর জন্য একটি API Key পেস্ট করো।"
             )
             return
         }
-        val resolvedProvider = OnlineApiKeyStore.saveApiKey(provider, clean)
-        OnlineApiKeyStore.setVerifying(true, resolvedProvider)
+        val resolvedProvider = OnlineApiKeyStore.saveApiKeyInSlot(
+            slotNumber = slot,
+            fallbackProvider = fallbackProvider,
+            rawKey = clean,
+            makeActive = true
+        )
+        OnlineApiKeyStore.setVerifying(true, resolvedProvider, slotNumber = slot)
         viewModelScope.launch {
-            val result = MultiProviderOnlineAiClient.verifyApiKey(provider, clean)
+            val result = MultiProviderOnlineAiClient.verifyApiKey(
+                provider = resolvedProvider,
+                rawApiKey = clean,
+                slotNumber = slot
+            )
             result.onSuccess { msg ->
                 OnlineApiKeyStore.setVerificationResult(succeeded = true, message = msg)
             }.onFailure { err ->
@@ -591,6 +619,14 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
 
     fun clearOnlineApiKey(provider: OnlineAiProvider) {
         OnlineApiKeyStore.clearApiKey(provider)
+    }
+
+    fun clearOnlineApiKeySlot(slotNumber: Int) {
+        OnlineApiKeyStore.clearApiKeySlot(slotNumber)
+    }
+
+    fun resetExhaustedOnlineApiKeys() {
+        OnlineApiKeyStore.resetExhaustedKeyStatuses()
     }
 
     private suspend fun reloadPersistedExamChatFromRoom() {
@@ -2992,6 +3028,37 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
     fun openResultsFromTenYearsExam() {
         tenYearsExamController.close()
         selectTab(AppTab.EXAMS)
+    }
+
+    fun handleRajTextbookPageAction(payload: com.example.ui.hub.RajTextbookActionPayload) {
+        ttsManager.stop()
+        setDailyPlannerSheetOpen(false)
+        closeMindMap()
+        closeAllOverlaysForShortcut()
+        val excerpt = payload.highlightedOrPageText.trim()
+        when (payload.action) {
+            com.example.ui.hub.RajTextbookPageAction.EXPLAIN_SIMPLE -> {
+                selectTab(AppTab.CHAT)
+                selectChatSubject(payload.subject)
+                sendQuestion(
+                    "📖 পাঠ্যবই (${payload.bookTitleBn} • অধ্যায় ${payload.chapterNumber}: ${payload.chapterTitleBn} • পৃষ্ঠা ${payload.pageNumberBn}):\n\"$excerpt\"\n\n💡 এই অংশটি খুব সহজ বাংলায় উদাহরণসহ ধাপে ধাপে বুঝিয়ে দাও।"
+                )
+            }
+            com.example.ui.hub.RajTextbookPageAction.MAKE_QA -> {
+                selectTab(AppTab.CHAT)
+                selectChatSubject(payload.subject)
+                sendQuestion(
+                    "📖 পাঠ্যবই (${payload.bookTitleBn} • অধ্যায় ${payload.chapterNumber}: ${payload.chapterTitleBn} • পৃষ্ঠা ${payload.pageNumberBn}):\n\"$excerpt\"\n\n📝 এই পাতার অংশ থেকে মাধ্যমিক পরীক্ষার উপযোগী গুরুত্বপূর্ণ MCQ, ১ নম্বরের সংক্ষিপ্ত প্রশ্ন ও ২/৩ নম্বরের প্রশ্ন-উত্তর তৈরি করে দাও।"
+                )
+            }
+            com.example.ui.hub.RajTextbookPageAction.TAKE_QUIZ -> {
+                selectTab(AppTab.EXAMS)
+                selectExamSubject(payload.subject)
+                sendExamChatMessage(
+                    "${payload.subject.bengaliName} পাঠ্যবই '${payload.bookTitleBn}'-এর '${payload.chapterTitleBn}' অধ্যায়ের পৃষ্ঠা ${payload.pageNumberBn} (${excerpt.take(200)}) থেকে আমার একটি নরমাল টেস্ট নাও।"
+                )
+            }
+        }
     }
 
     private data class DataBundle(

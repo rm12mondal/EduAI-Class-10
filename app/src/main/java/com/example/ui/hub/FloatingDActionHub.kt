@@ -66,6 +66,7 @@ import androidx.compose.material.icons.rounded.RocketLaunch
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -165,6 +166,8 @@ fun FloatingDActionHub(
     onShortcutGrammarLab: () -> Unit,
     onShortcutExportPdf: () -> Unit,
     onShortcutSettings: () -> Unit,
+    isAnyExternalModalOpen: Boolean = false,
+    onTriggerRajTextbookAction: (RajTextbookActionPayload) -> Unit = {},
     onShowMessage: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -172,6 +175,7 @@ fun FloatingDActionHub(
     val density = LocalDensity.current
 
     var isMenuOpen by remember { mutableStateOf(false) }
+    var isRajOpen by remember { mutableStateOf(false) }
 
     BackHandler(enabled = isMenuOpen) {
         isMenuOpen = false
@@ -225,6 +229,7 @@ fun FloatingDActionHub(
         modifier = modifier.fillMaxSize()
     ) {
         val fabSizeDp = 56.dp
+        val stackSpacingDp = 12.dp
         val edgePaddingDp = 12.dp
         val topSafeDp = 76.dp
         val bottomSafeDp = 96.dp
@@ -232,11 +237,45 @@ fun FloatingDActionHub(
         val maxWpx = with(density) { maxWidth.toPx() }
         val maxHpx = with(density) { maxHeight.toPx() }
         val fabPx = with(density) { fabSizeDp.toPx() }
+        val stackGapPx = with(density) { stackSpacingDp.toPx() }
         val padPx = with(density) { edgePaddingDp.toPx() }
         val topMinY = with(density) { topSafeDp.toPx() }
         val bottomMaxY = (maxHpx - fabPx - with(density) { bottomSafeDp.toPx() }).coerceAtLeast(topMinY)
         val rightMaxX = (maxWpx - fabPx - padPx).coerceAtLeast(padPx)
-        val dynamicMaxHeight = (maxHeight * 0.85f).coerceIn(360.dp, 680.dp)
+        val dynamicMaxHeight = (maxHeight * 0.86f).coerceIn(360.dp, 700.dp)
+
+        // Independent initial positions: neatly stacked on the right edge without overlapping
+        val defaultYD = (bottomMaxY * 0.74f).coerceIn(topMinY, bottomMaxY)
+        val defaultYRaj = (defaultYD - fabPx - stackGapPx).coerceIn(topMinY, bottomMaxY)
+
+        // Independent draggable state for "D" button (offsetXD, offsetYD)
+        var hasCustomOffsetD by remember { mutableStateOf(false) }
+        var offsetXD by remember { mutableStateOf(rightMaxX) }
+        var offsetYD by remember { mutableStateOf(defaultYD) }
+
+        // Independent draggable state for "Raj" button (offsetXRaj, offsetYRaj)
+        var hasCustomOffsetRaj by remember { mutableStateOf(false) }
+        var offsetXRaj by remember { mutableStateOf(rightMaxX) }
+        var offsetYRaj by remember { mutableStateOf(defaultYRaj) }
+
+        // Clamp both buttons independently when screen bounds change or initialize
+        LaunchedEffect(rightMaxX, topMinY, bottomMaxY, defaultYD, defaultYRaj) {
+            if (!hasCustomOffsetD) {
+                offsetXD = rightMaxX
+                offsetYD = defaultYD
+            } else {
+                offsetXD = offsetXD.coerceIn(padPx, rightMaxX)
+                offsetYD = offsetYD.coerceIn(topMinY, bottomMaxY)
+            }
+
+            if (!hasCustomOffsetRaj) {
+                offsetXRaj = rightMaxX
+                offsetYRaj = defaultYRaj
+            } else {
+                offsetXRaj = offsetXRaj.coerceIn(padPx, rightMaxX)
+                offsetYRaj = offsetYRaj.coerceIn(topMinY, bottomMaxY)
+            }
+        }
 
         // 1. Scrim + Compact Popup Menu when open
         AnimatedVisibility(
@@ -364,11 +403,68 @@ fun FloatingDActionHub(
             }
         }
 
-        // 2. Isolated Draggable AssistiveTouch-Style Circular "D" Floating Button
-        // Hidden while the Quick Action Hub sheet is open so it never overlaps menu cards.
-        if (!isMenuOpen) {
+        // 1B. Scrim + "Raj" Official WBBSE Class 10 Textbook Reader Floating Sheet when open
+        AnimatedVisibility(
+            visible = isRajOpen,
+            enter = fadeIn(tween(180)),
+            exit = fadeOut(tween(150))
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.50f))
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = { isRajOpen = false }
+                    )
+                    .padding(horizontal = 14.dp, vertical = 20.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                AnimatedVisibility(
+                    visible = isRajOpen,
+                    enter = scaleIn(initialScale = 0.90f) + fadeIn(),
+                    exit = scaleOut(targetScale = 0.92f) + fadeOut()
+                ) {
+                    RajTextbookReaderSheetCard(
+                        maxSheetHeight = dynamicMaxHeight,
+                        onClose = { isRajOpen = false },
+                        onTriggerPageAction = { payload ->
+                            isRajOpen = false
+                            onTriggerRajTextbookAction(payload)
+                        }
+                    )
+                }
+            }
+        }
+
+        // 2. Decoupled, Independently Draggable Floating Buttons ("Raj" and "D")
+        // Both buttons remain strictly hidden whenever any modal or sheet is open.
+        val shouldHideFloatingOrbs = isMenuOpen || isRajOpen || isAnyExternalModalOpen
+        if (!shouldHideFloatingOrbs) {
+            DraggableFloatingRajOrb(
+                fabSizeDp = fabSizeDp,
+                offsetXRaj = offsetXRaj.coerceIn(padPx, rightMaxX),
+                offsetYRaj = offsetYRaj.coerceIn(topMinY, bottomMaxY),
+                padPx = padPx,
+                rightMaxX = rightMaxX,
+                topMinY = topMinY,
+                bottomMaxY = bottomMaxY,
+                onUpdateOffsetRaj = { newX, newY ->
+                    hasCustomOffsetRaj = true
+                    offsetXRaj = newX.coerceIn(padPx, rightMaxX)
+                    offsetYRaj = newY.coerceIn(topMinY, bottomMaxY)
+                },
+                onOpenRajReader = {
+                    isMenuOpen = false
+                    isRajOpen = true
+                }
+            )
+
             DraggableFloatingDOrb(
                 fabSizeDp = fabSizeDp,
+                offsetXD = offsetXD.coerceIn(padPx, rightMaxX),
+                offsetYD = offsetYD.coerceIn(topMinY, bottomMaxY),
                 padPx = padPx,
                 rightMaxX = rightMaxX,
                 topMinY = topMinY,
@@ -377,20 +473,151 @@ fun FloatingDActionHub(
                 isPodcastPlaying = podcastState.isPlaying,
                 exactTextbookMode = exactTextbookMode,
                 isMenuOpen = false,
-                onToggleMenu = { isMenuOpen = true }
+                onUpdateOffsetD = { newX, newY ->
+                    hasCustomOffsetD = true
+                    offsetXD = newX.coerceIn(padPx, rightMaxX)
+                    offsetYD = newY.coerceIn(topMinY, bottomMaxY)
+                },
+                onToggleMenu = {
+                    isRajOpen = false
+                    isMenuOpen = true
+                }
             )
         }
     }
 }
 
 /**
- * Independent lightweight composable scope for the draggable floating "D" orb.
- * Isolates drag offsets, spring snap animations, and live pulse transitions so
- * dragging or pulsing never triggers recomposition of the popup menu or parent UI.
+ * Standalone, independently draggable floating "Raj" button (Royal Crown/Book icon for WBBSE Class 10 Official Textbook Reader).
+ * Uses its own independent coordinates (offsetXRaj, offsetYRaj) and clamps strictly within screen bounds.
+ */
+@Composable
+private fun DraggableFloatingRajOrb(
+    fabSizeDp: androidx.compose.ui.unit.Dp,
+    offsetXRaj: Float,
+    offsetYRaj: Float,
+    padPx: Float,
+    rightMaxX: Float,
+    topMinY: Float,
+    bottomMaxY: Float,
+    onUpdateOffsetRaj: (Float, Float) -> Unit,
+    onOpenRajReader: () -> Unit
+) {
+    var isDraggingRaj by remember { mutableStateOf(false) }
+
+    val animatedOffsetRaj by animateOffsetAsState(
+        targetValue = Offset(
+            x = offsetXRaj.coerceIn(padPx, rightMaxX),
+            y = offsetYRaj.coerceIn(topMinY, bottomMaxY)
+        ),
+        animationSpec = if (isDraggingRaj) {
+            spring(stiffness = Spring.StiffnessHigh)
+        } else {
+            spring(
+                dampingRatio = Spring.DampingRatioMediumBouncy,
+                stiffness = Spring.StiffnessMediumLow
+            )
+        },
+        label = "raj_fab_independent_offset"
+    )
+
+    Box(
+        modifier = Modifier
+            .offset {
+                IntOffset(
+                    x = animatedOffsetRaj.x.roundToInt(),
+                    y = animatedOffsetRaj.y.roundToInt()
+                )
+            }
+            .size(fabSizeDp)
+            .graphicsLayer {
+                val scale = if (isDraggingRaj) 1.08f else 1f
+                scaleX = scale
+                scaleY = scale
+                alpha = if (isDraggingRaj) 1f else 0.94f
+            }
+            .pointerInput(padPx, rightMaxX, topMinY, bottomMaxY) {
+                var liveX = offsetXRaj
+                var liveY = offsetYRaj
+                detectDragGestures(
+                    onDragStart = {
+                        liveX = offsetXRaj
+                        liveY = offsetYRaj
+                        isDraggingRaj = true
+                    },
+                    onDragEnd = {
+                        isDraggingRaj = false
+                        onUpdateOffsetRaj(
+                            liveX.coerceIn(padPx, rightMaxX),
+                            liveY.coerceIn(topMinY, bottomMaxY)
+                        )
+                    },
+                    onDragCancel = {
+                        isDraggingRaj = false
+                    },
+                    onDrag = { change, dragAmount ->
+                        change.consume()
+                        liveX = (liveX + dragAmount.x).coerceIn(padPx, rightMaxX)
+                        liveY = (liveY + dragAmount.y).coerceIn(topMinY, bottomMaxY)
+                        onUpdateOffsetRaj(liveX, liveY)
+                    }
+                )
+            }
+            .shadow(elevation = 10.dp, shape = CircleShape, clip = false)
+            .clip(CircleShape)
+            .background(
+                Brush.linearGradient(
+                    colors = listOf(
+                        Color(0xFF78350F),
+                        Color(0xFFD97706),
+                        Color(0xFFB45309)
+                    )
+                )
+            )
+            .clickable(onClick = onOpenRajReader)
+            .testTag("floating_raj_button"),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .size(46.dp)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.14f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.WorkspacePremium,
+                    contentDescription = "Raj WBBSE Textbook Reader",
+                    tint = Color(0xFFFDE68A),
+                    modifier = Modifier.size(16.dp)
+                )
+                Text(
+                    text = "Raj",
+                    style = MaterialTheme.typography.labelLarge.copy(
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 13.sp,
+                        letterSpacing = 0.3.sp
+                    ),
+                    color = Color.White
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Standalone, independently draggable floating "D" orb (Quick Action Hub).
+ * Uses its own independent coordinates (offsetXD, offsetYD) and clamps strictly within screen bounds.
  */
 @Composable
 private fun DraggableFloatingDOrb(
     fabSizeDp: androidx.compose.ui.unit.Dp,
+    offsetXD: Float,
+    offsetYD: Float,
     padPx: Float,
     rightMaxX: Float,
     topMinY: Float,
@@ -399,28 +626,17 @@ private fun DraggableFloatingDOrb(
     isPodcastPlaying: Boolean,
     exactTextbookMode: Boolean,
     isMenuOpen: Boolean,
+    onUpdateOffsetD: (Float, Float) -> Unit,
     onToggleMenu: () -> Unit
 ) {
-    var isDragging by remember { mutableStateOf(false) }
-    var targetOffset by remember { mutableStateOf<Offset?>(null) }
-    val resolvedTarget = targetOffset ?: Offset(
-        x = rightMaxX,
-        y = (bottomMaxY * 0.72f).coerceIn(topMinY, bottomMaxY)
-    )
+    var isDraggingD by remember { mutableStateOf(false) }
 
-    // Clamp cleanly when screen rotates / resizes
-    LaunchedEffect(rightMaxX, bottomMaxY) {
-        targetOffset?.let { current ->
-            targetOffset = Offset(
-                x = current.x.coerceIn(padPx, rightMaxX),
-                y = current.y.coerceIn(topMinY, bottomMaxY)
-            )
-        }
-    }
-
-    val animatedOffset by animateOffsetAsState(
-        targetValue = resolvedTarget,
-        animationSpec = if (isDragging) {
+    val animatedOffsetD by animateOffsetAsState(
+        targetValue = Offset(
+            x = offsetXD.coerceIn(padPx, rightMaxX),
+            y = offsetYD.coerceIn(topMinY, bottomMaxY)
+        ),
+        animationSpec = if (isDraggingD) {
             spring(stiffness = Spring.StiffnessHigh)
         } else {
             spring(
@@ -428,7 +644,7 @@ private fun DraggableFloatingDOrb(
                 stiffness = Spring.StiffnessMediumLow
             )
         },
-        label = "d_fab_snap_offset"
+        label = "d_fab_independent_offset"
     )
 
     val isLiveActivity = isListening || isPodcastPlaying
@@ -445,62 +661,41 @@ private fun DraggableFloatingDOrb(
         modifier = Modifier
             .offset {
                 IntOffset(
-                    x = animatedOffset.x.roundToInt(),
-                    y = animatedOffset.y.roundToInt()
+                    x = animatedOffsetD.x.roundToInt(),
+                    y = animatedOffsetD.y.roundToInt()
                 )
             }
             .size(fabSizeDp)
             .graphicsLayer {
-                val scale = if (isDragging) 1.08f else pulseScale
+                val scale = if (isDraggingD) 1.08f else pulseScale
                 scaleX = scale
                 scaleY = scale
-                alpha = if (isDragging || isMenuOpen || isLiveActivity) 1f else 0.90f
+                alpha = if (isDraggingD || isMenuOpen || isLiveActivity) 1f else 0.92f
             }
-            .pointerInput(rightMaxX, topMinY, bottomMaxY) {
+            .pointerInput(padPx, rightMaxX, topMinY, bottomMaxY) {
+                var liveX = offsetXD
+                var liveY = offsetYD
                 detectDragGestures(
                     onDragStart = {
-                        isDragging = true
+                        liveX = offsetXD
+                        liveY = offsetYD
+                        isDraggingD = true
                     },
                     onDragEnd = {
-                        isDragging = false
-                        val cur = targetOffset ?: resolvedTarget
-                        // Snap cleanly to the nearest screen edge (left, right, top, or bottom)
-                        val distLeft = cur.x - padPx
-                        val distRight = rightMaxX - cur.x
-                        val distTop = cur.y - topMinY
-                        val distBottom = bottomMaxY - cur.y
-                        val minEdge = minOf(distLeft, distRight, distTop, distBottom)
-
-                        val snapped = when {
-                            minEdge == distTop && distTop < 72f -> Offset(
-                                x = cur.x.coerceIn(padPx, rightMaxX),
-                                y = topMinY
-                            )
-                            minEdge == distBottom && distBottom < 72f -> Offset(
-                                x = cur.x.coerceIn(padPx, rightMaxX),
-                                y = bottomMaxY
-                            )
-                            distLeft <= distRight -> Offset(
-                                x = padPx,
-                                y = cur.y.coerceIn(topMinY, bottomMaxY)
-                            )
-                            else -> Offset(
-                                x = rightMaxX,
-                                y = cur.y.coerceIn(topMinY, bottomMaxY)
-                            )
-                        }
-                        targetOffset = snapped
+                        isDraggingD = false
+                        onUpdateOffsetD(
+                            liveX.coerceIn(padPx, rightMaxX),
+                            liveY.coerceIn(topMinY, bottomMaxY)
+                        )
                     },
                     onDragCancel = {
-                        isDragging = false
+                        isDraggingD = false
                     },
                     onDrag = { change, dragAmount ->
                         change.consume()
-                        val current = targetOffset ?: resolvedTarget
-                        targetOffset = Offset(
-                            x = (current.x + dragAmount.x).coerceIn(padPx, rightMaxX),
-                            y = (current.y + dragAmount.y).coerceIn(topMinY, bottomMaxY)
-                        )
+                        liveX = (liveX + dragAmount.x).coerceIn(padPx, rightMaxX)
+                        liveY = (liveY + dragAmount.y).coerceIn(topMinY, bottomMaxY)
+                        onUpdateOffsetD(liveX, liveY)
                     }
                 )
             }

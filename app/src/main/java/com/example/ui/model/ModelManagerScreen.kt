@@ -82,6 +82,8 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.data.ai.ApiKeySlotInfo
+import com.example.data.ai.ApiKeySlotStatus
 import com.example.data.ai.OnlineAiConfigState
 import com.example.data.ai.OnlineAiProvider
 import com.example.data.gguf.GgufFileInspector
@@ -109,8 +111,14 @@ fun ModelManagerScreen(
     uiState: EduAiUiState,
     onlineAiConfig: OnlineAiConfigState = OnlineAiConfigState(),
     onSelectOnlineProvider: (OnlineAiProvider) -> Unit = {},
+    onSelectApiKeySlot: (Int) -> Unit = {},
     onSaveAndVerifyApiKey: (OnlineAiProvider, String) -> Unit = { _, _ -> },
+    onSaveAndVerifyApiKeySlot: (Int, OnlineAiProvider, String) -> Unit = { _, p, k ->
+        onSaveAndVerifyApiKey(p, k)
+    },
     onClearApiKey: (OnlineAiProvider) -> Unit = {},
+    onClearApiKeySlot: (Int) -> Unit = {},
+    onResetExhaustedApiKeys: () -> Unit = {},
     onImportGgufUri: (android.net.Uri) -> Unit,
     onScanModels: () -> Unit,
     onCreateDiagnosticGguf: () -> Unit,
@@ -325,10 +333,25 @@ fun ModelManagerScreen(
 
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-                        // Multi-Provider Online AI API Key Setup (Gemini / ChatGPT / Claude)
-                        var apiKeyInput by remember(onlineAiConfig.activeProvider) { mutableStateOf("") }
+                        // Multi-Key Failover Pool & Online AI API Key Setup (Key 1, Key 2, Key 3, Key 4)
+                        var selectedEditingSlot by rememberSaveable(onlineAiConfig.activeSlotNumber) {
+                            mutableStateOf(onlineAiConfig.activeSlotNumber.coerceIn(1, 4))
+                        }
+                        val currentSlotInfo = onlineAiConfig.keySlots.firstOrNull {
+                            it.slotNumber == selectedEditingSlot
+                        } ?: ApiKeySlotInfo(
+                            slotNumber = selectedEditingSlot,
+                            provider = onlineAiConfig.activeProvider,
+                            hasKey = false,
+                            maskedKey = "",
+                            cachedModelId = "",
+                            status = ApiKeySlotStatus.EMPTY
+                        )
+                        var apiKeyInput by remember(selectedEditingSlot) { mutableStateOf("") }
                         var showApiKeyPlain by remember { mutableStateOf(false) }
-                        val activeProvider = onlineAiConfig.activeProvider
+                        var preferredFallbackProvider by remember(selectedEditingSlot, currentSlotInfo.provider) {
+                            mutableStateOf(currentSlotInfo.provider)
+                        }
 
                         Column(
                             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -337,36 +360,140 @@ fun ModelManagerScreen(
                                 .testTag("multi_provider_api_key_section")
                         ) {
                             Row(
+                                modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Key,
-                                    contentDescription = null,
-                                    tint = OnlineCobalt,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Text(
-                                    text = "অনলাইন AI প্রোভাইডার ও API Key (অটো-ডিটেক্ট)",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Key,
+                                        contentDescription = null,
+                                        tint = OnlineCobalt,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Column {
+                                        Text(
+                                            text = "৪টি API Key পুল ও অটো-ফেইলওভার রোটেশন",
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                        Text(
+                                            text = "Key 1–4 সেভ রাখলে লিমিট শেষ হলে স্বয়ংক্রিয়ভাবে পরের Key চালু হবে",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                                Surface(
+                                    color = OnlineCobalt.copy(alpha = 0.14f),
+                                    shape = RoundedCornerShape(10.dp)
+                                ) {
+                                    Text(
+                                        text = "${onlineAiConfig.availableKeysCount}/${onlineAiConfig.savedKeysCount.coerceAtLeast(1)} সক্রিয়",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = OnlineCobalt,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                    )
+                                }
                             }
 
+                            // 4 API Key Slots (Key 1, Key 2, Key 3, Key 4) Grid / Row
+                            Column(
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("api_key_slots_grid")
+                            ) {
+                                val slotPairs = onlineAiConfig.keySlots.chunked(2)
+                                slotPairs.forEach { rowSlots ->
+                                    Row(
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        rowSlots.forEach { slot ->
+                                            ApiKeySlotCard(
+                                                slot = slot,
+                                                isEditingSelected = slot.slotNumber == selectedEditingSlot,
+                                                onClick = {
+                                                    selectedEditingSlot = slot.slotNumber
+                                                    if (slot.hasKey) {
+                                                        onSelectApiKeySlot(slot.slotNumber)
+                                                    }
+                                                },
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .testTag("api_key_slot_card_${slot.slotNumber}")
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            // Reset Exhausted Keys Button if any saved key hit 429/exhausted
+                            if (onlineAiConfig.keySlots.any { it.hasKey && it.status == ApiKeySlotStatus.EXHAUSTED }) {
+                                OutlinedButton(
+                                    onClick = onResetExhaustedApiKeys,
+                                    shape = RoundedCornerShape(10.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("reset_exhausted_api_keys_btn")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Refresh,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = "সব লিমিট-শেষ (Exhausted) Key পুনরায় সক্রিয় করুন",
+                                        style = MaterialTheme.typography.labelMedium
+                                    )
+                                }
+                            }
+
+                            // Latest auto-rotation notice banner
+                            onlineAiConfig.latestRotationNoticeBn?.let { rotationNotice ->
+                                Surface(
+                                    color = Color(0xFFF59E0B).copy(alpha = 0.16f),
+                                    shape = RoundedCornerShape(10.dp),
+                                    border = BorderStroke(1.dp, Color(0xFFF59E0B).copy(alpha = 0.45f)),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("api_key_rotation_notice_banner")
+                                ) {
+                                    Text(
+                                        text = rotationNotice,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = Color(0xFFFBBF24),
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
+                                    )
+                                }
+                            }
+
+                            // Provider selector chips for the currently selected slot (auto-detects on paste too)
                             LazyRow(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 items(OnlineAiProvider.entries, key = { it.id }) { provider ->
-                                    val selected = provider == activeProvider
-                                    val hasSavedKey = onlineAiConfig.hasKeyFor(provider)
+                                    val selected = provider == preferredFallbackProvider
+                                    val hasSavedKeyForProvider = onlineAiConfig.hasKeyFor(provider)
                                     FilterChip(
                                         selected = selected,
-                                        onClick = { onSelectOnlineProvider(provider) },
+                                        onClick = {
+                                            preferredFallbackProvider = provider
+                                            onSelectOnlineProvider(provider)
+                                        },
                                         label = {
                                             Text(
-                                                text = if (hasSavedKey) "${provider.chipLabel} ✓" else provider.chipLabel,
+                                                text = if (hasSavedKeyForProvider) "${provider.chipLabel} ✓" else provider.chipLabel,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis,
                                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
@@ -381,11 +508,17 @@ fun ModelManagerScreen(
                                 }
                             }
 
-                            if (onlineAiConfig.hasActiveApiKey) {
+                            if (currentSlotInfo.hasKey) {
+                                val slotStatusColor = when (currentSlotInfo.status) {
+                                    ApiKeySlotStatus.ACTIVE -> SageOffline
+                                    ApiKeySlotStatus.READY -> OnlineCobalt
+                                    ApiKeySlotStatus.EXHAUSTED -> MaterialTheme.colorScheme.error
+                                    ApiKeySlotStatus.EMPTY -> MaterialTheme.colorScheme.onSurfaceVariant
+                                }
                                 Surface(
-                                    color = SageOfflineContainer,
+                                    color = slotStatusColor.copy(alpha = 0.14f),
                                     shape = RoundedCornerShape(10.dp),
-                                    border = BorderStroke(1.dp, SageOffline.copy(alpha = 0.35f)),
+                                    border = BorderStroke(1.dp, slotStatusColor.copy(alpha = 0.38f)),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Row(
@@ -401,31 +534,61 @@ fun ModelManagerScreen(
                                             modifier = Modifier.weight(1f)
                                         ) {
                                             Icon(
-                                                imageVector = Icons.Rounded.CheckCircle,
+                                                imageVector = if (currentSlotInfo.status == ApiKeySlotStatus.EXHAUSTED) {
+                                                    Icons.Rounded.ErrorOutline
+                                                } else {
+                                                    Icons.Rounded.CheckCircle
+                                                },
                                                 contentDescription = null,
-                                                tint = SageOffline,
+                                                tint = slotStatusColor,
                                                 modifier = Modifier.size(16.dp)
                                             )
-                                            Text(
-                                                text = "সেভ করা Key (${onlineAiConfig.activeProviderBadge}): ${onlineAiConfig.activeMaskedKey}",
-                                                style = MaterialTheme.typography.labelMedium,
-                                                color = SageOffline,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
+                                            Column {
+                                                Text(
+                                                    text = "${currentSlotInfo.slotLabel} (${currentSlotInfo.provider.displayName}): ${currentSlotInfo.maskedKey}",
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = slotStatusColor,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                                Text(
+                                                    text = "স্ট্যাটাস: ${currentSlotInfo.status.badgeBn}" +
+                                                        if (currentSlotInfo.lastStatusNoteBn.isNotBlank()) " • ${currentSlotInfo.lastStatusNoteBn}" else "",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                            }
                                         }
-                                        TextButton(
-                                            onClick = {
-                                                apiKeyInput = ""
-                                                onClearApiKey(activeProvider)
-                                            },
-                                            modifier = Modifier.testTag("clear_online_api_key_btn")
-                                        ) {
-                                            Text(
-                                                text = "মুছুন",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = MaterialTheme.colorScheme.error
-                                            )
+                                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                            if (currentSlotInfo.status != ApiKeySlotStatus.ACTIVE) {
+                                                TextButton(
+                                                    onClick = { onSelectApiKeySlot(currentSlotInfo.slotNumber) },
+                                                    modifier = Modifier.testTag("activate_api_key_slot_btn_${currentSlotInfo.slotNumber}")
+                                                ) {
+                                                    Text(
+                                                        text = "সক্রিয় করুন",
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = OnlineCobalt
+                                                    )
+                                                }
+                                            }
+                                            TextButton(
+                                                onClick = {
+                                                    apiKeyInput = ""
+                                                    onClearApiKeySlot(currentSlotInfo.slotNumber)
+                                                },
+                                                modifier = Modifier.testTag("clear_online_api_key_btn")
+                                            ) {
+                                                Text(
+                                                    text = "মুছুন",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.error
+                                                )
+                                            }
                                         }
                                     }
                                 }
@@ -441,21 +604,21 @@ fun ModelManagerScreen(
                                 singleLine = true,
                                 label = {
                                     Text(
-                                        text = "আপনার API Key দিন (Gemini / OpenAI / Claude)",
+                                        text = "${currentSlotInfo.slotLabel}-এ API Key দিন (Gemini / ChatGPT / Claude)",
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
                                 },
                                 placeholder = {
                                     Text(
-                                        text = "${activeProvider.chipLabel} Key (${activeProvider.placeholderHint})",
+                                        text = "${currentSlotInfo.slotLabel} • ${preferredFallbackProvider.chipLabel} (${preferredFallbackProvider.placeholderHint})",
                                         style = MaterialTheme.typography.bodySmall.copy(fontFamily = MonoFontFamily)
                                     )
                                 },
-                                supportingText = if (detectedInputProvider != null && detectedInputProvider != activeProvider) {
+                                supportingText = if (detectedInputProvider != null) {
                                     {
                                         Text(
-                                            text = "অটো-ডিটেক্ট: ${detectedInputProvider.chipLabel} Key — সেভ করলে স্বয়ংক্রিয়ভাবে নির্বাচিত হবে",
+                                            text = "অটো-ডিটেক্ট (${currentSlotInfo.slotLabel}): ${detectedInputProvider.chipLabel} Key শনাক্ত হয়েছে ✓",
                                             style = MaterialTheme.typography.labelSmall,
                                             color = OnlineCobalt
                                         )
@@ -491,7 +654,12 @@ fun ModelManagerScreen(
 
                             Button(
                                 onClick = {
-                                    onSaveAndVerifyApiKey(activeProvider, apiKeyInput)
+                                    val targetProvider = detectedInputProvider ?: preferredFallbackProvider
+                                    onSaveAndVerifyApiKeySlot(
+                                        selectedEditingSlot,
+                                        targetProvider,
+                                        apiKeyInput
+                                    )
                                 },
                                 enabled = !onlineAiConfig.isVerifying && apiKeyInput.isNotBlank(),
                                 shape = RoundedCornerShape(12.dp),
@@ -507,7 +675,7 @@ fun ModelManagerScreen(
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
-                                    Text("যাচাই করা হচ্ছে...")
+                                    Text("${currentSlotInfo.slotLabel} যাচাই করা হচ্ছে...")
                                 } else {
                                     Icon(
                                         imageVector = Icons.Rounded.CheckCircle,
@@ -515,7 +683,7 @@ fun ModelManagerScreen(
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
-                                    Text("সেভ ও যাচাই করুন")
+                                    Text("${currentSlotInfo.slotLabel}-এ সেভ ও যাচাই করুন")
                                 }
                             }
 
@@ -554,7 +722,7 @@ fun ModelManagerScreen(
                             )
 
                             Text(
-                                text = "🔒 WBBSE স্টাডি-অনলি গার্ডরেল সক্রিয়: শুধুমাত্র মাধ্যমিক সিলেবাস, পাঠ্যবই ও খাতা যাচাইয়ের উত্তর দেবে। API Key কেবল তোমার ফোনেই সুরক্ষিত থাকে।",
+                                text = "🔒 অটো-ফেইলওভার ও WBBSE গার্ডরেল সক্রিয়: সক্রিয় Key-এর লিমিট (429) শেষ হলে স্বয়ংক্রিয়ভাবে পরের সেভ করা Key চালু হবে; সব Key ব্যর্থ হলে অফলাইন ইঞ্জিন উত্তর দেবে।",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -1486,10 +1654,95 @@ private fun OnlineAiModelInfoCard(
                     )
                 }
             }
-            ModelSpecRow(label = "প্রোভাইডার ও মডেল", value = providerTitle)
+            ModelSpecRow(label = "প্রোভাইডার ও মডেল", value = "Key ${onlineAiConfig.activeSlotNumber} • $providerTitle")
+            ModelSpecRow(
+                label = "৪-Key ফেইলওভার পুল",
+                value = "সেভ করা: ${onlineAiConfig.savedKeysCount}/4 • সক্রিয়/প্রস্তুত: ${onlineAiConfig.availableKeysCount}টি Key"
+            )
             ModelSpecRow(label = "টোকেন লিমিট", value = tokenLimitText)
             ModelSpecRow(label = "দৈনিক লিমিট / কোটা", value = dailyQuotaText)
             ModelSpecRow(label = "সক্ষমতা", value = "বাংলা, ইংরেজি • টেক্সট + খাতার ছবি Vision")
+        }
+    }
+}
+
+@Composable
+private fun ApiKeySlotCard(
+    slot: ApiKeySlotInfo,
+    isEditingSelected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val badgeColor = when (slot.status) {
+        ApiKeySlotStatus.ACTIVE -> SageOffline
+        ApiKeySlotStatus.READY -> OnlineCobalt
+        ApiKeySlotStatus.EXHAUSTED -> MaterialTheme.colorScheme.error
+        ApiKeySlotStatus.EMPTY -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    val borderColor = when {
+        isEditingSelected -> OnlineCobalt
+        slot.status == ApiKeySlotStatus.ACTIVE -> SageOffline.copy(alpha = 0.65f)
+        slot.status == ApiKeySlotStatus.EXHAUSTED -> MaterialTheme.colorScheme.error.copy(alpha = 0.55f)
+        else -> MaterialTheme.colorScheme.outlineVariant
+    }
+    val containerColor = when {
+        isEditingSelected -> OnlineCobalt.copy(alpha = 0.12f)
+        slot.status == ApiKeySlotStatus.ACTIVE -> SageOfflineContainer.copy(alpha = 0.45f)
+        else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+    }
+
+    Surface(
+        color = containerColor,
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(if (isEditingSelected) 1.5.dp else 1.dp, borderColor),
+        modifier = modifier
+            .clickable(onClick = onClick)
+            .minimumInteractiveComponentSize()
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = slot.slotLabel,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Surface(
+                    color = badgeColor.copy(alpha = 0.16f),
+                    shape = RoundedCornerShape(6.dp)
+                ) {
+                    Text(
+                        text = when (slot.status) {
+                            ApiKeySlotStatus.ACTIVE -> "সক্রিয়"
+                            ApiKeySlotStatus.READY -> "প্রস্তুত"
+                            ApiKeySlotStatus.EXHAUSTED -> "লিমিট শেষ"
+                            ApiKeySlotStatus.EMPTY -> "খালি"
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = badgeColor,
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                    )
+                }
+            }
+            Text(
+                text = if (slot.hasKey) {
+                    "${slot.provider.displayName} • ${slot.maskedKey}"
+                } else {
+                    "Key যোগ করতে ট্যাপ করুন"
+                },
+                style = MaterialTheme.typography.labelSmall,
+                color = if (slot.hasKey) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
