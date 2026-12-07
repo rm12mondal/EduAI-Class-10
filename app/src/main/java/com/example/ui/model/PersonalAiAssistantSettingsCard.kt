@@ -219,7 +219,7 @@ fun PersonalAiAssistantSettingsCard(
                         )
                     }
 
-                    // 2. মডেল আপলোড (সর্বোচ্চ ২৫০ MB অফলাইন মডেল) (.gguf / .bin)
+                    // 2. মডেল আপলোড (সর্বোচ্চ ৫০০ MB অফলাইন মডেল) (.gguf / .bin)
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -227,7 +227,7 @@ fun PersonalAiAssistantSettingsCard(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
-                                text = "২. মডেল আপলোড (সর্বোচ্চ ২৫০ MB অফলাইন মডেল)",
+                                text = "২. মডেল আপলোড (সর্বোচ্চ ৫০০ MB অফলাইন মডেল)",
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
@@ -244,7 +244,7 @@ fun PersonalAiAssistantSettingsCard(
                                     text = if (state.hasLoadedModel) {
                                         "লোডেড ✓ (${state.formattedModelSize})"
                                     } else {
-                                        "সর্বোচ্চ ২৫০ MB (.gguf / .bin)"
+                                        "সর্বোচ্চ ৫০০ MB (.gguf / .bin)"
                                     },
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
@@ -259,7 +259,7 @@ fun PersonalAiAssistantSettingsCard(
                         }
 
                         Text(
-                            text = "১৮০–১৯০ MB বা সর্বোচ্চ ২৫০ MB পর্যন্ত লোকাল .gguf / .bin অফলাইন মডেল সাপোর্টেড (স্মার্ট হাইব্রিড ইঞ্জিন + WBBSE পাঠ্যবই JSON ডেটাবেস)।",
+                            text = "৩৫৫ MB Qwen2.5 বা সর্বোচ্চ ৫০০ MB পর্যন্ত লোকাল .gguf / .bin অফলাইন মডেল সাপোর্টেড (স্মার্ট হাইব্রিড ইঞ্জিন + WBBSE পাঠ্যবই JSON ডেটাবেস)।",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -299,7 +299,7 @@ fun PersonalAiAssistantSettingsCard(
                                                 overflow = TextOverflow.Ellipsis
                                             )
                                             Text(
-                                                text = "সঠিক সাইজ: ${state.formattedModelSize} (সর্বোচ্চ ২৫০ MB) • স্টোরেজে সংরক্ষিত",
+                                                text = "সঠিক সাইজ: ${state.formattedModelSize} (সর্বোচ্চ ৫০০ MB) • স্টোরেজে সংরক্ষিত",
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = SageOffline
                                             )
@@ -341,7 +341,7 @@ fun PersonalAiAssistantSettingsCard(
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("মডেল আপলোড করুন (.gguf / .bin • সর্বোচ্চ ২৫০ MB)")
+                                Text("মডেল আপলোড করুন (.gguf / .bin • সর্বোচ্চ ৫০০ MB)")
                             }
                         }
 

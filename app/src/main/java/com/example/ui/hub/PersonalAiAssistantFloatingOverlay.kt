@@ -472,7 +472,7 @@ fun PersonalAssistantMiniChatModal(
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Text(
-                            text = "💡 অফলাইন মডেল (.gguf / .bin) এখনো আপলোড করা হয়নি! 'স্মার্ট সেটিংস' থেকে তোমার লোকাল অফলাইন মডেল (সর্বোচ্চ ২৫০ MB) আপলোড করে নাও।",
+                            text = "💡 অফলাইন মডেল (.gguf / .bin) এখনো আপলোড করা হয়নি! 'স্মার্ট সেটিংস' থেকে তোমার লোকাল অফলাইন মডেল (সর্বোচ্চ ৫০০ MB) আপলোড করে নাও।",
                             style = MaterialTheme.typography.bodySmall,
                             color = Color(0xFFFDE68A)
                         )

@@ -106,7 +106,7 @@ data class PersonalAiAssistantUiState(
         get() = isEnabled
 
     /**
-     * Always displays the exact imported file size in MB (up to 250 MB).
+     * Always displays the exact imported file size in MB (up to 500 MB).
      */
     val formattedModelSize: String
         get() = when {
@@ -120,8 +120,8 @@ data class PersonalAiAssistantUiState(
 
 /**
  * Smart Hybrid Personal AI Assistant Controller:
- * 1. Up to 250 MB Local Model Support:
- *    - Supports `.gguf` and `.bin` files up to 250 MB (comfortably supporting ~180–190 MB models)
+ * 1. Up to 500 MB Local Model Support:
+ *    - Supports `.gguf` and `.bin` files up to 500 MB (comfortably supporting ~355 MB Qwen2.5 models)
  *      and displays the exact imported file size in MB.
  * 2. Smart Hybrid Reply Routing (Mini-Chat & Mic Voice Replies):
  *    - Includes the custom Assistant Name and recent persistent conversation memory in every query.
@@ -226,7 +226,7 @@ class PersonalAiAssistantController(
                     if (current.hasLoadedModel) {
                         "✅ '${current.effectiveAssistantName}' ফ্লোটিং বাটন (${current.formattedModelSize}) ও পূর্বের চ্যাট মেমোরি সক্রিয় হয়েছে।"
                     } else {
-                        "✅ '${current.effectiveAssistantName}' ফ্লোটিং বাটন পর্দায় চালু হয়েছে! চাইলে নিচে সর্বোচ্চ ২৫০ MB অফলাইন মডেল (.gguf / .bin) আপলোড করতে পারো।"
+                        "✅ '${current.effectiveAssistantName}' ফ্লোটিং বাটন পর্দায় চালু হয়েছে! চাইলে নিচে সর্বোচ্চ ৫০০ MB অফলাইন মডেল (.gguf / .bin) আপলোড করতে পারো।"
                     }
                 } else {
                     "ফ্লোটিং বাটন লুকানো হয়েছে (মডেল, নাম, কণ্ঠস্বর ও চ্যাট মেমোরি সুরক্ষিত আছে)।"
@@ -257,7 +257,7 @@ class PersonalAiAssistantController(
     }
 
     /**
-     * Imports and persists a local `.gguf` or `.bin` model file up to 250 MB (comfortably supporting ~180–190 MB models),
+     * Imports and persists a local `.gguf` or `.bin` model file up to 500 MB (comfortably supporting ~355 MB Qwen2.5 models),
      * displaying the exact imported file size in MB.
      */
     fun importModelFromUri(uri: Uri) {
@@ -269,7 +269,7 @@ class PersonalAiAssistantController(
                 _state.update {
                     it.copy(
                         isImportingModel = false,
-                        statusMessage = "⚠️ শুধুমাত্র .gguf অথবা .bin অফলাইন মডেল ফাইল (সর্বোচ্চ ২৫০ MB) নির্বাচন করো।"
+                        statusMessage = "⚠️ শুধুমাত্র .gguf অথবা .bin অফলাইন মডেল ফাইল (সর্বোচ্চ ৫০০ MB) নির্বাচন করো।"
                     )
                 }
                 return@launch
@@ -282,7 +282,7 @@ class PersonalAiAssistantController(
                     it.copy(
                         isImportingModel = false,
                         importProgress = 0f,
-                        statusMessage = "⚠️ ফাইলটির সাইজ ২৫০ MB সীমার বেশি ($reportedMb)। অনুগ্রহ করে সর্বোচ্চ ২৫০ MB-এর মধ্যে (.gguf / .bin) মডেল নির্বাচন করো।"
+                        statusMessage = "⚠️ ফাইলটির সাইজ ৫০০ MB সীমার বেশি ($reportedMb)। অনুগ্রহ করে সর্বোচ্চ ৫০০ MB-এর মধ্যে (.gguf / .bin) মডেল নির্বাচন করো।"
                     )
                 }
                 return@launch
@@ -292,7 +292,7 @@ class PersonalAiAssistantController(
                 it.copy(
                     isImportingModel = true,
                     importProgress = 0.04f,
-                    statusMessage = "অফলাইন মডেল '$resolvedName' ইমপোর্ট হচ্ছে (সর্বোচ্চ ২৫০ MB সাপোর্টেড)..."
+                    statusMessage = "অফলাইন মডেল '$resolvedName' ইমপোর্ট হচ্ছে (সর্বোচ্চ ৫০০ MB সাপোর্টেড)..."
                 )
             }
 
@@ -313,7 +313,7 @@ class PersonalAiAssistantController(
                                 output.close()
                                 tempFile.delete()
                                 val exceededMb = String.format(Locale.US, "%.2f MB", copied / 1_048_576.0)
-                                error("মডেল ফাইলটির সাইজ ২৫০ MB সীমার বেশি ($exceededMb)। সর্বোচ্চ ২৫০ MB অনুমোদিত।")
+                                error("মডেল ফাইলটির সাইজ ৫০০ MB সীমার বেশি ($exceededMb)। সর্বোচ্চ ৫০০ MB অনুমোদিত।")
                             }
                             output.write(buffer, 0, read)
                             val prog = (copied.toFloat() / totalBytes.toFloat()).coerceIn(0.05f, 0.98f)
@@ -433,7 +433,7 @@ class PersonalAiAssistantController(
             } else if (isOnlineWithActiveKey) {
                 "হ্যালো! আমি ${current.effectiveAssistantName} (অনলাইন হাইব্রিড মোড সক্রিয়)। তুমি লিখে বা মাইকে কথা বলে মাধ্যমিকের যেকোনো প্রশ্ন করতে পারো! অফলাইনে ব্যবহারের জন্য 'স্মার্ট সেটিংস' থেকে লোকাল মডেল (.gguf / .bin) আপলোড করে রাখতে পারো।"
             } else {
-                "হ্যালো! আমি ${current.effectiveAssistantName}।\n💡 তুমি এখনো কোনো অফলাইন মডেল আপলোড করোনি (এবং বর্তমানে অফলাইন মোডে আছো)। সম্পূর্ণ অফলাইন AI মডেলের জন্য 'স্মার্ট সেটিংস' (Smart Settings)-এ গিয়ে তোমার লোকাল .gguf বা .bin মডেল ফাইলটি (সর্বোচ্চ ২৫০ MB) আপলোড করে নাও। তার আগ পর্যন্ত আমি বিল্ট-ইন WBBSE মাধ্যমিক পাঠ্যবই ডেটাবেস থেকে তোমার প্রশ্নের উত্তর দেব!"
+                "হ্যালো! আমি ${current.effectiveAssistantName}।\n💡 তুমি এখনো কোনো অফলাইন মডেল আপলোড করোনি (এবং বর্তমানে অফলাইন মোডে আছো)। সম্পূর্ণ অফলাইন AI মডেলের জন্য 'স্মার্ট সেটিংস' (Smart Settings)-এ গিয়ে তোমার লোকাল .gguf বা .bin মডেল ফাইলটি (সর্বোচ্চ ৫০০ MB) আপলোড করে নাও। তার আগ পর্যন্ত আমি বিল্ট-ইন WBBSE মাধ্যমিক পাঠ্যবই ডেটাবেস থেকে তোমার প্রশ্নের উত্তর দেব!"
             }
 
             val seededMessages = if (current.messages.isEmpty()) {
@@ -449,7 +449,7 @@ class PersonalAiAssistantController(
                 val reminder = PersonalAssistantChatMessage(
                     id = System.currentTimeMillis(),
                     role = "assistant",
-                    content = "💡 অফলাইন মডেল এখনো আপলোড করা হয়নি। 'স্মার্ট সেটিংস' (Smart Settings) থেকে তোমার লোকাল .gguf / .bin মডেল (সর্বোচ্চ ২৫০ MB) আপলোড করে নাও।"
+                    content = "💡 অফলাইন মডেল এখনো আপলোড করা হয়নি। 'স্মার্ট সেটিংস' (Smart Settings) থেকে তোমার লোকাল .gguf / .bin মডেল (সর্বোচ্চ ৫০০ MB) আপলোড করে নাও।"
                 )
                 val list = current.messages + reminder
                 persistMessagesAsync(list)
@@ -762,7 +762,7 @@ class PersonalAiAssistantController(
                 ""
             }
             val uploadTipSuffix = if (modelFileName.isBlank()) {
-                "\n\n💡 টিপস: 'স্মার্ট সেটিংস' থেকে তোমার লোকাল .gguf বা .bin অফলাইন মডেল (সর্বোচ্চ ২৫০ MB) আপলোড করে নিলে অফলাইন মডেলটিও সরাসরি সক্রিয় হবে।"
+                "\n\n💡 টিপস: 'স্মার্ট সেটিংস' থেকে তোমার লোকাল .gguf বা .bin অফলাইন মডেল (সর্বোচ্চ ৫০০ MB) আপলোড করে নিলে অফলাইন মডেলটিও সরাসরি সক্রিয় হবে।"
             } else {
                 ""
             }
@@ -1031,8 +1031,8 @@ class PersonalAiAssistantController(
         private const val PERSONAL_ASSISTANT_TTS_MSG_ID = 9_800_000L
 
         /**
-         * Maximum supported local `.gguf` / `.bin` model size: 250 MB (comfortably supporting ~180–190 MB models).
+         * Maximum supported local `.gguf` / `.bin` model size: 500 MB (comfortably supporting ~355 MB Qwen2.5 models).
          */
-        const val MAX_MODEL_SIZE_BYTES: Long = 250L * 1024L * 1024L
+        const val MAX_MODEL_SIZE_BYTES: Long = 500L * 1024L * 1024L
     }
 }
