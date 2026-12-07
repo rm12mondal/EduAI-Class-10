@@ -472,6 +472,18 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
     )
     val tenYearsExamState: StateFlow<TenYearsExamUiState> = tenYearsExamController.state
 
+    private val personalAiAssistantController = PersonalAiAssistantController(
+        context = appContext,
+        scope = viewModelScope,
+        studyRepository = studyRepository,
+        ttsManager = ttsManager,
+        currentBaseTtsSettingsProvider = { uiState.value.ttsVoiceSettings },
+        isDeviceOnlineProvider = { uiState.value.isDeviceOnline },
+        getInferenceMode = { uiState.value.inferenceMode },
+        getLlamaConfig = { uiState.value.llamaConfig }
+    )
+    val personalAssistantState: StateFlow<PersonalAiAssistantUiState> = personalAiAssistantController.state
+
     private val localState = MutableStateFlow(LocalUiNavigationState())
     private var generationJob: Job? = null
     private var examChatJob: Job? = null
@@ -2309,6 +2321,7 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
         onlineExamStudioController.close()
         readingLearningController.close()
         tenYearsExamController.close()
+        personalAiAssistantController.closeMiniChatWindow()
     }
 
     // ==================== Fast Learning Hub & Section Chats ====================
@@ -3059,6 +3072,56 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
                 )
             }
         }
+    }
+
+    // ==================== Personal AI Assistant Module (ঐচ্ছিক ও স্থায়ী) ====================
+
+    fun setPersonalAssistantEnabled(enabled: Boolean) {
+        personalAiAssistantController.setEnabled(enabled)
+    }
+
+    fun updatePersonalAssistantName(name: String) {
+        personalAiAssistantController.updateAssistantName(name)
+    }
+
+    fun importPersonalAssistantModelUri(uri: Uri) {
+        personalAiAssistantController.importModelFromUri(uri)
+    }
+
+    fun selectPersonalAssistantVoiceGender(gender: PersonalAssistantVoiceGender) {
+        personalAiAssistantController.selectVoiceGender(gender)
+    }
+
+    fun clearPersonalAssistantChatMemory() {
+        personalAiAssistantController.clearChatMemory()
+    }
+
+    fun dismissPersonalAssistantStatus() {
+        personalAiAssistantController.dismissStatusMessage()
+    }
+
+    fun togglePersonalAssistantQuickBubbles() {
+        personalAiAssistantController.toggleQuickBubbles()
+    }
+
+    fun openPersonalAssistantMiniChat() {
+        personalAiAssistantController.openMiniChatWindow()
+    }
+
+    fun closePersonalAssistantMiniChat() {
+        personalAiAssistantController.closeMiniChatWindow()
+    }
+
+    fun startPersonalAssistantVoiceInput() {
+        personalAiAssistantController.startVoiceInputFromFloatingBubble()
+    }
+
+    fun sendPersonalAssistantMessage(text: String) {
+        personalAiAssistantController.sendMessage(text, speakReplyAloud = false)
+    }
+
+    fun speakPersonalAssistantMessage(text: String) {
+        personalAiAssistantController.speakAssistantText(text)
     }
 
     private data class DataBundle(

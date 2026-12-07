@@ -168,6 +168,13 @@ fun FloatingDActionHub(
     onShortcutSettings: () -> Unit,
     isAnyExternalModalOpen: Boolean = false,
     onTriggerRajTextbookAction: (RajTextbookActionPayload) -> Unit = {},
+    personalAssistantState: com.example.viewmodel.PersonalAiAssistantUiState = com.example.viewmodel.PersonalAiAssistantUiState(),
+    onToggleAssistantQuickBubbles: () -> Unit = {},
+    onOpenAssistantMiniChat: () -> Unit = {},
+    onCloseAssistantMiniChat: () -> Unit = {},
+    onStartAssistantVoiceInput: () -> Unit = {},
+    onSendAssistantMessage: (String) -> Unit = {},
+    onSpeakAssistantMessage: (String) -> Unit = {},
     onShowMessage: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -245,8 +252,11 @@ fun FloatingDActionHub(
         val dynamicMaxHeight = (maxHeight * 0.86f).coerceIn(360.dp, 700.dp)
 
         // Independent initial positions: neatly stacked on the right edge without overlapping
-        val defaultYD = (bottomMaxY * 0.74f).coerceIn(topMinY, bottomMaxY)
-        val defaultYRaj = (defaultYD - fabPx - stackGapPx).coerceIn(topMinY, bottomMaxY)
+        val singleStepPx = fabPx + stackGapPx
+        val minDForThreeStack = (topMinY + 2f * singleStepPx).coerceAtMost(bottomMaxY)
+        val defaultYD = (bottomMaxY * 0.76f).coerceIn(minDForThreeStack, bottomMaxY)
+        val defaultYRaj = (defaultYD - singleStepPx).coerceIn(topMinY, bottomMaxY)
+        val defaultYAssistant = (defaultYRaj - singleStepPx).coerceIn(topMinY, bottomMaxY)
 
         // Independent draggable state for "D" button (offsetXD, offsetYD)
         var hasCustomOffsetD by remember { mutableStateOf(false) }
@@ -258,8 +268,21 @@ fun FloatingDActionHub(
         var offsetXRaj by remember { mutableStateOf(rightMaxX) }
         var offsetYRaj by remember { mutableStateOf(defaultYRaj) }
 
-        // Clamp both buttons independently when screen bounds change or initialize
-        LaunchedEffect(rightMaxX, topMinY, bottomMaxY, defaultYD, defaultYRaj) {
+        // Independent draggable state for Personal AI Assistant button (offsetXAssistant, offsetYAssistant)
+        var hasCustomOffsetAssistant by remember { mutableStateOf(false) }
+        var offsetXAssistant by remember { mutableStateOf(rightMaxX) }
+        var offsetYAssistant by remember { mutableStateOf(defaultYAssistant) }
+
+        // Clamp all three buttons independently when screen bounds change or when Assistant toggle turns ON
+        LaunchedEffect(
+            rightMaxX,
+            topMinY,
+            bottomMaxY,
+            defaultYD,
+            defaultYRaj,
+            defaultYAssistant,
+            personalAssistantState.isEnabled
+        ) {
             if (!hasCustomOffsetD) {
                 offsetXD = rightMaxX
                 offsetYD = defaultYD
@@ -274,6 +297,14 @@ fun FloatingDActionHub(
             } else {
                 offsetXRaj = offsetXRaj.coerceIn(padPx, rightMaxX)
                 offsetYRaj = offsetYRaj.coerceIn(topMinY, bottomMaxY)
+            }
+
+            if (!hasCustomOffsetAssistant) {
+                offsetXAssistant = rightMaxX
+                offsetYAssistant = defaultYAssistant
+            } else {
+                offsetXAssistant = offsetXAssistant.coerceIn(padPx, rightMaxX)
+                offsetYAssistant = offsetYAssistant.coerceIn(topMinY, bottomMaxY)
             }
         }
 
@@ -438,10 +469,76 @@ fun FloatingDActionHub(
             }
         }
 
-        // 2. Decoupled, Independently Draggable Floating Buttons ("Raj" and "D")
-        // Both buttons remain strictly hidden whenever any modal or sheet is open.
-        val shouldHideFloatingOrbs = isMenuOpen || isRajOpen || isAnyExternalModalOpen
+        // 1C. Scrim + Personal AI Assistant Compact Mini-Chat Floating Window when open
+        AnimatedVisibility(
+            visible = personalAssistantState.isMiniChatOpen,
+            enter = fadeIn(tween(180)),
+            exit = fadeOut(tween(150))
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.50f))
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = onCloseAssistantMiniChat
+                    )
+                    .padding(horizontal = 14.dp, vertical = 20.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                AnimatedVisibility(
+                    visible = personalAssistantState.isMiniChatOpen,
+                    enter = scaleIn(initialScale = 0.90f) + fadeIn(),
+                    exit = scaleOut(targetScale = 0.92f) + fadeOut()
+                ) {
+                    PersonalAssistantMiniChatModal(
+                        state = personalAssistantState,
+                        maxSheetHeight = dynamicMaxHeight,
+                        onClose = onCloseAssistantMiniChat,
+                        onSendMessage = onSendAssistantMessage,
+                        onToggleVoiceInput = onStartAssistantVoiceInput,
+                        onSpeakMessage = onSpeakAssistantMessage,
+                        onShowMessage = onShowMessage,
+                        onOpenSmartSettings = {
+                            onCloseAssistantMiniChat()
+                            onShortcutSettings()
+                        }
+                    )
+                }
+            }
+        }
+
+        // 2. Decoupled, Independently Draggable Floating Buttons (Personal Assistant, "Raj", and "D")
+        // All floating buttons remain strictly hidden whenever any modal or sheet is open.
+        val shouldHideFloatingOrbs = isMenuOpen || isRajOpen || personalAssistantState.isMiniChatOpen || isAnyExternalModalOpen
         if (!shouldHideFloatingOrbs) {
+            if (personalAssistantState.shouldShowFloatingButton) {
+                DraggableFloatingPersonalAssistantOrb(
+                    state = personalAssistantState,
+                    fabSizeDp = fabSizeDp,
+                    offsetXAssistant = offsetXAssistant.coerceIn(padPx, rightMaxX),
+                    offsetYAssistant = offsetYAssistant.coerceIn(topMinY, bottomMaxY),
+                    padPx = padPx,
+                    rightMaxX = rightMaxX,
+                    topMinY = topMinY,
+                    bottomMaxY = bottomMaxY,
+                    onUpdateOffsetAssistant = { newX, newY ->
+                        hasCustomOffsetAssistant = true
+                        offsetXAssistant = newX.coerceIn(padPx, rightMaxX)
+                        offsetYAssistant = newY.coerceIn(topMinY, bottomMaxY)
+                    },
+                    onToggleQuickBubbles = onToggleAssistantQuickBubbles,
+                    onOpenMiniChat = {
+                        isMenuOpen = false
+                        isRajOpen = false
+                        onOpenAssistantMiniChat()
+                    },
+                    onStartVoiceInput = onStartAssistantVoiceInput,
+                    onShowMessage = onShowMessage
+                )
+            }
+
             DraggableFloatingRajOrb(
                 fabSizeDp = fabSizeDp,
                 offsetXRaj = offsetXRaj.coerceIn(padPx, rightMaxX),

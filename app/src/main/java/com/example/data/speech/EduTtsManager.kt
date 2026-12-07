@@ -536,13 +536,205 @@ class EduTtsManager(context: Context) : TextToSpeech.OnInitListener {
         return Locale.getDefault().toLanguageTag()
     }
 
-    private fun sanitizeForSpeech(raw: String): String {
+    /**
+     * Natural Human-Like Male & Female Voice Engine (TTS):
+     * - Queries `TextToSpeech.getVoices()` to prioritize high-quality / neural voices (`bn-IN` / `bn-BD` and `en-IN`)
+     *   matching the selected Male or Female gender profile rather than only artificially shifting pitch.
+     * - Applies natural conversational pacing (`speechRate = 0.96f`, subtle natural pitch `0.95f` for Male and `1.06f` for Female).
+     * - Strips markdown symbols and emojis before speaking aloud so sentences flow smoothly like a real human tutor.
+     */
+    fun speakWithNaturalGenderProfile(
+        messageId: Long,
+        rawText: String,
+        isMale: Boolean,
+        speechRate: Float = 0.96f,
+        pitch: Float = if (isMale) 0.95f else 1.06f
+    ): Boolean {
+        val engine = tts ?: return false
+        if (!_state.value.isEngineReady) return false
+
+        if (_state.value.speakingMessageId == messageId) {
+            stop()
+            return true
+        }
+
+        val cleaned = sanitizeForNaturalHumanSpeech(rawText)
+        if (cleaned.isBlank()) return false
+
+        val preferBengali = detectBengaliScript(cleaned)
+        val matchedVoice = selectBestNaturalGenderVoice(
+            engine = engine,
+            preferBengali = preferBengali,
+            isMale = isMale
+        )
+
+        val appliedLocaleTag = if (matchedVoice != null) {
+            val res = runCatching { engine.setVoice(matchedVoice) }.getOrDefault(TextToSpeech.ERROR)
+            if (res == TextToSpeech.SUCCESS) {
+                matchedVoice.locale?.toLanguageTag() ?: matchedVoice.name
+            } else {
+                configureBestLocale(engine, preferBengali)
+            }
+        } else {
+            configureBestLocale(engine, preferBengali)
+        }
+
+        engine.setSpeechRate(speechRate.coerceIn(0.75f, 1.35f))
+        engine.setPitch(pitch.coerceIn(0.85f, 1.18f))
+
+        val chunks = splitIntoChunks(cleaned, maxChunkChars = 850)
+        if (chunks.isEmpty()) return false
+
+        completionCallback = null
+        engine.stop()
+        val lastId = "msg_${messageId}_chunk_${chunks.lastIndex}"
+        lastUtteranceIdForCurrentMessage = lastId
+        _state.update {
+            it.copy(
+                speakingMessageId = messageId,
+                activeLocaleTag = appliedLocaleTag
+            )
+        }
+
+        chunks.forEachIndexed { idx, chunk ->
+            val mode = if (idx == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
+            val uid = "msg_${messageId}_chunk_$idx"
+            engine.speak(chunk, mode, null, uid)
+        }
+        return true
+    }
+
+    /**
+     * Queries `TextToSpeech.getVoices()` and selects the best high-quality / neural voice
+     * for `bn-IN` / `bn-BD` (or `en-IN` / `en`) matching the target Male or Female gender profile.
+     */
+    private fun selectBestNaturalGenderVoice(
+        engine: TextToSpeech,
+        preferBengali: Boolean,
+        isMale: Boolean
+    ): Voice? {
+        val rawVoices: Set<Voice> = runCatching { engine.voices.orEmpty() }.getOrDefault(emptySet())
+        if (rawVoices.isEmpty()) return null
+
+        val languageMatches = rawVoices.filter { voice ->
+            val lang = voice.locale?.language?.lowercase(Locale.ROOT).orEmpty()
+            if (preferBengali) {
+                lang == "bn"
+            } else {
+                lang == "en"
+            }
+        }
+        if (languageMatches.isEmpty()) return null
+
+        return languageMatches.maxByOrNull { voice ->
+            scoreVoiceForNaturalGender(voice, preferBengali, isMale)
+        }
+    }
+
+    private fun scoreVoiceForNaturalGender(
+        voice: Voice,
+        preferBengali: Boolean,
+        isMale: Boolean
+    ): Int {
+        var score = 0
+        val nameLower = voice.name.lowercase(Locale.ROOT)
+        val featuresLower = runCatching {
+            voice.features?.joinToString(" ")?.lowercase(Locale.ROOT).orEmpty()
+        }.getOrDefault("")
+        val combined = "$nameLower $featuresLower"
+        val country = voice.locale?.country?.uppercase(Locale.ROOT).orEmpty()
+
+        // 1. Prioritize regional accent (bn-IN / bn-BD for Bengali, en-IN for English)
+        if (preferBengali) {
+            when (country) {
+                "IN" -> score += 45
+                "BD" -> score += 38
+                else -> score += 15
+            }
+        } else {
+            when (country) {
+                "IN" -> score += 45
+                "GB" -> score += 28
+                "US" -> score += 24
+                else -> score += 10
+            }
+        }
+
+        // 2. Prioritize matching Male or Female voice profile markers from Google TTS / Android TTS voices
+        val hasMaleMarker = combined.contains("male") && !combined.contains("female") ||
+            nameLower.contains("bnm") ||
+            nameLower.contains("iom") ||
+            nameLower.contains("tpd") ||
+            nameLower.contains("-end") ||
+            nameLower.contains("-enc") ||
+            nameLower.contains("wavenet-b") ||
+            nameLower.contains("wavenet-d") ||
+            nameLower.contains("neural2-b") ||
+            nameLower.contains("neural2-d")
+
+        val hasFemaleMarker = combined.contains("female") ||
+            nameLower.contains("bnf") ||
+            nameLower.contains("sfg") ||
+            nameLower.contains("tpf") ||
+            nameLower.contains("-ena") ||
+            nameLower.contains("-enb") ||
+            nameLower.contains("wavenet-a") ||
+            nameLower.contains("wavenet-c") ||
+            nameLower.contains("neural2-a") ||
+            nameLower.contains("neural2-c")
+
+        if (isMale) {
+            when {
+                hasMaleMarker -> score += 70
+                hasFemaleMarker -> score -= 45
+            }
+        } else {
+            when {
+                hasFemaleMarker -> score += 70
+                hasMaleMarker -> score -= 45
+            }
+        }
+
+        // 3. Prioritize high-quality / neural voices
+        when {
+            voice.quality >= Voice.QUALITY_VERY_HIGH -> score += 35
+            voice.quality >= Voice.QUALITY_HIGH -> score += 25
+            voice.quality >= Voice.QUALITY_NORMAL -> score += 12
+        }
+        if (combined.contains("neural") || combined.contains("wavenet") || combined.contains("enhanced") || combined.contains("network")) {
+            score += 20
+        }
+        if (!voice.isNetworkConnectionRequired) {
+            score += 10
+        }
+        return score
+    }
+
+    /**
+     * Strips markdown formatting (`**`, `*`, `#`, `` ` ``, `_`, `~`, `[...]`), bullet characters,
+     * and all Unicode emojis/pictographs before speaking aloud so sentences flow smoothly like a real human tutor.
+     */
+    fun sanitizeForNaturalHumanSpeech(raw: String): String {
         return raw
-            .replace(Regex("[*#`_~•🔹📘📌🎯📎💡🌐ℹ️✅❌🔊📷✍️📊📝⚠️]"), " ")
+            // Strip surrogate-pair emojis and miscellaneous symbols/dingbats
+            .replace(Regex("[\\uD83C-\\uDBFF\\uDC00-\\uDFFF]+"), " ")
+            .replace(Regex("[\\u2600-\\u27BF\\uFE0F\\u200D]+"), " ")
+            // Strip markdown syntax and decorative bullets
+            .replace(Regex("\\*\\*|__|``|`"), "")
+            .replace(Regex("(?m)^\\s*[-*+•🔹🔸📌🎯💡📝📖🤖✅❌⚠️🔊🎙️💬]+\\s*"), "")
+            .replace(Regex("[*#_~•🔹📘📌🎯📎💡🌐ℹ️✅❌🔊📷✍️📊📝⚠️🤖🎙️💬]"), " ")
+            // Replace bracketed prefixes like [AI]: or [অধ্যায় ১] with smooth pauses
+            .replace(Regex("\\[[^\\]]{1,36}\\]:?"), " ")
             .replace("|", ", ")
+            .replace("—", ", ")
+            .replace("–", ", ")
             .replace("→", " থেকে ")
             .replace(Regex("\\s+"), " ")
             .trim()
+    }
+
+    private fun sanitizeForSpeech(raw: String): String {
+        return sanitizeForNaturalHumanSpeech(raw)
     }
 
     private fun splitIntoChunks(text: String, maxChunkChars: Int): List<String> {

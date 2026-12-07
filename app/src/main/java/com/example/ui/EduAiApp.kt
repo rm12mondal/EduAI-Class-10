@@ -205,6 +205,7 @@ fun EduAiApp(
     val tenYearsExamState by viewModel.tenYearsExamState.collectAsStateWithLifecycle()
     val gamificationState by viewModel.gamificationState.collectAsStateWithLifecycle()
     val onlineAiConfig by viewModel.onlineAiConfig.collectAsStateWithLifecycle()
+    val personalAssistantState by viewModel.personalAssistantState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -1025,6 +1026,7 @@ fun EduAiApp(
                                 dateStudyState = dateStudyState,
                                 readChapterKeys = readChapterKeys,
                                 voiceInjectedText = voiceInjectedText,
+                                personalAssistantState = personalAssistantState,
                                 viewModel = viewModel,
                                 onShowSnackbar = { msg ->
                                     scope.launch { snackbarHostState.showSnackbar(msg) }
@@ -1152,6 +1154,7 @@ private fun IsolatedFloatingDHubHost(
 ) {
     val speechState by viewModel.speechState.collectAsStateWithLifecycle()
     val podcastState by viewModel.podcastState.collectAsStateWithLifecycle()
+    val personalAssistantState by viewModel.personalAssistantState.collectAsStateWithLifecycle()
 
     FloatingDActionHub(
         speechState = speechState,
@@ -1188,6 +1191,13 @@ private fun IsolatedFloatingDHubHost(
         onShortcutSettings = viewModel::shortcutOpenSettings,
         isAnyExternalModalOpen = isAnyExternalModalOpen,
         onTriggerRajTextbookAction = viewModel::handleRajTextbookPageAction,
+        personalAssistantState = personalAssistantState,
+        onToggleAssistantQuickBubbles = viewModel::togglePersonalAssistantQuickBubbles,
+        onOpenAssistantMiniChat = viewModel::openPersonalAssistantMiniChat,
+        onCloseAssistantMiniChat = viewModel::closePersonalAssistantMiniChat,
+        onStartAssistantVoiceInput = viewModel::startPersonalAssistantVoiceInput,
+        onSendAssistantMessage = viewModel::sendPersonalAssistantMessage,
+        onSpeakAssistantMessage = viewModel::speakPersonalAssistantMessage,
         onShowMessage = onShowMessage
     )
 }
@@ -1216,6 +1226,7 @@ private fun ActiveScreenHost(
     dateStudyState: com.example.model.DateStudyHubUiState,
     readChapterKeys: Set<String>,
     voiceInjectedText: String?,
+    personalAssistantState: com.example.viewmodel.PersonalAiAssistantUiState,
     viewModel: EduAiViewModel,
     onShowSnackbar: (String) -> Unit
 ) {
@@ -1402,7 +1413,14 @@ private fun ActiveScreenHost(
             onDisableAppLockWithPinVerify = viewModel::disableAppLockWithPinVerification,
             onToggleBiometricUnlock = viewModel::setBiometricUnlockEnabled,
             onTestLockNow = viewModel::lockAppNowForTesting,
-            onDismissAppLockStatus = viewModel::clearLockStatus
+            onDismissAppLockStatus = viewModel::clearLockStatus,
+            personalAssistantState = personalAssistantState,
+            onTogglePersonalAssistant = viewModel::setPersonalAssistantEnabled,
+            onUpdatePersonalAssistantName = viewModel::updatePersonalAssistantName,
+            onImportPersonalAssistantModelUri = viewModel::importPersonalAssistantModelUri,
+            onSelectPersonalAssistantVoiceGender = viewModel::selectPersonalAssistantVoiceGender,
+            onClearPersonalAssistantMemory = viewModel::clearPersonalAssistantChatMemory,
+            onDismissPersonalAssistantStatus = viewModel::dismissPersonalAssistantStatus
         )
     }
 }

@@ -153,6 +153,13 @@ fun ModelManagerScreen(
     onToggleBiometricUnlock: (Boolean) -> Unit = {},
     onTestLockNow: () -> Unit = {},
     onDismissAppLockStatus: () -> Unit = {},
+    personalAssistantState: com.example.viewmodel.PersonalAiAssistantUiState = com.example.viewmodel.PersonalAiAssistantUiState(),
+    onTogglePersonalAssistant: (Boolean) -> Unit = {},
+    onUpdatePersonalAssistantName: (String) -> Unit = {},
+    onImportPersonalAssistantModelUri: (android.net.Uri) -> Unit = {},
+    onSelectPersonalAssistantVoiceGender: (com.example.viewmodel.PersonalAssistantVoiceGender) -> Unit = {},
+    onClearPersonalAssistantMemory: () -> Unit = {},
+    onDismissPersonalAssistantStatus: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     // Zero-permission Android Storage Access Framework (SAF) file picker
@@ -840,6 +847,20 @@ fun ModelManagerScreen(
                         }
                     }
                 }
+            }
+
+            // 2B. Optional Personal AI Assistant Module (Non-Destructive Toggle & Persistence)
+            item(key = "personal_ai_assistant_card") {
+                PersonalAiAssistantSettingsCard(
+                    state = personalAssistantState,
+                    onToggleEnabled = onTogglePersonalAssistant,
+                    onUpdateAssistantName = onUpdatePersonalAssistantName,
+                    onImportModelUri = onImportPersonalAssistantModelUri,
+                    onPrepareSystemPicker = onPrepareSystemPicker,
+                    onSelectVoiceGender = onSelectPersonalAssistantVoiceGender,
+                    onClearChatMemory = onClearPersonalAssistantMemory,
+                    onDismissStatus = onDismissPersonalAssistantStatus
+                )
             }
 
             // 3. Collapsible "অ্যাডভান্সড GGUF সেটিংস" (Collapsed by default)
