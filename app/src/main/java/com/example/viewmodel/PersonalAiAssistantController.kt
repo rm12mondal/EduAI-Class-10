@@ -143,7 +143,8 @@ class PersonalAiAssistantController(
     private val currentBaseTtsSettingsProvider: () -> TtsVoiceSettings,
     private val isDeviceOnlineProvider: () -> Boolean = { false },
     private val getInferenceMode: () -> InferenceMode = { InferenceMode.OFFLINE },
-    private val getLlamaConfig: () -> LlamaInferenceConfig = { LlamaInferenceConfig() }
+    private val getLlamaConfig: () -> LlamaInferenceConfig = { LlamaInferenceConfig() },
+    private val onDispatchAppCommand: (PersonalAssistantAppCommand) -> Unit = {}
 ) {
     private val appContext = context.applicationContext
     private val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -528,34 +529,57 @@ class PersonalAiAssistantController(
             val assistantName = currentState.effectiveAssistantName
             val allNotes = runCatching { studyRepository.getMasterDataSnapshot(null) }.getOrDefault(emptyList())
 
-            val replyText = generateHybridReply(
-                query = query,
+            val masterEvaluation = PersonalAssistantMasterAgent.evaluateQuery(
+                rawQuery = query,
                 assistantName = assistantName,
-                modelFileName = currentState.savedModelFileName,
-                modelSizeLabel = currentState.formattedModelSize,
-                modelPath = currentState.savedModelPath,
-                history = updatedWithUser,
+                offlineTextbookJsonEntries = offlineTextbookJsonEntries,
                 masterNotes = allNotes
             )
+
+            val triggeredCommand = masterEvaluation.command
+            val replyText = if (triggeredCommand != null && !masterEvaluation.directMentorReplyBn.isNullOrBlank()) {
+                masterEvaluation.directMentorReplyBn
+            } else {
+                generateHybridReply(
+                    query = query,
+                    assistantName = assistantName,
+                    modelFileName = currentState.savedModelFileName,
+                    modelSizeLabel = currentState.formattedModelSize,
+                    modelPath = currentState.savedModelPath,
+                    history = updatedWithUser,
+                    masterNotes = allNotes,
+                    masterEvaluation = masterEvaluation
+                )
+            }
 
             val assistantMsg = PersonalAssistantChatMessage(
                 id = System.currentTimeMillis() + 1L,
                 role = "assistant",
                 content = replyText,
+                engineBadgeBn = if (triggeredCommand != null) "⚡ মাস্টার অ্যাপ এজেন্ট" else "",
                 timestampMs = System.currentTimeMillis()
             )
             val finalHistory = _state.value.messages + assistantMsg
+            val shouldMinimizeOverlay = triggeredCommand != null && masterEvaluation.shouldMinimizeOverlayOnExecute
+
             _state.update {
                 it.copy(
                     messages = finalHistory,
-                    isGenerating = false
+                    isGenerating = false,
+                    isMiniChatOpen = if (shouldMinimizeOverlay) false else it.isMiniChatOpen,
+                    isQuickBubblesExpanded = if (shouldMinimizeOverlay) false else it.isQuickBubblesExpanded
                 )
             }
             persistMessages(finalHistory)
 
-            if (speakReplyAloud) {
+            if (triggeredCommand != null || speakReplyAloud) {
                 withContext(Dispatchers.Main) {
-                    speakAssistantText(replyText)
+                    if (triggeredCommand != null) {
+                        onDispatchAppCommand(triggeredCommand)
+                    }
+                    if (speakReplyAloud) {
+                        speakAssistantText(replyText)
+                    }
                 }
             }
         }
@@ -600,14 +624,17 @@ class PersonalAiAssistantController(
         modelSizeLabel: String,
         modelPath: String,
         history: List<PersonalAssistantChatMessage>,
-        masterNotes: List<MasterDataEntity>
+        masterNotes: List<MasterDataEntity>,
+        masterEvaluation: MasterAgentEvaluation
     ): String {
         val conversationMemoryContext = buildRecentMemoryContext(history, currentQuery = query)
-        val offlineRagSnippet = findBestOfflineTextbookAndNotesContext(
-            query = query,
-            history = history,
-            masterNotes = masterNotes
-        )
+        val offlineRagSnippet = masterEvaluation.supplementaryTextbookContextBn.ifBlank {
+            findBestOfflineTextbookAndNotesContext(
+                query = query,
+                history = history,
+                masterNotes = masterNotes
+            )
+        }
 
         val shouldTryOnlineMultiKey = isDeviceOnlineProvider() &&
             OnlineApiKeyStore.state.value.hasActiveApiKey &&
@@ -615,18 +642,18 @@ class PersonalAiAssistantController(
 
         if (shouldTryOnlineMultiKey) {
             try {
-                val roleInstruction = buildString {
-                    appendLine("তুমি '$assistantName' — পশ্চিমবঙ্গ মধ্যশিক্ষা পর্ষদ (WBBSE) দশম শ্রেণির (মাধ্যমিক) একজন বন্ধুসুলভ, মানবিক ও অত্যন্ত দক্ষ ব্যক্তিগত AI টিউটর।")
-                    appendLine("তোমার নাম '$assistantName'। ছাত্রছাত্রী তোমার নাম জানতে চাইলে বা আগের কথার প্রসঙ্গ তুললে নিচের চ্যাট মেমোরি ব্যবহার করে স্বাভাবিক মানুষের মতো উত্তর দেবে।")
-                    appendLine("উত্তর সর্বদা সহজ, প্রাঞ্জল বাংলা বা ইংরেজিতে (প্রশ্নের ভাষা অনুযায়ী) সংক্ষিপ্ত ও পয়েন্ট আকারে দেবে যাতে শুনতে ও পড়তে সুবিধা হয়।")
-                }
+                val roleInstruction = PersonalAssistantMasterAgent.buildHonestMentorSystemInstruction(assistantName)
                 val fullOnlinePrompt = buildString {
                     if (conversationMemoryContext.isNotBlank()) {
                         appendLine("[সাম্প্রতিক কথোপকথন মেমোরি (Persistent Conversation Memory)]")
                         appendLine(conversationMemoryContext)
                         appendLine()
                     }
-                    if (offlineRagSnippet.isNotBlank()) {
+                    if (!masterEvaluation.directMentorReplyBn.isNullOrBlank()) {
+                        appendLine("[WBBSE পাঠ্যবই ও লজিক্যাল মেন্টর রেফারেন্স (অবশ্যই সঠিক তথ্য বজায় রাখবে)]")
+                        appendLine(masterEvaluation.directMentorReplyBn)
+                        appendLine()
+                    } else if (offlineRagSnippet.isNotBlank()) {
                         appendLine("[WBBSE Class 10 পাঠ্যবই রেফারেন্স]")
                         appendLine(offlineRagSnippet)
                         appendLine()
@@ -649,6 +676,10 @@ class PersonalAiAssistantController(
             } catch (_: Exception) {
                 // Automatic failover fallback to the local offline GGUF + WBBSE textbook JSON engine
             }
+        }
+
+        if (!masterEvaluation.directMentorReplyBn.isNullOrBlank()) {
+            return masterEvaluation.directMentorReplyBn
         }
 
         return buildLocalGgufAndTextbookOfflineReply(

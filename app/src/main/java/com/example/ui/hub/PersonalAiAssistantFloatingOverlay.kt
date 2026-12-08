@@ -526,6 +526,41 @@ fun PersonalAssistantMiniChatModal(
                 }
             }
 
+            // Quick Master App Agent Command Suggestions (One-tap or Voice examples)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                val quickCommands = listOf(
+                    "🎯 ব্রহ্মাস্ত্র পরীক্ষা" to "ব্রহ্মাস্ত্র থেকে পরীক্ষা নাও",
+                    "🗺️ ম্যাপ পয়েন্টিং" to "ভূগোলের ম্যাপ পয়েন্টিংয়ের পরীক্ষা নাও",
+                    "📖 ইতিহাস ১৫ পাতা" to "ইতিহাসের ২য় অধ্যায়ের ১৫ নম্বর পেজে কী আছে বোঝাও"
+                )
+                quickCommands.forEach { (label, fullCmd) ->
+                    Surface(
+                        color = Color(0xFF1E293B),
+                        shape = RoundedCornerShape(10.dp),
+                        border = BorderStroke(1.dp, Color(0xFF38BDF8).copy(alpha = 0.45f)),
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable(enabled = !state.isGenerating) {
+                                onSendMessage(fullCmd)
+                            }
+                    ) {
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFFBAE6FD),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+                        )
+                    }
+                }
+            }
+
             // Persistent Conversation History List
             LazyColumn(
                 modifier = Modifier
@@ -572,12 +607,30 @@ fun PersonalAssistantMiniChatModal(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
-                                    Text(
-                                        text = if (isUser) "তুমি" else state.effectiveAssistantName,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        color = if (isUser) Color(0xFF93C5FD) else Color(0xFF86EFAC)
-                                    )
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Text(
+                                            text = if (isUser) "তুমি" else state.effectiveAssistantName,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = if (isUser) Color(0xFF93C5FD) else Color(0xFF86EFAC)
+                                        )
+                                        if (!isUser && msg.engineBadgeBn.isNotBlank()) {
+                                            Surface(
+                                                color = Color(0xFF059669).copy(alpha = 0.25f),
+                                                shape = RoundedCornerShape(6.dp)
+                                            ) {
+                                                Text(
+                                                    text = msg.engineBadgeBn,
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = Color(0xFFA7F3D0),
+                                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                                )
+                                            }
+                                        }
+                                    }
                                     if (!isUser) {
                                         IconButton(
                                             onClick = { onSpeakMessage(msg.content) },

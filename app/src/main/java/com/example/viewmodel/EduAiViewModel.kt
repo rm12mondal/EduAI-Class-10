@@ -480,7 +480,8 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
         currentBaseTtsSettingsProvider = { uiState.value.ttsVoiceSettings },
         isDeviceOnlineProvider = { uiState.value.isDeviceOnline },
         getInferenceMode = { uiState.value.inferenceMode },
-        getLlamaConfig = { uiState.value.llamaConfig }
+        getLlamaConfig = { uiState.value.llamaConfig },
+        onDispatchAppCommand = ::executePersonalAssistantCommand
     )
     val personalAssistantState: StateFlow<PersonalAiAssistantUiState> = personalAiAssistantController.state
 
@@ -3122,6 +3123,60 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
 
     fun speakPersonalAssistantMessage(text: String) {
         personalAiAssistantController.speakAssistantText(text)
+    }
+
+    private fun executePersonalAssistantCommand(command: PersonalAssistantAppCommand) {
+        when (command) {
+            is PersonalAssistantAppCommand.StartBrahmastramExam -> {
+                closeAllOverlaysForShortcut()
+                openBrahmastram(command.subject)
+                startBrahmastramExam()
+            }
+
+            is PersonalAssistantAppCommand.StartTenYearsExam -> {
+                shortcutOpenTenYearsExam(command.subject)
+                selectTenYearsSlot(command.slot)
+                startTenYearsTimedTest()
+            }
+
+            is PersonalAssistantAppCommand.StartCustomRuleExam -> {
+                closeAllOverlaysForShortcut()
+                selectTab(AppTab.EXAMS)
+                selectExamSubject(command.subject)
+                sendExamChatMessage(command.rulePromptBn)
+            }
+
+            is PersonalAssistantAppCommand.StartMapPointingExam -> {
+                closeAllOverlaysForShortcut()
+                openMapBoard(command.domain)
+            }
+
+            is PersonalAssistantAppCommand.OpenShortMaster -> {
+                openShortMaster()
+                val targetSubject = command.subject
+                if (targetSubject != null) {
+                    if (command.autoStartQuickTest) {
+                        startShortMasterQuickWin(targetSubject)
+                    } else {
+                        selectShortMasterSubject(targetSubject)
+                    }
+                }
+            }
+
+            is PersonalAssistantAppCommand.OpenOrUpdateDailyRoutine -> {
+                closeAllOverlaysForShortcut()
+                if (command.targetHours != null) {
+                    generateDailyPlan(command.targetHours)
+                }
+                setDailyPlannerSheetOpen(true)
+            }
+
+            is PersonalAssistantAppCommand.NavigateToSubject -> {
+                closeAllOverlaysForShortcut()
+                selectTab(AppTab.SUBJECTS)
+                openSubjectDetail(command.subject)
+            }
+        }
     }
 
     private data class DataBundle(
