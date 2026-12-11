@@ -305,9 +305,6 @@ fun ChatScreen(
             onOpenPlannerSheet = onOpenPlannerSheet
         )
 
-        // 1b. Slim Single-Row Gamification Progress Strip ("পড়াশোনার চ্যালেঞ্জ")
-        HomeGamificationStrip(state = gamificationState)
-
         // 1c. Clear Bengali Prompt Card if Online Mode is ON without a saved API Key
         if (uiState.inferenceMode == InferenceMode.ONLINE && !onlineAiConfig.hasActiveApiKey) {
             Surface(
@@ -625,42 +622,29 @@ private fun HybridChatHeader(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                val branding = LocalAppBranding.current
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.weight(1f)
                 ) {
                     BrandedAppLogoAvatar(
-                        size = 40.dp,
+                        size = 38.dp,
                         shape = RoundedCornerShape(12.dp)
                     )
                     Spacer(modifier = Modifier.width(10.dp))
-                    Column {
-                        Text(
-                            text = branding.effectiveTitle,
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.testTag("home_app_title")
-                        )
-                        Text(
-                            text = if (branding.isRebrandedOrDisguised) {
-                                "স্মার্ট অফলাইন স্টাডি ওয়ার্কস্পেস"
-                            } else {
-                                stringResource(R.string.app_subtitle)
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
+                    Text(
+                        text = "EduAI Class 10",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.testTag("home_app_title")
+                    )
                 }
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Surface(
                         onClick = onOpenPlannerSheet,
@@ -678,12 +662,12 @@ private fun HybridChatHeader(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.LocalFireDepartment,
-                                contentDescription = "Open Daily Plan",
+                                contentDescription = "Streak",
                                 tint = TerracottaAccent,
                                 modifier = Modifier.size(15.dp)
                             )
                             Text(
-                                text = "${streakDays} • রুটিন",
+                                text = "${streakDays} দিন স্ট্রিক",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = TerracottaAccent,
                                 fontWeight = FontWeight.Bold
@@ -691,30 +675,31 @@ private fun HybridChatHeader(
                         }
                     }
 
+                    val isOnlineMode = uiState.inferenceMode == InferenceMode.ONLINE
                     Surface(
-                        onClick = onOpenSmartLearning,
+                        onClick = onOpenModelHub,
                         shape = RoundedCornerShape(999.dp),
-                        color = OnlineCobalt.copy(alpha = 0.14f),
-                        border = BorderStroke(1.dp, OnlineCobalt.copy(alpha = 0.45f)),
+                        color = if (isOnlineMode) OnlineCobaltContainer else SageOfflineContainer,
+                        border = BorderStroke(1.dp, if (isOnlineMode) OnlineCobalt else SageOffline),
                         modifier = Modifier
                             .minimumInteractiveComponentSize()
-                            .testTag("home_smart_learning_button")
+                            .testTag("home_online_ai_green_toggle_pill")
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Icon(
-                                imageVector = Icons.Rounded.AutoAwesome,
-                                contentDescription = "Open Smart Learning",
-                                tint = OnlineCobalt,
-                                modifier = Modifier.size(16.dp)
+                            Box(
+                                modifier = Modifier
+                                    .size(8.dp)
+                                    .clip(CircleShape)
+                                    .background(if (isOnlineMode) OnlineCobalt else SageOffline)
                             )
                             Text(
-                                text = stringResource(R.string.smart_learning_short),
+                                text = "অনলাইন AI",
                                 style = MaterialTheme.typography.labelMedium,
-                                color = OnlineCobalt,
+                                color = if (isOnlineMode) OnlineCobalt else SageOffline,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -729,7 +714,7 @@ private fun HybridChatHeader(
                         border = BorderStroke(1.dp, Color.White.copy(alpha = 0.25f)),
                         shadowElevation = 3.dp,
                         modifier = Modifier
-                            .size(44.dp)
+                            .size(42.dp)
                             .minimumInteractiveComponentSize()
                             .testTag("home_popup_chat_icon_btn")
                     ) {
@@ -738,7 +723,7 @@ private fun HybridChatHeader(
                                 imageVector = Icons.Rounded.ChatBubble,
                                 contentDescription = "পপ-আপ স্টাডি চ্যাট খোলো",
                                 tint = Color.White,
-                                modifier = Modifier.size(20.dp)
+                                modifier = Modifier.size(18.dp)
                             )
                             if (msgCount > 0) {
                                 Surface(
@@ -746,8 +731,8 @@ private fun HybridChatHeader(
                                     color = EmeraldGreenProgress,
                                     modifier = Modifier
                                         .align(Alignment.TopEnd)
-                                        .padding(top = 4.dp, end = 4.dp)
-                                        .size(10.dp)
+                                        .padding(top = 3.dp, end = 3.dp)
+                                        .size(9.dp)
                                 ) {}
                             }
                         }
@@ -755,104 +740,7 @@ private fun HybridChatHeader(
                 }
             }
 
-            // Hybrid Offline / Online Toggle Bar
-            Surface(
-                color = pillColor,
-                shape = RoundedCornerShape(16.dp),
-                border = BorderStroke(1.dp, accentColor.copy(alpha = 0.25f)),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .weight(1f)
-                            .clickable(onClick = onOpenModelHub)
-                            .padding(vertical = 4.dp)
-                    ) {
-                        Icon(
-                            imageVector = if (isOnlineMode) Icons.Rounded.Cloud else Icons.Rounded.OfflineBolt,
-                            contentDescription = null,
-                            tint = accentColor,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Column {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    text = if (isOnlineMode) {
-                                        "অনলাইন মোড (Online)"
-                                    } else {
-                                        "অফলাইন মোড (Offline)"
-                                    },
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = accentColor
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Box(
-                                    modifier = Modifier
-                                        .size(7.dp)
-                                        .clip(CircleShape)
-                                        .background(accentColor)
-                                )
-                            }
-                            val statusSubtext = if (isOnlineMode) {
-                                if (!onlineAiConfig.hasActiveApiKey) {
-                                    "API Key সেট করা নেই • সেটিংস খুলতে ট্যাপ করো"
-                                } else if (uiState.isDeviceOnline) {
-                                    "${onlineAiConfig.activeProviderBadge} • WBBSE স্টাডি মোড"
-                                } else {
-                                    "নেটওয়ার্ক বিচ্ছিন্ন • অফলাইন মোডে সুইচ করো"
-                                }
-                            } else {
-                                val gguf = uiState.ggufState
-                                if (gguf.status == GgufModelStatus.READY_LOADED && gguf.activeMetadata != null) {
-                                    "GGUF লোড: ${gguf.activeMetadata.fileName}"
-                                } else {
-                                    "WBBSE মাস্টার ডেটা • GGUF সেটআপ করতে ট্যাপ করো"
-                                }
-                            }
-                            Text(
-                                text = statusSubtext,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = accentColor.copy(alpha = 0.85f),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Text(
-                            text = if (isOnlineMode) stringResource(R.string.mode_online) else stringResource(R.string.mode_offline),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = accentColor,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Switch(
-                            checked = isOnlineMode,
-                            onCheckedChange = onToggleMode,
-                            modifier = Modifier.testTag("hybrid_mode_switch"),
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color.White,
-                                checkedTrackColor = OnlineCobalt,
-                                uncheckedThumbColor = Color.White,
-                                uncheckedTrackColor = SageOffline,
-                                uncheckedBorderColor = Color.Transparent
-                            )
-                        )
-                    }
-                }
-            }
+            // Removed duplicate streak pills & inline toggle bar since header is now cleanly streamlined
         }
     }
 }
@@ -1054,8 +942,29 @@ private fun ChatWelcomeState(
                         text = stringResource(R.string.chat_welcome_subtitle),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(14.dp)
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
                     )
+
+                    // Primary AI Prompt CTA Button inside the hero card
+                    Box(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+                        Button(
+                            onClick = { onQuickPromptClick("মাধ্যমিক ২০২৬ পরীক্ষার জন্য গুরুত্বপূর্ণ প্রস্তুতি ও টিপস দাও") },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = RoyalBlueStudy,
+                                contentColor = Color.White
+                            ),
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("home_hero_ai_prompt_btn")
+                        ) {
+                            Text(
+                                text = "✨ AI-কে প্রশ্ন বা খাতা দেখান →",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.ExtraBold
+                            )
+                        }
+                    }
                 }
             }
         }

@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -83,6 +84,7 @@ import com.example.model.TimingBucket
 import com.example.model.TopperPaper
 import com.example.model.TopperQuestion
 import com.example.model.TopperSectionType
+import com.example.model.TopperSubjectTrack
 import com.example.ui.theme.MonoFontFamily
 import com.example.ui.theme.OnlineCobalt
 import com.example.ui.theme.SageOffline
@@ -110,6 +112,7 @@ fun TopperTestRunner(
     onAddPhotoUri: (String, TopperSectionType, Uri) -> Unit,
     onRemovePhoto: (String, Int) -> Unit,
     onSubmitPaper: () -> Unit,
+    onStartDailySet: (TopperSubjectTrack) -> Unit,
     onShowSnackbar: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -329,6 +332,26 @@ fun TopperTestRunner(
                                 )
                             }
                         }
+                    }
+                }
+
+                // Subject Selector Bar (Switch subject instantly)
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    items(TopperSubjectTrack.entries) { track ->
+                        val isCurrent = paper.track == track
+                        FilterChip(
+                            selected = isCurrent,
+                            onClick = { onStartDailySet(track) },
+                            label = { Text(track.bengaliName.substringBefore(" ")) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = track.accentColor,
+                                selectedLabelColor = Color.White
+                            ),
+                            modifier = Modifier.testTag("runner_subject_${track.id}")
+                        )
                     }
                 }
             }
