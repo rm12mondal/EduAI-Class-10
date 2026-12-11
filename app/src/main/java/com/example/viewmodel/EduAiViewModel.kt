@@ -642,6 +642,30 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
         OnlineApiKeyStore.resetExhaustedKeyStatuses()
     }
 
+    fun selectOnlineSlotModelOverride(slotNumber: Int, modelId: String?) {
+        OnlineApiKeyStore.setManualModelOverrideForSlot(slotNumber, modelId)
+    }
+
+    fun refreshOnlineModelsForSlot(slotNumber: Int) {
+        if (OnlineApiKeyStore.state.value.isRefreshingModels) return
+        OnlineApiKeyStore.setRefreshingModels(true)
+        viewModelScope.launch {
+            val result = MultiProviderOnlineAiClient.refreshLiveModelsForSlot(slotNumber)
+            OnlineApiKeyStore.setRefreshingModels(false)
+            result.onSuccess { models ->
+                OnlineApiKeyStore.setVerificationResult(
+                    succeeded = true,
+                    message = "🔄 Key $slotNumber-এর জন্য লাইভ API থেকে ${models.size}টি সক্রিয় মডেল আপডেট হয়েছে!"
+                )
+            }.onFailure { err ->
+                OnlineApiKeyStore.setVerificationResult(
+                    succeeded = false,
+                    message = MultiProviderOnlineAiClient.toCleanBengaliErrorMessage(err)
+                )
+            }
+        }
+    }
+
     private suspend fun reloadPersistedExamChatFromRoom() {
         val savedExamMsgs = studyRepository.getSectionMessagesSnapshot(ChatSection.MOCK_EXAM)
         val restoredExamMsgs = savedExamMsgs.map { entity ->

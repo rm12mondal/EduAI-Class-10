@@ -26,6 +26,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.rounded.ArrowDropDown
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
@@ -49,6 +51,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -119,6 +123,8 @@ fun ModelManagerScreen(
     onClearApiKey: (OnlineAiProvider) -> Unit = {},
     onClearApiKeySlot: (Int) -> Unit = {},
     onResetExhaustedApiKeys: () -> Unit = {},
+    onSelectSlotModelOverride: (Int, String?) -> Unit = { _, _ -> },
+    onRefreshSlotLiveModels: (Int) -> Unit = {},
     onImportGgufUri: (android.net.Uri) -> Unit,
     onScanModels: () -> Unit,
     onCreateDiagnosticGguf: () -> Unit,
@@ -599,6 +605,184 @@ fun ModelManagerScreen(
                                         }
                                     }
                                 }
+
+                                // Subtle Auto-Detected Active Model Status Badge + Live Model Selector Dropdown
+                                var modelMenuExpanded by remember(currentSlotInfo.slotNumber) { mutableStateOf(false) }
+                                val modelModeSuffix = if (currentSlotInfo.isAutoModelMode) "(Auto-Detected)" else "(Manual)"
+                                val availableDropdownModels = remember(
+                                    currentSlotInfo.discoveredModels,
+                                    currentSlotInfo.cachedModelId,
+                                    currentSlotInfo.manualModelOverride
+                                ) {
+                                    buildList {
+                                        addAll(currentSlotInfo.discoveredModels)
+                                        if (currentSlotInfo.cachedModelId.isNotBlank()) add(currentSlotInfo.cachedModelId)
+                                        if (currentSlotInfo.manualModelOverride.isNotBlank()) add(currentSlotInfo.manualModelOverride)
+                                    }.distinct()
+                                }
+
+                                Surface(
+                                    color = OnlineCobalt.copy(alpha = 0.08f),
+                                    shape = RoundedCornerShape(10.dp),
+                                    border = BorderStroke(1.dp, OnlineCobalt.copy(alpha = 0.28f)),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("active_model_auto_detect_badge")
+                                ) {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.SpaceBetween
+                                        ) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                modifier = Modifier.weight(1f)
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.AutoAwesome,
+                                                    contentDescription = null,
+                                                    tint = OnlineCobalt,
+                                                    modifier = Modifier.size(15.dp)
+                                                )
+                                                Text(
+                                                    text = "সক্রিয় মডেল: ${currentSlotInfo.resolvedModelLabel} $modelModeSuffix",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = OnlineCobalt,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                            }
+                                            IconButton(
+                                                onClick = { onRefreshSlotLiveModels(currentSlotInfo.slotNumber) },
+                                                enabled = !onlineAiConfig.isRefreshingModels && !onlineAiConfig.isVerifying,
+                                                modifier = Modifier
+                                                    .size(28.dp)
+                                                    .testTag("refresh_live_models_btn_${currentSlotInfo.slotNumber}")
+                                            ) {
+                                                if (onlineAiConfig.isRefreshingModels) {
+                                                    CircularProgressIndicator(
+                                                        strokeWidth = 2.dp,
+                                                        color = OnlineCobalt,
+                                                        modifier = Modifier.size(14.dp)
+                                                    )
+                                                } else {
+                                                    Icon(
+                                                        imageVector = Icons.Rounded.Refresh,
+                                                        contentDescription = "লাইভ মডেল তালিকা রিফ্রেশ করুন",
+                                                        tint = OnlineCobalt,
+                                                        modifier = Modifier.size(16.dp)
+                                                    )
+                                                }
+                                            }
+                                        }
+
+                                        Box(modifier = Modifier.fillMaxWidth()) {
+                                            Surface(
+                                                color = MaterialTheme.colorScheme.surface,
+                                                shape = RoundedCornerShape(8.dp),
+                                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .clickable { modelMenuExpanded = true }
+                                                    .testTag("online_model_selector_dropdown_${currentSlotInfo.slotNumber}")
+                                            ) {
+                                                Row(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.SpaceBetween
+                                                ) {
+                                                    Text(
+                                                        text = if (currentSlotInfo.isAutoModelMode) {
+                                                            "Auto (সবচেয়ে নতুন ও ফাস্ট মডেল)"
+                                                        } else {
+                                                            currentSlotInfo.manualModelOverride
+                                                        },
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        fontWeight = FontWeight.Medium,
+                                                        color = MaterialTheme.colorScheme.onSurface,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                        modifier = Modifier.weight(1f)
+                                                    )
+                                                    Icon(
+                                                        imageVector = Icons.Rounded.ArrowDropDown,
+                                                        contentDescription = "মডেল নির্বাচন করুন",
+                                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        modifier = Modifier.size(20.dp)
+                                                    )
+                                                }
+                                            }
+
+                                            DropdownMenu(
+                                                expanded = modelMenuExpanded,
+                                                onDismissRequest = { modelMenuExpanded = false }
+                                            ) {
+                                                DropdownMenuItem(
+                                                    text = {
+                                                        Text(
+                                                            text = if (currentSlotInfo.isAutoModelMode) {
+                                                                "✓ Auto (সবচেয়ে নতুন ও ফাস্ট মডেল)"
+                                                            } else {
+                                                                "Auto (সবচেয়ে নতুন ও ফাস্ট মডেল)"
+                                                            },
+                                                            fontWeight = if (currentSlotInfo.isAutoModelMode) FontWeight.Bold else FontWeight.Normal,
+                                                            color = if (currentSlotInfo.isAutoModelMode) OnlineCobalt else MaterialTheme.colorScheme.onSurface
+                                                        )
+                                                    },
+                                                    onClick = {
+                                                        modelMenuExpanded = false
+                                                        onSelectSlotModelOverride(currentSlotInfo.slotNumber, null)
+                                                    }
+                                                )
+                                                if (availableDropdownModels.isNotEmpty()) {
+                                                    HorizontalDivider()
+                                                    availableDropdownModels.forEach { liveModelId ->
+                                                        val isSelected = !currentSlotInfo.isAutoModelMode &&
+                                                            currentSlotInfo.manualModelOverride == liveModelId
+                                                        DropdownMenuItem(
+                                                            text = {
+                                                                Text(
+                                                                    text = if (isSelected) "✓ $liveModelId" else liveModelId,
+                                                                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = MonoFontFamily),
+                                                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                                                    color = if (isSelected) OnlineCobalt else MaterialTheme.colorScheme.onSurface
+                                                                )
+                                                            },
+                                                            onClick = {
+                                                                modelMenuExpanded = false
+                                                                onSelectSlotModelOverride(currentSlotInfo.slotNumber, liveModelId)
+                                                            }
+                                                        )
+                                                    }
+                                                }
+                                                HorizontalDivider()
+                                                DropdownMenuItem(
+                                                    text = {
+                                                        Text(
+                                                            text = "🔄 লাইভ API থেকে সব মডেল রিফ্রেশ করুন",
+                                                            style = MaterialTheme.typography.labelMedium,
+                                                            color = OnlineCobalt
+                                                        )
+                                                    },
+                                                    onClick = {
+                                                        modelMenuExpanded = false
+                                                        onRefreshSlotLiveModels(currentSlotInfo.slotNumber)
+                                                    }
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
                             }
 
                             val detectedInputProvider = remember(apiKeyInput) {
@@ -611,7 +795,7 @@ fun ModelManagerScreen(
                                 singleLine = true,
                                 label = {
                                     Text(
-                                        text = "${currentSlotInfo.slotLabel}-এ API Key দিন (Gemini / ChatGPT / Claude)",
+                                        text = "${currentSlotInfo.slotLabel}-এ API Key দিন (Gemini / ChatGPT / Claude / OpenRouter)",
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -1616,16 +1800,19 @@ private fun OnlineAiModelInfoCard(
         OnlineAiProvider.GEMINI -> "Google Gemini • $resolvedModel"
         OnlineAiProvider.OPENAI -> "OpenAI ChatGPT • $resolvedModel"
         OnlineAiProvider.CLAUDE -> "Anthropic Claude • $resolvedModel"
+        OnlineAiProvider.OPENROUTER -> "OpenRouter Universal • $resolvedModel"
     }
     val tokenLimitText = when (provider) {
         OnlineAiProvider.GEMINI -> "ইনপুট: ১০ লক্ষ+ (1M) টোকেন • আউটপুট: ৬৫,৫৩৬ টোকেন"
-        OnlineAiProvider.OPENAI -> "ইনপুট: ১,২৮,০০০ টোকেন • আউটপুট: ১৬,৩৮৪ টোকেন"
+        OnlineAiProvider.OPENAI -> "ইনপুট: ১,২৮,০০০+ টোকেন • আউটপুট: ১৬,৩৮৪ টোকেন"
         OnlineAiProvider.CLAUDE -> "ইনপুট: ২,০০,০০০ টোকেন • আউটপুট: ৮,১৯২ টোকেন"
+        OnlineAiProvider.OPENROUTER -> "নির্বাচিত লাইভ মডেল অনুযায়ী (১২৮K–১M টোকেন)"
     }
     val dailyQuotaText = when (provider) {
-        OnlineAiProvider.GEMINI -> "~২৫০–১,৫০০ রিকোয়েস্ট/দিন (ফ্রি টিয়ার)"
+        OnlineAiProvider.GEMINI -> "~২৫০–১,৫০০ রিকোয়েস্ট/দিন (ফ্রি টিয়ার) + অটো-ফ্যালব্যাক"
         OnlineAiProvider.OPENAI -> "OpenAI API ক্রেডিট / টিয়ার অনুযায়ী"
         OnlineAiProvider.CLAUDE -> "Anthropic API ক্রেডিট / টিয়ার অনুযায়ী"
+        OnlineAiProvider.OPENROUTER -> "OpenRouter ফ্রি/পেইড ক্রেডিট ও অটো-রুট অনুযায়ী"
     }
     val statusText = when {
         !onlineAiConfig.hasActiveApiKey -> "API Key সেট করা নেই"

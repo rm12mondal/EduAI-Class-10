@@ -1380,6 +1380,8 @@ private fun ActiveScreenHost(
             onClearApiKey = viewModel::clearOnlineApiKey,
             onClearApiKeySlot = viewModel::clearOnlineApiKeySlot,
             onResetExhaustedApiKeys = viewModel::resetExhaustedOnlineApiKeys,
+            onSelectSlotModelOverride = viewModel::selectOnlineSlotModelOverride,
+            onRefreshSlotLiveModels = viewModel::refreshOnlineModelsForSlot,
             onImportGgufUri = viewModel::importGgufFromUri,
             onScanModels = viewModel::scanGgufModels,
             onCreateDiagnosticGguf = viewModel::createDiagnosticGgufTestFile,
