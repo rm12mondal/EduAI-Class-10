@@ -14,14 +14,19 @@ import androidx.compose.runtime.Immutable
 import com.example.data.master.WbbseSyllabusGuard
 import com.example.model.WbbseSubject
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONException
@@ -54,6 +59,7 @@ private const val KEY_OPENAI_MODEL_TS = "cached_model_ts_openai"
 private const val KEY_CLAUDE_MODEL_TS = "cached_model_ts_claude"
 private const val KEY_OPENROUTER_MODEL_TS = "cached_model_ts_openrouter"
 private const val MODEL_CACHE_TTL_MS = 24L * 60L * 60L * 1000L // 24 hours
+private const val EXHAUSTED_COOLDOWN_MS = 60_000L // Auto-reset exhausted keys after 60 seconds
 private const val MAX_API_KEY_SLOTS = 4
 
 enum class OnlineAiProvider(
@@ -280,6 +286,7 @@ internal class ProviderHttpException(
     /**
      * Self-healing fallback predicate:
      * Returns true on HTTP 404 (Model Deprecated/Not Found), HTTP 429 (Model Quota Exceeded),
+     * HTTP 503 (High Demand / Service Unavailable), HTTP 500/502/504 (Transient Server Errors),
      * or non-auth HTTP 400 mentioning an unsupported model so the runtime automatically
      * invalidates cache, re-fetches live `/models`, picks the next working model, and retries seamlessly.
      */
@@ -287,6 +294,10 @@ internal class ProviderHttpException(
         if (isAuthError()) return false
         return statusCode == 404 ||
             statusCode == 429 ||
+            statusCode == 503 ||
+            statusCode == 500 ||
+            statusCode == 502 ||
+            statusCode == 504 ||
             (statusCode == 400 && serverMessage.lowercase().contains("model"))
     }
 }
@@ -307,6 +318,9 @@ object OnlineApiKeyStore {
 
     private val _rotationToastEvents = MutableSharedFlow<String>(extraBufferCapacity = 8)
     val rotationToastEvents: SharedFlow<String> = _rotationToastEvents.asSharedFlow()
+
+    private val cooldownScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val slotResetJobs = mutableMapOf<Int, Job>()
 
     fun init(context: Context) {
         if (prefs == null) {
@@ -403,6 +417,7 @@ object OnlineApiKeyStore {
      * prioritizing non-exhausted slots first, then exhausted slots as a final retry pass.
      */
     fun getRotationOrderedPopulatedSlots(): List<Int> {
+        autoResetExpiredExhaustedSlots()
         val populated = (1..MAX_API_KEY_SLOTS).filter { getSlotRawApiKey(it).isNotBlank() }
         if (populated.isEmpty()) return emptyList()
         val currentActive = _state.value.activeSlotNumber.coerceIn(1, MAX_API_KEY_SLOTS)
@@ -557,6 +572,8 @@ object OnlineApiKeyStore {
             .putString(KEY_ACTIVE_PROVIDER, prov.id)
         if (keyVal.isNotBlank()) {
             editor.putString(slotStatusPref(slot), ApiKeySlotStatus.ACTIVE.id)
+            editor.remove(slotExhaustedTsPref(slot))
+            cancelSlotAutoResetTimer(slot)
         }
         editor.apply()
         refreshState(preserveStatus = true)
@@ -579,10 +596,12 @@ object OnlineApiKeyStore {
             ?.remove(slotManualModelPref(slot))
             ?.remove(slotDiscoveredModelsPref(slot))
             ?.putString(slotStatusPref(slot), if (makeActive) ApiKeySlotStatus.ACTIVE.id else ApiKeySlotStatus.READY.id)
+            ?.remove(slotExhaustedTsPref(slot))
             ?.putString(slotNotePref(slot), "প্রস্তুত • ${resolvedProvider.chipLabel}")
             ?.putString(prefKeyFor(resolvedProvider), clean)
             ?.remove(modelPrefKeyFor(resolvedProvider))
             ?.remove(modelTsPrefKeyFor(resolvedProvider))
+        cancelSlotAutoResetTimer(slot)
         if (makeActive) {
             editor?.putInt(KEY_ACTIVE_SLOT_INDEX, slot)
             editor?.putString(KEY_ACTIVE_PROVIDER, resolvedProvider.id)
@@ -616,8 +635,10 @@ object OnlineApiKeyStore {
             ?.remove(slotManualModelPref(slot))
             ?.remove(slotDiscoveredModelsPref(slot))
             ?.remove(slotStatusPref(slot))
+            ?.remove(slotExhaustedTsPref(slot))
             ?.remove(slotNotePref(slot))
             ?.apply()
+        cancelSlotAutoResetTimer(slot)
 
         // If another slot exists, make the first available slot active
         val nextAvailable = (1..MAX_API_KEY_SLOTS).firstOrNull { it != slot && getSlotRawApiKey(it).isNotBlank() }
@@ -657,6 +678,8 @@ object OnlineApiKeyStore {
         val editor = p.edit()
         val activeSlot = p.getInt(KEY_ACTIVE_SLOT_INDEX, 1).coerceIn(1, MAX_API_KEY_SLOTS)
         for (slot in 1..MAX_API_KEY_SLOTS) {
+            cancelSlotAutoResetTimer(slot)
+            editor.remove(slotExhaustedTsPref(slot))
             if (getSlotRawApiKey(slot).isNotBlank()) {
                 val status = if (slot == activeSlot) ApiKeySlotStatus.ACTIVE else ApiKeySlotStatus.READY
                 editor.putString(slotStatusPref(slot), status.id)
@@ -671,6 +694,68 @@ object OnlineApiKeyStore {
         )
     }
 
+    /**
+     * Automatically resets any slot marked EXHAUSTED once its 60-second cooldown has elapsed
+     * (or if a legacy EXHAUSTED status has no recorded timestamp), ensuring single-key users
+     * are never permanently locked out.
+     */
+    fun autoResetExpiredExhaustedSlots() {
+        val p = prefs ?: return
+        if (pruneExpiredExhaustedSlots(p)) {
+            refreshState(preserveStatus = true)
+        }
+    }
+
+    private fun pruneExpiredExhaustedSlots(p: SharedPreferences): Boolean {
+        val now = System.currentTimeMillis()
+        val activeSlot = p.getInt(KEY_ACTIVE_SLOT_INDEX, 1).coerceIn(1, MAX_API_KEY_SLOTS)
+        var changed = false
+        val editor = p.edit()
+        for (slot in 1..MAX_API_KEY_SLOTS) {
+            val rawKey = p.getString(slotKeyPref(slot), "").orEmpty().trim()
+            val rawStatus = ApiKeySlotStatus.fromId(p.getString(slotStatusPref(slot), null))
+            if (rawKey.isNotBlank() && rawStatus == ApiKeySlotStatus.EXHAUSTED) {
+                val exhaustedAt = p.getLong(slotExhaustedTsPref(slot), 0L)
+                val elapsed = now - exhaustedAt
+                if (exhaustedAt <= 0L || elapsed >= EXHAUSTED_COOLDOWN_MS) {
+                    val restored = if (slot == activeSlot) ApiKeySlotStatus.ACTIVE else ApiKeySlotStatus.READY
+                    editor.putString(slotStatusPref(slot), restored.id)
+                    editor.remove(slotExhaustedTsPref(slot))
+                    editor.putString(slotNotePref(slot), "পুনরায় সক্রিয় (৬০ সেকেন্ড অটো-রিসেট)")
+                    cancelSlotAutoResetTimer(slot)
+                    changed = true
+                } else {
+                    scheduleSlotAutoResetTimer(slot, (EXHAUSTED_COOLDOWN_MS - elapsed).coerceAtLeast(1_000L))
+                }
+            }
+        }
+        if (changed) {
+            editor.apply()
+        }
+        return changed
+    }
+
+    private fun scheduleSlotAutoResetTimer(slot: Int, delayMs: Long = EXHAUSTED_COOLDOWN_MS) {
+        synchronized(slotResetJobs) {
+            val existing = slotResetJobs[slot]
+            if (existing?.isActive == true) return
+            slotResetJobs[slot] = cooldownScope.launch {
+                delay(delayMs)
+                autoResetExpiredExhaustedSlots()
+            }
+        }
+    }
+
+    private fun cancelSlotAutoResetTimer(slot: Int) {
+        synchronized(slotResetJobs) {
+            slotResetJobs.remove(slot)?.cancel()
+        }
+    }
+
+    /**
+     * Marks a slot as EXHAUSTED strictly on HTTP 429 (Quota Exceeded / Resource Exhausted),
+     * records a 60-second auto-reset timestamp/timer, and rotates to the next available slot if any.
+     */
     internal fun markSlotExhaustedAndRotate(
         failedSlotNumber: Int,
         reasonBn: String,
@@ -678,9 +763,11 @@ object OnlineApiKeyStore {
     ): String? {
         val p = prefs ?: return null
         val failedSlot = failedSlotNumber.coerceIn(1, MAX_API_KEY_SLOTS)
+        val now = System.currentTimeMillis()
         val editor = p.edit()
             .putString(slotStatusPref(failedSlot), ApiKeySlotStatus.EXHAUSTED.id)
-            .putString(slotNotePref(failedSlot), reasonBn)
+            .putLong(slotExhaustedTsPref(failedSlot), now)
+            .putString(slotNotePref(failedSlot), "$reasonBn • ৬০ সেকেন্ড পর স্বয়ংক্রিয় রিসেট")
 
         var rotationToast: String? = null
         if (nextSlotNumber != null && nextSlotNumber != failedSlot) {
@@ -689,10 +776,14 @@ object OnlineApiKeyStore {
             editor.putInt(KEY_ACTIVE_SLOT_INDEX, nextSlot)
             editor.putString(KEY_ACTIVE_PROVIDER, nextProvider.id)
             editor.putString(slotStatusPref(nextSlot), ApiKeySlotStatus.ACTIVE.id)
+            editor.remove(slotExhaustedTsPref(nextSlot))
             editor.putString(slotNotePref(nextSlot), "অটো-ফেইলওভার সক্রিয়")
-            rotationToast = "🔄 Key $failedSlot-এর লিমিট শেষ বা ত্রুটি হয়েছে, স্বয়ংক্রিয়ভাবে Key $nextSlot (${nextProvider.displayName}) চালু হয়েছে"
+            cancelSlotAutoResetTimer(nextSlot)
+            rotationToast = "🔄 Key $failedSlot-এর কোটা লিমিট শেষ (429), স্বয়ংক্রিয়ভাবে Key $nextSlot (${nextProvider.displayName}) চালু হয়েছে"
         }
         editor.apply()
+        cancelSlotAutoResetTimer(failedSlot)
+        scheduleSlotAutoResetTimer(failedSlot, EXHAUSTED_COOLDOWN_MS)
         refreshState(preserveStatus = true)
         if (rotationToast != null) {
             _state.value = _state.value.copy(latestRotationNoticeBn = rotationToast)
@@ -704,6 +795,7 @@ object OnlineApiKeyStore {
     internal fun markSlotActiveSuccess(slotNumber: Int, provider: OnlineAiProvider, modelId: String) {
         val slot = slotNumber.coerceIn(1, MAX_API_KEY_SLOTS)
         val now = System.currentTimeMillis()
+        cancelSlotAutoResetTimer(slot)
         prefs?.edit()
             ?.putInt(KEY_ACTIVE_SLOT_INDEX, slot)
             ?.putString(KEY_ACTIVE_PROVIDER, provider.id)
@@ -711,6 +803,7 @@ object OnlineApiKeyStore {
             ?.putString(slotModelPref(slot), modelId)
             ?.putLong(slotModelTsPref(slot), now)
             ?.putString(slotStatusPref(slot), ApiKeySlotStatus.ACTIVE.id)
+            ?.remove(slotExhaustedTsPref(slot))
             ?.putString(slotNotePref(slot), "সক্রিয় • $modelId")
             ?.putString(modelPrefKeyFor(provider), modelId)
             ?.putLong(modelTsPrefKeyFor(provider), now)
@@ -747,6 +840,7 @@ object OnlineApiKeyStore {
 
     private fun refreshState(preserveStatus: Boolean) {
         val p = prefs ?: return
+        pruneExpiredExhaustedSlots(p)
         val savedActiveSlot = p.getInt(KEY_ACTIVE_SLOT_INDEX, 1).coerceIn(1, MAX_API_KEY_SLOTS)
         val firstPopulatedSlot = (1..MAX_API_KEY_SLOTS).firstOrNull {
             p.getString(slotKeyPref(it), "").orEmpty().isNotBlank()
@@ -847,6 +941,7 @@ object OnlineApiKeyStore {
     private fun slotManualModelPref(slot: Int): String = "api_manual_model_slot_$slot"
     private fun slotDiscoveredModelsPref(slot: Int): String = "api_discovered_models_slot_$slot"
     private fun slotStatusPref(slot: Int): String = "api_status_slot_$slot"
+    private fun slotExhaustedTsPref(slot: Int): String = "api_exhausted_ts_slot_$slot"
     private fun slotNotePref(slot: Int): String = "api_note_slot_$slot"
 
     private fun prefKeyFor(provider: OnlineAiProvider): String = when (provider) {
@@ -898,8 +993,8 @@ object MultiProviderOnlineAiClient {
     const val MANDATORY_WBBSE_SYSTEM_INSTRUCTION: String =
         WbbseSyllabusGuard.STRICT_WBBSE_STUDY_ONLY_SYSTEM_INSTRUCTION
 
-    private const val CONNECT_TIMEOUT_MS = 20_000
-    private const val READ_TIMEOUT_MS = 60_000
+    private const val CONNECT_TIMEOUT_MS = 15_000
+    private const val READ_TIMEOUT_MS = 15_000
     private const val MAX_DISCOVERY_FALLBACK_ATTEMPTS = 4
 
     fun activeProviderLabel(): String = OnlineApiKeyStore.getActiveProvider().displayName
@@ -977,10 +1072,11 @@ object MultiProviderOnlineAiClient {
     /**
      * Executes a text or multimodal (Vision) prompt across the 4-slot API key rotation pool:
      * - Starts with the currently active API key slot.
-     * - If the active key hits a rate limit (429), quota error, auth error (401/403), or server failure,
-     *   marks that slot as EXHAUSTED, automatically rotates to the next saved API key (Key 1 -> Key 2 -> Key 3 -> Key 4),
-     *   and emits a Bengali failover toast (e.g., "🔄 Key 1-এর লিমিট শেষ, স্বয়ংক্রিয়ভাবে Key 2 চালু হয়েছে").
-     * - Only throws when ALL saved API keys have failed so the caller can fall back to the Offline engine.
+     * - Marks a slot as EXHAUSTED ("লিমিট শেষ (Exhausted)") STRICTLY when the server returns HTTP 429
+     *   (Quota Exceeded / Resource Exhausted) on non-diagram requests, and automatically resets any
+     *   Exhausted status after 60 seconds so single-key users are never permanently locked out.
+     * - NEVER marks a key as EXHAUSTED for temporary HTTP 500/503 server overload, network timeouts,
+     *   or single failed diagram requests.
      */
     suspend fun generateText(
         userPrompt: String,
@@ -989,7 +1085,8 @@ object MultiProviderOnlineAiClient {
         jsonMode: Boolean = false,
         temperature: Double = 0.3,
         maxTokens: Int = 2048,
-        rawUserQueryForPreFilter: String? = null
+        rawUserQueryForPreFilter: String? = null,
+        allowQuotaExhaustionMarking: Boolean = true
     ): String = withContext(Dispatchers.IO) {
         // Lightweight local keyword pre-filter to save API tokens on obvious non-study queries
         val checkText = rawUserQueryForPreFilter?.trim().orEmpty()
@@ -1048,13 +1145,19 @@ object MultiProviderOnlineAiClient {
             } catch (e: Exception) {
                 lastError = e
                 val nextSlot = candidateSlots.getOrNull(attemptIdx + 1)
+                val isStrictHttp429QuotaError = e is ProviderHttpException && e.statusCode == 429
                 val reasonBn = when {
-                    e is ProviderHttpException && e.statusCode == 429 -> "লিমিট শেষ (429)"
+                    isStrictHttp429QuotaError -> "লিমিট শেষ (429)"
+                    e is ProviderHttpException && e.statusCode == 503 -> "সার্ভার ব্যস্ত (503)"
+                    e is ProviderHttpException && e.statusCode == 500 -> "সার্ভার ত্রুটি (500)"
                     e is ProviderHttpException && (e.statusCode == 401 || e.statusCode == 403) -> "Key অবৈধ (${e.statusCode})"
+                    e is SocketTimeoutException -> "টাইমআউট (15s)"
                     else -> "সংযোগ ব্যর্থ"
                 }
                 val isNetworkDown = e is UnknownHostException || e is ConnectException || e is NoRouteToHostException
-                if (!isNetworkDown) {
+                // STRICT RULE: Only mark a key as EXHAUSTED on HTTP 429 (Quota Exceeded / Resource Exhausted),
+                // and NEVER for temporary HTTP 500/503 server overload, timeouts, or single failed diagram requests.
+                if (allowQuotaExhaustionMarking && isStrictHttp429QuotaError) {
                     OnlineApiKeyStore.markSlotExhaustedAndRotate(
                         failedSlotNumber = slotNum,
                         reasonBn = reasonBn,
@@ -1064,7 +1167,7 @@ object MultiProviderOnlineAiClient {
                 if (nextSlot != null && !isNetworkDown) {
                     Log.w(
                         MULTI_AI_TAG,
-                        "Key $slotNum (${provider.displayName}) failed ($reasonBn); auto-rotating to Key $nextSlot"
+                        "Key $slotNum (${provider.displayName}) failed ($reasonBn); trying backup Key $nextSlot"
                     )
                     continue
                 } else {
@@ -1085,7 +1188,8 @@ object MultiProviderOnlineAiClient {
         images: List<Bitmap> = emptyList(),
         temperature: Double = 0.25,
         maxTokens: Int = 3072,
-        rawUserQueryForPreFilter: String? = null
+        rawUserQueryForPreFilter: String? = null,
+        allowQuotaExhaustionMarking: Boolean = true
     ): String {
         val raw = generateText(
             userPrompt = "$userPrompt\n\nIMPORTANT: Return ONLY a valid raw JSON object (no markdown fences, no extra text outside the JSON).",
@@ -1094,7 +1198,8 @@ object MultiProviderOnlineAiClient {
             jsonMode = true,
             temperature = temperature,
             maxTokens = maxTokens,
-            rawUserQueryForPreFilter = rawUserQueryForPreFilter
+            rawUserQueryForPreFilter = rawUserQueryForPreFilter,
+            allowQuotaExhaustionMarking = allowQuotaExhaustionMarking
         )
         return extractCleanJsonObject(raw)
     }
@@ -1152,6 +1257,12 @@ object MultiProviderOnlineAiClient {
 
             statusCode == 429 ->
                 "⏳ Quota Exceeded (429): $pName API-এর দৈনিক কোটা বা রেট লিমিট শেষ$reasonSuffix"
+
+            statusCode == 503 ->
+                "🌐 High Demand / Service Unavailable (503): $pName সার্ভার সাময়িকভাবে ব্যস্ত$reasonSuffix"
+
+            statusCode == 500 ->
+                "🌐 Internal Server Error (500): $pName সার্ভারে সাময়িক সমস্যা$reasonSuffix"
 
             statusCode in 500..599 ->
                 "🌐 Server Error ($statusCode): $pName সার্ভারে সাময়িক সমস্যা$reasonSuffix"
@@ -1287,6 +1398,13 @@ object MultiProviderOnlineAiClient {
                     continue
                 }
                 throw e
+            } catch (e: SocketTimeoutException) {
+                lastError = e
+                if (modelId != candidates.last()) {
+                    Log.w(MULTI_AI_TAG, "Verification model '$modelId' timed out after 15s; trying next live model...")
+                    continue
+                }
+                throw e
             }
         }
         throw lastError ?: IllegalStateException("${provider.displayName} API যাচাই ব্যর্থ হয়েছে।")
@@ -1326,7 +1444,8 @@ object MultiProviderOnlineAiClient {
             roleInstruction = "You design clean WBBSE Class 10 textbook diagrams and flowcharts.",
             temperature = 0.25,
             maxTokens = 1024,
-            rawUserQueryForPreFilter = conceptQuery
+            rawUserQueryForPreFilter = conceptQuery,
+            allowQuotaExhaustionMarking = false
         )
 
         val obj = runCatching { JSONObject(jsonText) }.getOrElse { JSONObject() }
@@ -1373,10 +1492,10 @@ object MultiProviderOnlineAiClient {
     /**
      * Self-Healing Future-Proof Dynamic Model Execution Pipeline:
      * 1. Instantaneous fast path: uses manual user selection OR the locally cached working model (valid for 24h).
-     * 2. Self-Healing Runtime Fallback: if the cached/primary model returns HTTP 404 (Model Deprecated/Not Found)
-     *    or HTTP 429 (Model Quota Exceeded), automatically invalidates the cache, re-fetches the live `/models`
-     *    list from the provider, picks the next available working model, caches it for 24h, and retries seamlessly
-     *    in the background without showing an error.
+     * 2. Self-Healing Runtime Fallback: if the cached/primary model returns HTTP 404 (Model Deprecated/Not Found),
+     *    HTTP 429 (Quota Exceeded), HTTP 503 (High Demand), HTTP 500 (Server Error), or exceeds the 15s per-attempt
+     *    timeout, automatically invalidates the cache, re-fetches the live `/models` list from the provider,
+     *    picks the next available working model, caches it for 24h, and retries seamlessly in the background.
      */
     private fun callProviderWithAutoDiscovery(
         provider: OnlineAiProvider,
@@ -1435,6 +1554,17 @@ object MultiProviderOnlineAiClient {
                 } else {
                     throw e
                 }
+            } catch (e: SocketTimeoutException) {
+                Log.w(
+                    MULTI_AI_TAG,
+                    "Self-healing: ${provider.id} model '$initialModel' timed out after 15s; invalidating cache & switching to next live model"
+                )
+                if (slotNumber != null) {
+                    OnlineApiKeyStore.clearCachedModelIdForSlot(slotNumber, provider)
+                } else {
+                    OnlineApiKeyStore.clearCachedModelId(provider)
+                }
+                failedModels.add(initialModel.lowercase())
             }
         }
 
@@ -1484,6 +1614,13 @@ object MultiProviderOnlineAiClient {
                 } else {
                     throw e
                 }
+            } catch (e: SocketTimeoutException) {
+                lastError = e
+                Log.w(
+                    MULTI_AI_TAG,
+                    "Self-healing: candidate ${provider.id} model '$candidateModelId' timed out after 15s; switching to next live model..."
+                )
+                continue
             } catch (e: Exception) {
                 lastError = e
                 throw e
@@ -1912,6 +2049,8 @@ object MultiProviderOnlineAiClient {
             }
             return text
         } catch (e: ProviderHttpException) {
+            throw e
+        } catch (e: SocketTimeoutException) {
             throw e
         } catch (e: IllegalStateException) {
             throw e

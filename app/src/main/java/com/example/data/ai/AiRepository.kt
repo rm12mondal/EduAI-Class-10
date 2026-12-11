@@ -220,12 +220,13 @@ class HybridEduAiRepository(
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    Log.w(TAG, "Online chat failed; falling back gracefully to Offline engine", e)
+                    Log.w(TAG, "Online chat failed; returning concise online retry status", e)
                     val cleanNotice = MultiProviderOnlineAiClient.toCleanBengaliErrorMessage(e)
-                    val (offlineText, _) = if (imageBitmap != null) {
-                        buildOfflineImagePromptNotice(resolvedSubject)
+                    val retryHeader = "🔄 **অনলাইন রিট্রাই স্ট্যাটাস:** $cleanNotice — কয়েক সেকেন্ড পর আবার চেষ্টা করো।"
+                    val fallbackBody = if (imageBitmap != null) {
+                        retryHeader
                     } else {
-                        buildOfflineAnswer(
+                        val (offlineText, _) = buildOfflineAnswer(
                             query = query,
                             subject = resolvedSubject,
                             topMatches = topMatches,
@@ -238,18 +239,19 @@ class HybridEduAiRepository(
                             fastLearningMicroMode = analysis.fastLearningMicroMode,
                             stepByStepInteractiveMode = analysis.stepByStepInteractiveMode,
                             memoryTrickMode = analysis.memoryTrickMode,
-                            recentConversationContext = analysis.recentConversationContext
+                            recentConversationContext = analysis.recentConversationContext,
+                            isOnlineModeActive = true
                         )
-                    }
-                    val fallbackBody = buildString {
-                        append("🛡️ **অফলাইন ফ্যালব্যাক সক্রিয়:** ")
-                        append(cleanNotice)
-                        append("\n\n")
-                        append(MathUnicodeFormatter.format(offlineText))
+                        val formattedRef = MathUnicodeFormatter.format(offlineText).trim()
+                        if (formattedRef.isNotBlank()) {
+                            "$retryHeader\n\n$formattedRef"
+                        } else {
+                            retryHeader
+                        }
                     }
                     emitWordStream(
                         fullText = fallbackBody,
-                        sourceLabel = "📚 অফলাইন ইঞ্জিন (অটো-ফ্যালব্যাক)",
+                        sourceLabel = "🔄 অনলাইন রিট্রাই স্ট্যাটাস",
                         resolvedSubject = resolvedSubject,
                         startMs = startMs
                     )
@@ -355,25 +357,31 @@ class HybridEduAiRepository(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.w(TAG, "Online exam assistant failed; falling back gracefully to Offline engine", e)
+            Log.w(TAG, "Online exam assistant failed; returning concise online retry status", e)
             val cleanNotice = MultiProviderOnlineAiClient.toCleanBengaliErrorMessage(e)
-            val (offlineText, _) = buildOfflineExamChatReply(
-                query = query,
-                analysis = analysis,
-                subject = resolvedSubject,
-                topMatches = topMatches,
-                hasPhoto = handwrittenImage != null,
-                config = config
-            )
-            val fallbackBody = buildString {
-                append("🛡️ **অফলাইন ফ্যালব্যাক সক্রিয়:** ")
-                append(cleanNotice)
-                append("\n\n")
-                append(MathUnicodeFormatter.format(offlineText))
+            val retryHeader = "🔄 **অনলাইন রিট্রাই স্ট্যাটাস:** $cleanNotice — কয়েক সেকেন্ড পর আবার চেষ্টা করো।"
+            val fallbackBody = if (handwrittenImage != null) {
+                retryHeader
+            } else {
+                val (offlineText, _) = buildOfflineExamChatReply(
+                    query = query,
+                    analysis = analysis,
+                    subject = resolvedSubject,
+                    topMatches = topMatches,
+                    hasPhoto = false,
+                    config = config,
+                    isOnlineModeActive = true
+                )
+                val formattedRef = MathUnicodeFormatter.format(offlineText).trim()
+                if (formattedRef.isNotBlank()) {
+                    "$retryHeader\n\n$formattedRef"
+                } else {
+                    retryHeader
+                }
             }
             emitWordStream(
                 fullText = fallbackBody,
-                sourceLabel = "📚 অফলাইন পরীক্ষা ইঞ্জিন (অটো-ফ্যালব্যাক)",
+                sourceLabel = "🔄 অনলাইন রিট্রাই স্ট্যাটাস",
                 resolvedSubject = resolvedSubject,
                 startMs = startMs
             )
@@ -863,10 +871,11 @@ class HybridEduAiRepository(
         subject: WbbseSubject?,
         topMatches: List<MasterDataEntity>,
         hasPhoto: Boolean,
-        config: LlamaInferenceConfig
+        config: LlamaInferenceConfig,
+        isOnlineModeActive: Boolean = false
     ): Pair<String, String> {
         if (hasPhoto) {
-            return buildOfflineImagePromptNotice(subject)
+            return buildOfflineImagePromptNotice(subject, isOnlineModeActive = isOnlineModeActive)
         }
         val targetSubject = subject ?: WbbseSubject.PHYSICAL_SCIENCE
         return when (analysis.intent) {
@@ -889,7 +898,9 @@ class HybridEduAiRepository(
                     }
                     append("\n**বিভাগ গ — বড় প্রশ্ন (${broad.firstOrNull()?.maxMarks ?: 5} নম্বর):**\n")
                     broad.forEach { q -> append("• ${q.question}\n") }
-                    append("\n💡 সম্পূর্ণ ২৪৫+ অফলাইন প্রশ্ন ও অটো-স্কোরিংয়ের জন্য উপরের **‘অফলাইন ব্যাংক’** ট্যাবেও যেতে পারো, অথবা অনলাইন মোডে চালু করলে যেকোনো নির্দিষ্ট পাতা থেকে নতুন AI প্রশ্ন পাবে!")
+                    if (!isOnlineModeActive) {
+                        append("\n💡 সম্পূর্ণ ২৪৫+ অফলাইন প্রশ্ন ও অটো-স্কোরিংয়ের জন্য উপরের **‘অফলাইন ব্যাংক’** ট্যাবেও যেতে পারো, অথবা অনলাইন মোডে চালু করলে যেকোনো নির্দিষ্ট পাতা থেকে নতুন AI প্রশ্ন পাবে!")
+                    }
                 }
                 body to "অফলাইন নরমাল টেস্ট • ${WbbseExamBank.totalQuestionCount} প্রশ্ন ব্যাংক"
             }
@@ -907,7 +918,9 @@ class HybridEduAiRepository(
                     saqs.forEachIndexed { i, q -> append("${i + 1}. ${q.question}\n") }
                     append("\n**বিভাগ ‘ঘ’ — বড় প্রশ্ন (${broads.sumOf { it.maxMarks }} নম্বর):**\n")
                     broads.forEachIndexed { i, q -> append("${i + 1}. ${q.question}\n") }
-                    append("\n⏱️ উপরের লাইভ কাউন্টডাউন টাইমার চালু হয়ে গেছে! খাতায় উত্তর লিখে অনলাইন মোডে ছবি তুললে সরাসরি বোর্ড-মানের নম্বর পাবে।")
+                    if (!isOnlineModeActive) {
+                        append("\n⏱️ উপরের লাইভ কাউন্টডাউন টাইমার চালু হয়ে গেছে! খাতায় উত্তর লিখে অনলাইন মোডে ছবি তুললে সরাসরি বোর্ড-মানের নম্বর পাবে।")
+                    }
                 }
                 body to "অফলাইন মাধ্যমিক এক্সাম হল সেট"
             }
@@ -920,13 +933,20 @@ class HybridEduAiRepository(
                     config = config,
                     smartToThePoint = analysis.effectiveSmartAnswer,
                     visualRequested = analysis.effectiveVisualDiagram,
-                    targetMarks = analysis.detectedMarks
+                    targetMarks = analysis.detectedMarks,
+                    isOnlineModeActive = isOnlineModeActive
                 )
             }
         }
     }
 
-    private fun buildOfflineImagePromptNotice(subject: WbbseSubject?): Pair<String, String> {
+    private fun buildOfflineImagePromptNotice(
+        subject: WbbseSubject?,
+        isOnlineModeActive: Boolean = false
+    ): Pair<String, String> {
+        if (isOnlineModeActive) {
+            return "🔄 অনলাইন ভিশন AI এই মুহূর্তে ছবিটি বিশ্লেষণ করতে পারেনি — কয়েক সেকেন্ড পর আবার চেষ্টা করো।" to "🔄 অনলাইন রিট্রাই স্ট্যাটাস"
+        }
         val subjectName = subject?.bengaliName ?: "WBBSE ক্লাস ১০"
         val message = buildString {
             append("📷 হাতের লেখা খাতার ছবি মূল্যায়ন ($subjectName)\n\n")
@@ -951,7 +971,8 @@ class HybridEduAiRepository(
         fastLearningMicroMode: Boolean = false,
         stepByStepInteractiveMode: Boolean = false,
         memoryTrickMode: Boolean = false,
-        recentConversationContext: String = ""
+        recentConversationContext: String = "",
+        isOnlineModeActive: Boolean = false
     ): Pair<String, String> {
         val ggufState = ggufModelManager.state.value
         val activeMeta = ggufState.activeMetadata
@@ -962,7 +983,7 @@ class HybridEduAiRepository(
         }
 
         val llamaPrompt = LlamaNativeBridge.buildLlama32Prompt(query, subject, ragContext)
-        val nativeReply = if (isGgufReady && (activeMeta?.fileSizeBytes ?: 0L) >= 1_000_000L && !stepByStepInteractiveMode && !memoryTrickMode) {
+        val nativeReply = if (!isOnlineModeActive && isGgufReady && (activeMeta?.fileSizeBytes ?: 0L) >= 1_000_000L && !stepByStepInteractiveMode && !memoryTrickMode) {
             LlamaNativeBridge.generateNativeIfLoaded(llamaPrompt, config)
         } else {
             null
@@ -1047,14 +1068,16 @@ class HybridEduAiRepository(
                     append(primary.examTip)
                 }
 
-                if (visualRequested) {
+                if (visualRequested && !isOnlineModeActive) {
                     append("\n\n🎨 **ভিজ্যুয়াল ডায়াগ্রাম নোট:** AI লেবেলযুক্ত ২ডি ডায়াগ্রাম জেনারেট করতে উপরের সুইচ দিয়ে **অনলাইন মোড (Online)** চালু করে আবার পাঠাও।")
                 }
 
-                if (!isGgufReady && !smartToThePoint && !fastLearningMicroMode) {
+                if (!isOnlineModeActive && !isGgufReady && !smartToThePoint && !fastLearningMicroMode) {
                     append("\n\n💡 অফলাইন Llama নোট: পূর্ণ অফলাইন জেনারেটিভ উত্তরের জন্য ‘মডেল’ ট্যাবে ${GgufFileInspector.TARGET_MODEL_FILENAME} লোড করুন।")
                 }
             }
+        } else if (isOnlineModeActive) {
+            ""
         } else {
             val subjectLine = subject?.let { "${it.bengaliName} (${it.englishName})" }
                 ?: "পশ্চিমবঙ্গ বোর্ড ক্লাস ১০ (৭টি বিষয়)"

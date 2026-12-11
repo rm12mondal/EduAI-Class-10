@@ -176,25 +176,27 @@ class SmartLearningService(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.w(TAG, "Smart Learning online tutor failed; falling back gracefully to Offline tutor", e)
+            Log.w(TAG, "Smart Learning online tutor failed; showing concise online retry status", e)
             val cleanNotice = MultiProviderOnlineAiClient.toCleanBengaliErrorMessage(e)
+            val retryHeader = "🔄 **অনলাইন রিট্রাই স্ট্যাটাস:** $cleanNotice — কয়েক সেকেন্ড পর আবার চেষ্টা করো।"
             val (offlineText, _) = buildOfflineTutorExplanation(
                 query = query,
                 subject = resolvedSubject,
                 chapterName = selectedChapter,
                 matchedNotes = matchedNotes,
                 config = config,
-                diagramRequested = diagramRequested
+                diagramRequested = diagramRequested,
+                isOnlineModeActive = true
             )
-            val fallbackText = buildString {
-                append("🛡️ **অফলাইন ফ্যালব্যাক সক্রিয়:** ")
-                append(cleanNotice)
-                append("\n\n")
-                append(MathUnicodeFormatter.format(offlineText))
+            val formattedRef = MathUnicodeFormatter.format(offlineText).trim()
+            val fallbackText = if (formattedRef.isNotBlank()) {
+                "$retryHeader\n\n$formattedRef"
+            } else {
+                retryHeader
             }
             emitWordByWord(
                 fullText = fallbackText,
-                sourceLabel = "📚 অফলাইন স্মার্ট টিউটর (অটো-ফ্যালব্যাক)",
+                sourceLabel = "🔄 অনলাইন রিট্রাই স্ট্যাটাস",
                 resolvedSubject = resolvedSubject,
                 startMs = startMs
             )
@@ -209,11 +211,18 @@ class SmartLearningService(
                 chapterName = selectedChapter,
                 matchedNotes = matchedNotes,
                 config = config,
-                diagramRequested = diagramRequested
+                diagramRequested = diagramRequested,
+                isOnlineModeActive = true
             )
+            val formattedRef = MathUnicodeFormatter.format(offlineText).trim()
+            val retryBody = if (formattedRef.isNotBlank()) {
+                "🔄 **অনলাইন রিট্রাই স্ট্যাটাস:** অনলাইন AI থেকে খালি উত্তর এসেছে — কয়েক সেকেন্ড পর আবার চেষ্টা করো।\n\n$formattedRef"
+            } else {
+                "🔄 **অনলাইন রিট্রাই স্ট্যাটাস:** অনলাইন AI থেকে খালি উত্তর এসেছে — কয়েক সেকেন্ড পর আবার চেষ্টা করো।"
+            }
             emitWordByWord(
-                fullText = MathUnicodeFormatter.format(offlineText),
-                sourceLabel = "📚 অফলাইন স্মার্ট টিউটর",
+                fullText = retryBody,
+                sourceLabel = "🔄 অনলাইন রিট্রাই স্ট্যাটাস",
                 resolvedSubject = resolvedSubject,
                 startMs = startMs
             )
@@ -487,14 +496,15 @@ class SmartLearningService(
         chapterName: String?,
         matchedNotes: List<MasterDataEntity>,
         config: LlamaInferenceConfig,
-        diagramRequested: Boolean
+        diagramRequested: Boolean,
+        isOnlineModeActive: Boolean = false
     ): Pair<String, String> {
         val ggufState = ggufModelManager.state.value
         val activeMeta = ggufState.activeMetadata
         val isGgufLoaded = ggufState.status == GgufModelStatus.READY_LOADED && activeMeta != null
 
         val primaryNote = matchedNotes.firstOrNull()
-        val llamaSupplement = if (isGgufLoaded && activeMeta != null) {
+        val llamaSupplement = if (!isOnlineModeActive && isGgufLoaded && activeMeta != null) {
             val ragContext = primaryNote?.let {
                 "${it.topicTitle} (${it.chapterName}): ${it.content}\nKey Formula/Fact: ${it.keyFormulaOrFact}"
             } ?: "WBBSE Class 10 ${subject?.englishName ?: "General"} conceptual definition."
@@ -528,7 +538,7 @@ class SmartLearningService(
                     append("🤖 **অফলাইন Llama-3.2 সংক্ষিপ্ত ব্যাখ্যা:**\n$llamaSupplement\n\n")
                 }
                 append("💡 **মাধ্যমিক বোর্ডের সহজ টিপস:**\n${primaryNote.examTip}")
-            } else {
+            } else if (!isOnlineModeActive) {
                 append("🎓 **অফলাইন স্মার্ট লার্নিং সহায়ক (${subject?.bengaliName ?: chapterName ?: "WBBSE ক্লাস ১০"})**\n\n")
                 if (!llamaSupplement.isNullOrBlank()) {
                     append("🤖 **অফলাইন Llama-3.2 উত্তর:**\n$llamaSupplement\n\n")
@@ -540,7 +550,7 @@ class SmartLearningService(
                 }
             }
 
-            if (diagramRequested) {
+            if (diagramRequested && !isOnlineModeActive) {
                 append("\n\n🎨 *নোট: AI দিয়ে নতুন ২ডি ডায়াগ্রাম আঁকতে উপরের সুইচ দিয়ে অনলাইন মোড (Online Mode) চালু করো।*")
             }
         }

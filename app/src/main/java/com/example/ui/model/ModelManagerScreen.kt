@@ -70,6 +70,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -196,6 +197,10 @@ fun ModelManagerScreen(
     val ggufState = uiState.ggufState
     val isOnlineMode = uiState.inferenceMode == InferenceMode.ONLINE
     var showAdvancedGguf by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        com.example.data.ai.OnlineApiKeyStore.autoResetExpiredExhaustedSlots()
+    }
 
     Box(
         modifier = modifier
