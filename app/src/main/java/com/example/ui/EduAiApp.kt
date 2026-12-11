@@ -631,8 +631,11 @@ fun EduAiApp(
                     PocketBookScreen(
                         state = pocketBookState,
                         savedPdfCount = pdfState.items.size,
-                        onSelectCategory = viewModel::selectPocketBookCategory,
+                        onSelectSubject = viewModel::selectPocketBookSubject,
                         onSearchChange = viewModel::updatePocketBookSearch,
+                        onToggleBookmark = viewModel::togglePocketBookBookmark,
+                        onToggleBookmarkedOnly = viewModel::toggleBookmarkedOnly,
+                        onSpeak = viewModel::speakPocketBookText,
                         onOpenSavedPdfLibrary = viewModel::openSavedPdfLibrary,
                         onExportCardPdf = { name, title, body ->
                             viewModel.requestPdfExport(name, title, "পকেট বুক • WBBSE", body)
@@ -1063,6 +1066,9 @@ fun EduAiApp(
         IsolatedFloatingDHubHost(
             viewModel = viewModel,
             exactTextbookMode = uiState.exactTextbookMode,
+            showFloatingAiHelp = uiState.showFloatingAiHelp,
+            showFloatingRaj = uiState.showFloatingRaj,
+            showFloatingD = uiState.showFloatingD,
             activeMistakesCount = topperState.totalActiveMistakesCount,
             hasLatestAnswerForMindMap = uiState.chatMessages.any { it.role != "user" } ||
                 smartLearningState.messages.any { it.role != "user" } ||
@@ -1147,6 +1153,9 @@ fun EduAiApp(
 private fun IsolatedFloatingDHubHost(
     viewModel: EduAiViewModel,
     exactTextbookMode: Boolean,
+    showFloatingAiHelp: Boolean = true,
+    showFloatingRaj: Boolean = true,
+    showFloatingD: Boolean = true,
     activeMistakesCount: Int,
     hasLatestAnswerForMindMap: Boolean,
     isAnyExternalModalOpen: Boolean = false,
@@ -1159,6 +1168,9 @@ private fun IsolatedFloatingDHubHost(
     FloatingDActionHub(
         speechState = speechState,
         exactTextbookMode = exactTextbookMode,
+        showFloatingAiHelp = showFloatingAiHelp,
+        showFloatingRaj = showFloatingRaj,
+        showFloatingD = showFloatingD,
         podcastState = podcastState,
         hasLatestAnswerForMindMap = hasLatestAnswerForMindMap,
         activeMistakesCount = activeMistakesCount,
@@ -1422,7 +1434,10 @@ private fun ActiveScreenHost(
             onImportPersonalAssistantModelUri = viewModel::importPersonalAssistantModelUri,
             onSelectPersonalAssistantVoiceGender = viewModel::selectPersonalAssistantVoiceGender,
             onClearPersonalAssistantMemory = viewModel::clearPersonalAssistantChatMemory,
-            onDismissPersonalAssistantStatus = viewModel::dismissPersonalAssistantStatus
+            onDismissPersonalAssistantStatus = viewModel::dismissPersonalAssistantStatus,
+            onToggleFloatingAiHelp = viewModel::toggleFloatingAiHelp,
+            onToggleFloatingRaj = viewModel::toggleFloatingRaj,
+            onToggleFloatingD = viewModel::toggleFloatingD
         )
     }
 }

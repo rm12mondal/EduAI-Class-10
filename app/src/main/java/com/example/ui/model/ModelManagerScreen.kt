@@ -167,6 +167,9 @@ fun ModelManagerScreen(
     onSelectPersonalAssistantVoiceGender: (com.example.viewmodel.PersonalAssistantVoiceGender) -> Unit = {},
     onClearPersonalAssistantMemory: () -> Unit = {},
     onDismissPersonalAssistantStatus: () -> Unit = {},
+    onToggleFloatingAiHelp: (Boolean) -> Unit = {},
+    onToggleFloatingRaj: (Boolean) -> Unit = {},
+    onToggleFloatingD: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     // Zero-permission Android Storage Access Framework (SAF) file picker
@@ -1562,6 +1565,125 @@ fun ModelManagerScreen(
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text("রিস্টোর করুন", maxLines = 1)
                             }
+                        }
+                    }
+                }
+            }
+
+            // Floating Assistants Control Card
+            item(key = "floating_assistants_control_card") {
+                Card(
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.dp, OnlineCobalt.copy(alpha = 0.38f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("floating_assistants_settings_card")
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.AutoAwesome,
+                                contentDescription = null,
+                                tint = OnlineCobalt,
+                                modifier = Modifier.size(22.dp)
+                            )
+                            Column {
+                                Text(
+                                    text = "ভাসমান কুইক বাটন কন্ট্রোল (Floating Assistants)",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = "যেকোনো স্ক্রিন থেকে দ্রুত AI হেল্প, Raj মেন্টর ও D ডায়াগ্রাম",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "✨ AI হেল্প বাটন",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = "ডান পাশে ইম্যারা্ল্ড গ্লোসহ কুইক AI হেল্প বাটন দেখাও",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Switch(
+                                checked = uiState.showFloatingAiHelp,
+                                onCheckedChange = onToggleFloatingAiHelp,
+                                modifier = Modifier.testTag("switch_floating_ai_help")
+                            )
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "👑 Raj মেন্টর বাটন",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = "ডান পাশে ওয়ার্ম গোল্ডেন Raj টেক্সটবুক মেন্টর বাটন দেখাও",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Switch(
+                                checked = uiState.showFloatingRaj,
+                                onCheckedChange = onToggleFloatingRaj,
+                                modifier = Modifier.testTag("switch_floating_raj")
+                            )
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "🔵 D অ্যাকশন হাব বাটন",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = "ডান পাশে রয়াল ব্লু D সংজ্ঞা ও ২ডি ডায়াগ্রাম হাব বাটন দেখাও",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Switch(
+                                checked = uiState.showFloatingD,
+                                onCheckedChange = onToggleFloatingD,
+                                modifier = Modifier.testTag("switch_floating_d")
+                            )
                         }
                     }
                 }

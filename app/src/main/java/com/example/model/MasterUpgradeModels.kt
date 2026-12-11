@@ -107,17 +107,19 @@ enum class PocketBookCategory(val titleBn: String) {
 
 data class PocketBookEntry(
     val id: String,
-    val category: PocketBookCategory,
     val subject: WbbseSubject,
     val title: String,
+    val keyQuestionOrFormula: String,
     val formulaOrFact: String,
     val examTip: String
 )
 
 data class PocketBookUiState(
     val isOpen: Boolean = false,
-    val selectedCategory: PocketBookCategory = PocketBookCategory.MATH_FORMULAS,
-    val searchQuery: String = ""
+    val selectedSubject: WbbseSubject = WbbseSubject.MATHEMATICS,
+    val searchQuery: String = "",
+    val bookmarkedOnly: Boolean = false,
+    val bookmarkedIds: Set<String> = emptySet()
 )
 
 // ==================== 6. AI Viva Oral Tutor ("পড়া ধরুন") ====================

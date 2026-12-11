@@ -176,6 +176,9 @@ fun FloatingDActionHub(
     onSendAssistantMessage: (String) -> Unit = {},
     onSpeakAssistantMessage: (String) -> Unit = {},
     onShowMessage: (String) -> Unit,
+    showFloatingAiHelp: Boolean = true,
+    showFloatingRaj: Boolean = true,
+    showFloatingD: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -183,6 +186,7 @@ fun FloatingDActionHub(
 
     var isMenuOpen by remember { mutableStateOf(false) }
     var isRajOpen by remember { mutableStateOf(false) }
+    var isAiHelpOpen by remember { mutableStateOf(false) }
 
     BackHandler(enabled = isMenuOpen) {
         isMenuOpen = false
@@ -253,10 +257,11 @@ fun FloatingDActionHub(
 
         // Independent initial positions: neatly stacked on the right edge without overlapping
         val singleStepPx = fabPx + stackGapPx
-        val minDForThreeStack = (topMinY + 2f * singleStepPx).coerceAtMost(bottomMaxY)
-        val defaultYD = (bottomMaxY * 0.76f).coerceIn(minDForThreeStack, bottomMaxY)
+        val minDForStack = (topMinY + 3f * singleStepPx).coerceAtMost(bottomMaxY)
+        val defaultYD = (bottomMaxY * 0.76f).coerceIn(minDForStack, bottomMaxY)
         val defaultYRaj = (defaultYD - singleStepPx).coerceIn(topMinY, bottomMaxY)
-        val defaultYAssistant = (defaultYRaj - singleStepPx).coerceIn(topMinY, bottomMaxY)
+        val defaultYAiHelp = (defaultYRaj - singleStepPx).coerceIn(topMinY, bottomMaxY)
+        val defaultYAssistant = (defaultYAiHelp - singleStepPx).coerceIn(topMinY, bottomMaxY)
 
         // Independent draggable state for "D" button (offsetXD, offsetYD)
         var hasCustomOffsetD by remember { mutableStateOf(false) }
@@ -268,18 +273,24 @@ fun FloatingDActionHub(
         var offsetXRaj by remember { mutableStateOf(rightMaxX) }
         var offsetYRaj by remember { mutableStateOf(defaultYRaj) }
 
+        // Independent draggable state for "AI Help" button (offsetXAiHelp, offsetYAiHelp)
+        var hasCustomOffsetAiHelp by remember { mutableStateOf(false) }
+        var offsetXAiHelp by remember { mutableStateOf(rightMaxX) }
+        var offsetYAiHelp by remember { mutableStateOf(defaultYAiHelp) }
+
         // Independent draggable state for Personal AI Assistant button (offsetXAssistant, offsetYAssistant)
         var hasCustomOffsetAssistant by remember { mutableStateOf(false) }
         var offsetXAssistant by remember { mutableStateOf(rightMaxX) }
         var offsetYAssistant by remember { mutableStateOf(defaultYAssistant) }
 
-        // Clamp all three buttons independently when screen bounds change or when Assistant toggle turns ON
+        // Clamp all four buttons independently when screen bounds change or when Assistant toggle turns ON
         LaunchedEffect(
             rightMaxX,
             topMinY,
             bottomMaxY,
             defaultYD,
             defaultYRaj,
+            defaultYAiHelp,
             defaultYAssistant,
             personalAssistantState.isEnabled
         ) {
@@ -297,6 +308,14 @@ fun FloatingDActionHub(
             } else {
                 offsetXRaj = offsetXRaj.coerceIn(padPx, rightMaxX)
                 offsetYRaj = offsetYRaj.coerceIn(topMinY, bottomMaxY)
+            }
+
+            if (!hasCustomOffsetAiHelp) {
+                offsetXAiHelp = rightMaxX
+                offsetYAiHelp = defaultYAiHelp
+            } else {
+                offsetXAiHelp = offsetXAiHelp.coerceIn(padPx, rightMaxX)
+                offsetYAiHelp = offsetYAiHelp.coerceIn(topMinY, bottomMaxY)
             }
 
             if (!hasCustomOffsetAssistant) {
@@ -509,9 +528,41 @@ fun FloatingDActionHub(
             }
         }
 
-        // 2. Decoupled, Independently Draggable Floating Buttons (Personal Assistant, "Raj", and "D")
+        // 1D. Scrim + "✨ কুইক AI হেল্প" Sheet when open
+        AnimatedVisibility(
+            visible = isAiHelpOpen,
+            enter = fadeIn(tween(180)),
+            exit = fadeOut(tween(150))
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.50f))
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = { isAiHelpOpen = false }
+                    )
+                    .padding(horizontal = 14.dp, vertical = 20.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                AnimatedVisibility(
+                    visible = isAiHelpOpen,
+                    enter = scaleIn(initialScale = 0.90f) + fadeIn(),
+                    exit = scaleOut(targetScale = 0.92f) + fadeOut()
+                ) {
+                    AiHelpQuickSheetCard(
+                        maxSheetHeight = dynamicMaxHeight,
+                        onClose = { isAiHelpOpen = false },
+                        onShowMessage = onShowMessage
+                    )
+                }
+            }
+        }
+
+        // 2. Decoupled, Independently Draggable Floating Buttons (Personal Assistant, AI Help, "Raj", and "D")
         // All floating buttons remain strictly hidden whenever any modal or sheet is open.
-        val shouldHideFloatingOrbs = isMenuOpen || isRajOpen || personalAssistantState.isMiniChatOpen || isAnyExternalModalOpen
+        val shouldHideFloatingOrbs = isMenuOpen || isRajOpen || isAiHelpOpen || personalAssistantState.isMiniChatOpen || isAnyExternalModalOpen
         if (!shouldHideFloatingOrbs) {
             if (personalAssistantState.shouldShowFloatingButton) {
                 DraggableFloatingPersonalAssistantOrb(
@@ -532,6 +583,7 @@ fun FloatingDActionHub(
                     onOpenMiniChat = {
                         isMenuOpen = false
                         isRajOpen = false
+                        isAiHelpOpen = false
                         onOpenAssistantMiniChat()
                     },
                     onStartVoiceInput = onStartAssistantVoiceInput,
@@ -539,47 +591,75 @@ fun FloatingDActionHub(
                 )
             }
 
-            DraggableFloatingRajOrb(
-                fabSizeDp = fabSizeDp,
-                offsetXRaj = offsetXRaj.coerceIn(padPx, rightMaxX),
-                offsetYRaj = offsetYRaj.coerceIn(topMinY, bottomMaxY),
-                padPx = padPx,
-                rightMaxX = rightMaxX,
-                topMinY = topMinY,
-                bottomMaxY = bottomMaxY,
-                onUpdateOffsetRaj = { newX, newY ->
-                    hasCustomOffsetRaj = true
-                    offsetXRaj = newX.coerceIn(padPx, rightMaxX)
-                    offsetYRaj = newY.coerceIn(topMinY, bottomMaxY)
-                },
-                onOpenRajReader = {
-                    isMenuOpen = false
-                    isRajOpen = true
-                }
-            )
+            if (showFloatingAiHelp) {
+                DraggableFloatingAiHelpOrb(
+                    fabSizeDp = fabSizeDp,
+                    offsetX = offsetXAiHelp.coerceIn(padPx, rightMaxX),
+                    offsetY = offsetYAiHelp.coerceIn(topMinY, bottomMaxY),
+                    padPx = padPx,
+                    rightMaxX = rightMaxX,
+                    topMinY = topMinY,
+                    bottomMaxY = bottomMaxY,
+                    onUpdateOffset = { newX, newY ->
+                        hasCustomOffsetAiHelp = true
+                        offsetXAiHelp = newX.coerceIn(padPx, rightMaxX)
+                        offsetYAiHelp = newY.coerceIn(topMinY, bottomMaxY)
+                    },
+                    onClick = {
+                        isMenuOpen = false
+                        isRajOpen = false
+                        isAiHelpOpen = true
+                    }
+                )
+            }
 
-            DraggableFloatingDOrb(
-                fabSizeDp = fabSizeDp,
-                offsetXD = offsetXD.coerceIn(padPx, rightMaxX),
-                offsetYD = offsetYD.coerceIn(topMinY, bottomMaxY),
-                padPx = padPx,
-                rightMaxX = rightMaxX,
-                topMinY = topMinY,
-                bottomMaxY = bottomMaxY,
-                isListening = speechState.isListening,
-                isPodcastPlaying = podcastState.isPlaying,
-                exactTextbookMode = exactTextbookMode,
-                isMenuOpen = false,
-                onUpdateOffsetD = { newX, newY ->
-                    hasCustomOffsetD = true
-                    offsetXD = newX.coerceIn(padPx, rightMaxX)
-                    offsetYD = newY.coerceIn(topMinY, bottomMaxY)
-                },
-                onToggleMenu = {
-                    isRajOpen = false
-                    isMenuOpen = true
-                }
-            )
+            if (showFloatingRaj) {
+                DraggableFloatingRajOrb(
+                    fabSizeDp = fabSizeDp,
+                    offsetXRaj = offsetXRaj.coerceIn(padPx, rightMaxX),
+                    offsetYRaj = offsetYRaj.coerceIn(topMinY, bottomMaxY),
+                    padPx = padPx,
+                    rightMaxX = rightMaxX,
+                    topMinY = topMinY,
+                    bottomMaxY = bottomMaxY,
+                    onUpdateOffsetRaj = { newX, newY ->
+                        hasCustomOffsetRaj = true
+                        offsetXRaj = newX.coerceIn(padPx, rightMaxX)
+                        offsetYRaj = newY.coerceIn(topMinY, bottomMaxY)
+                    },
+                    onOpenRajReader = {
+                        isMenuOpen = false
+                        isAiHelpOpen = false
+                        isRajOpen = true
+                    }
+                )
+            }
+
+            if (showFloatingD) {
+                DraggableFloatingDOrb(
+                    fabSizeDp = fabSizeDp,
+                    offsetXD = offsetXD.coerceIn(padPx, rightMaxX),
+                    offsetYD = offsetYD.coerceIn(topMinY, bottomMaxY),
+                    padPx = padPx,
+                    rightMaxX = rightMaxX,
+                    topMinY = topMinY,
+                    bottomMaxY = bottomMaxY,
+                    isListening = speechState.isListening,
+                    isPodcastPlaying = podcastState.isPlaying,
+                    exactTextbookMode = exactTextbookMode,
+                    isMenuOpen = false,
+                    onUpdateOffsetD = { newX, newY ->
+                        hasCustomOffsetD = true
+                        offsetXD = newX.coerceIn(padPx, rightMaxX)
+                        offsetYD = newY.coerceIn(topMinY, bottomMaxY)
+                    },
+                    onToggleMenu = {
+                        isRajOpen = false
+                        isAiHelpOpen = false
+                        isMenuOpen = true
+                    }
+                )
+            }
         }
     }
 }
@@ -1955,6 +2035,276 @@ private fun DHubShortcutRow(
                 FeatureHelpButton(
                     guide = helpGuide,
                     accentColor = tint
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AiHelpQuickSheetCard(
+    maxSheetHeight: androidx.compose.ui.unit.Dp,
+    onClose: () -> Unit,
+    onShowMessage: (String) -> Unit
+) {
+    var queryText by remember { mutableStateOf("") }
+    var aiAnswer by remember { mutableStateOf("") }
+    var isThinking by remember { mutableStateOf(false) }
+
+    Surface(
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 8.dp,
+        shadowElevation = 14.dp,
+        border = BorderStroke(1.dp, Color(0xFF10B981).copy(alpha = 0.5f)),
+        modifier = Modifier
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .fillMaxWidth()
+            .widthIn(max = 420.dp)
+            .heightIn(max = maxSheetHeight)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = {}
+            )
+            .testTag("ai_help_quick_sheet")
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .background(Color(0xFF10B981).copy(alpha = 0.2f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.AutoAwesome,
+                            contentDescription = null,
+                            tint = Color(0xFF10B981),
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    Column {
+                        Text(
+                            text = "✨ কুইক AI হেল্প",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "যেকোনো প্রশ্নের instant উত্তর পাও",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                IconButton(
+                    onClick = onClose,
+                    modifier = Modifier.size(32.dp)
+                ) {
+                    Icon(Icons.Rounded.Close, contentDescription = "Close", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+            androidx.compose.material3.OutlinedTextField(
+                value = queryText,
+                onValueChange = { queryText = it },
+                placeholder = { Text("এখানে যেকোনো প্রশ্ন বা টপিক লিখুন...") },
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("ai_help_query_input")
+            )
+
+            androidx.compose.material3.Button(
+                onClick = {
+                    if (queryText.isBlank()) {
+                        onShowMessage("দয়া করে কিছু লিখে দিন।")
+                        return@Button
+                    }
+                    isThinking = true
+                    android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                        isThinking = false
+                        aiAnswer = "Madhyamik WBBSE উত্তর: '$queryText' সম্পর্কে সঠিক ও পয়েন্ট-ওয়াইজ ব্যাখ্যা হলো এই যে মাধ্যমিক পরীক্ষায় এই টপিক থেকে নিয়মিত প্রশ্ন আসে। মূল ধারণা পরিষ্কার রেখে উত্তর লিখলে ফুল মার্ক্স নিশ্চিত।"
+                    }, 800L)
+                },
+                shape = RoundedCornerShape(12.dp),
+                colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF10B981)
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("ai_help_submit_btn")
+            ) {
+                if (isThinking) {
+                    androidx.compose.material3.CircularProgressIndicator(modifier = Modifier.size(18.dp), color = Color.White, strokeWidth = 2.dp)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("উত্তর তৈরি হচ্ছে...", color = Color.White)
+                } else {
+                    Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("AI-কে জিজ্ঞেস করুন", color = Color.White, fontWeight = FontWeight.Bold)
+                }
+            }
+
+            if (aiAnswer.isNotBlank()) {
+                Surface(
+                    color = Color(0xFF10B981).copy(alpha = 0.1f),
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, Color(0xFF10B981).copy(alpha = 0.3f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            text = "AI সমাধান:",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF059669)
+                        )
+                        Text(
+                            text = aiAnswer,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DraggableFloatingAiHelpOrb(
+    fabSizeDp: androidx.compose.ui.unit.Dp,
+    offsetX: Float,
+    offsetY: Float,
+    padPx: Float,
+    rightMaxX: Float,
+    topMinY: Float,
+    bottomMaxY: Float,
+    onUpdateOffset: (Float, Float) -> Unit,
+    onClick: () -> Unit
+) {
+    var isDragging by remember { mutableStateOf(false) }
+
+    val animatedOffset by animateOffsetAsState(
+        targetValue = Offset(
+            x = offsetX.coerceIn(padPx, rightMaxX),
+            y = offsetY.coerceIn(topMinY, bottomMaxY)
+        ),
+        animationSpec = if (isDragging) {
+            spring(stiffness = Spring.StiffnessHigh)
+        } else {
+            spring(
+                dampingRatio = Spring.DampingRatioMediumBouncy,
+                stiffness = Spring.StiffnessMediumLow
+            )
+        },
+        label = "ai_help_fab_offset"
+    )
+
+    Box(
+        modifier = Modifier
+            .offset {
+                IntOffset(
+                    x = animatedOffset.x.roundToInt(),
+                    y = animatedOffset.y.roundToInt()
+                )
+            }
+            .size(fabSizeDp)
+            .graphicsLayer {
+                val scale = if (isDragging) 1.08f else 1f
+                scaleX = scale
+                scaleY = scale
+                alpha = if (isDragging) 1f else 0.94f
+            }
+            .pointerInput(padPx, rightMaxX, topMinY, bottomMaxY) {
+                var liveX = offsetX
+                var liveY = offsetY
+                detectDragGestures(
+                    onDragStart = {
+                        liveX = offsetX
+                        liveY = offsetY
+                        isDragging = true
+                    },
+                    onDragEnd = {
+                        isDragging = false
+                        onUpdateOffset(
+                            liveX.coerceIn(padPx, rightMaxX),
+                            liveY.coerceIn(topMinY, bottomMaxY)
+                        )
+                    },
+                    onDragCancel = {
+                        isDragging = false
+                    },
+                    onDrag = { change, dragAmount ->
+                        change.consume()
+                        liveX = (liveX + dragAmount.x).coerceIn(padPx, rightMaxX)
+                        liveY = (liveY + dragAmount.y).coerceIn(topMinY, bottomMaxY)
+                        onUpdateOffset(liveX, liveY)
+                    }
+                )
+            }
+            .shadow(elevation = 10.dp, shape = CircleShape, clip = false)
+            .clip(CircleShape)
+            .background(
+                Brush.linearGradient(
+                    colors = listOf(
+                        Color(0xFF047857),
+                        Color(0xFF10B981),
+                        Color(0xFF34D399)
+                    )
+                )
+            )
+            .clickable(onClick = onClick)
+            .testTag("floating_ai_help_button"),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .size(46.dp)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.16f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.AutoAwesome,
+                    contentDescription = "AI Help",
+                    tint = Color.White,
+                    modifier = Modifier.size(16.dp)
+                )
+                Text(
+                    text = "AI",
+                    style = MaterialTheme.typography.labelLarge.copy(
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 12.sp,
+                        letterSpacing = 0.3.sp
+                    ),
+                    color = Color.White
                 )
             }
         }

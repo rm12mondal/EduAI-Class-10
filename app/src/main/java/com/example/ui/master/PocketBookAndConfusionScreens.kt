@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -27,6 +28,8 @@ import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.PictureAsPdf
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -53,26 +56,32 @@ import com.example.data.master.PocketBookAndConfusionBank
 import com.example.model.ConfusionCleanerUiState
 import com.example.model.PocketBookCategory
 import com.example.model.PocketBookUiState
+import com.example.model.WbbseSubject
 import com.example.ui.theme.MonoFontFamily
 import com.example.ui.theme.OnlineCobalt
 import com.example.ui.theme.SageOffline
 import com.example.ui.theme.TerracottaAccent
+import com.example.ui.theme.WarmAmberQuiz
 import com.example.ui.theme.highContrastAccent
 import com.example.ui.theme.isDarkSurfaceTheme
 import com.example.ui.theme.splitFormulaLines
 
 /**
- * Feature #5: "পকেট বুক (Pocket Book)" — 100% Offline Vault of Math Formulas/Theorems,
- * Physics Reactions/Formulas, Life Science Key Facts, History Dates/Treaties/Leaders,
- * and Bengali/English Author-Source Lists. Includes 1-tap PDF Export on every card AND
- * direct "আমার সেভ করা PDF" Library launcher!
+ * Feature #5: "পকেট বুক ভল্ট (Pocket Book Vault)" — Rich 7-Subject Offline Knowledge Base for WBBSE Class 10:
+ * - 7-Subject Selector Bar (গণিত, ভৌত বিজ্ঞান, জীবন বিজ্ঞান, ইতিহাস, ভূগোল, বাংলা, ইংরেজি)
+ * - Real-time Search bar & "★ গুরুত্বপূর্ণ বুকমার্ক" filter
+ * - Rich 3-Part Knowledge Cards (Key Formula / VVI Q + Exact Answer / Formula + Madhyamik Importance & Tips)
+ * - TTS Audio ("🔊 শুনে মনে রাখো") & 1-tap PDF Export on every card.
  */
 @Composable
 fun PocketBookScreen(
     state: PocketBookUiState,
     savedPdfCount: Int,
-    onSelectCategory: (PocketBookCategory) -> Unit,
+    onSelectSubject: (WbbseSubject) -> Unit,
     onSearchChange: (String) -> Unit,
+    onToggleBookmark: (String) -> Unit,
+    onToggleBookmarkedOnly: () -> Unit,
+    onSpeak: (String) -> Unit,
     onOpenSavedPdfLibrary: () -> Unit,
     onExportCardPdf: (String, String, String) -> Unit,
     onBack: () -> Unit,
@@ -80,18 +89,24 @@ fun PocketBookScreen(
 ) {
     BackHandler { onBack() }
 
-    val filtered = remember(state.selectedCategory, state.searchQuery) {
-        val base = if (state.searchQuery.isBlank()) {
-            PocketBookAndConfusionBank.getPocketBookByCategory(state.selectedCategory)
+    val filtered = remember(state.selectedSubject, state.searchQuery, state.bookmarkedOnly, state.bookmarkedIds) {
+        val base = PocketBookAndConfusionBank.getPocketBookBySubject(state.selectedSubject)
+        val searched = if (state.searchQuery.isBlank()) {
+            base
         } else {
             val q = state.searchQuery.trim().lowercase()
-            PocketBookAndConfusionBank.pocketBookEntries.filter {
+            base.filter {
                 it.title.lowercase().contains(q) ||
+                    it.keyQuestionOrFormula.lowercase().contains(q) ||
                     it.formulaOrFact.lowercase().contains(q) ||
                     it.examTip.lowercase().contains(q)
             }
         }
-        base
+        if (state.bookmarkedOnly) {
+            searched.filter { state.bookmarkedIds.contains(it.id) }
+        } else {
+            searched
+        }
     }
 
     Box(
@@ -122,12 +137,12 @@ fun PocketBookScreen(
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "পকেট বুক (১০০% অফলাইন ভল্ট)",
+                            text = "পকেট বুক ভল্ট (অফলাইন মাস্টার নলেজ)",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "সূত্র, বিক্রিয়া, সাল-তারিখ ও লেখক-উৎস এক জায়গায়",
+                            text = "৭টি বিষয় • ৩-পার্ট সমৃদ্ধ কার্ড • অডিও TTS ও বুকমার্ক",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -162,34 +177,48 @@ fun PocketBookScreen(
 
             LazyColumn(
                 contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
                 modifier = Modifier.fillMaxSize()
             ) {
+                // 1. Search Bar + Bookmark Filter Pill
                 item {
-                    OutlinedTextField(
-                        value = state.searchQuery,
-                        onValueChange = onSearchChange,
-                        placeholder = { Text("সূত্র, সাল, বিক্রিয়া বা লেখকের নাম খুঁজো…") },
-                        leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-                        singleLine = true,
-                        shape = RoundedCornerShape(16.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        OutlinedTextField(
+                            value = state.searchQuery,
+                            onValueChange = onSearchChange,
+                            placeholder = { Text("সূত্র, প্রশ্ন, সাল বা টপিক খুঁজো...") },
+                            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                            singleLine = true,
+                            shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier.weight(1f)
+                        )
+                        FilterChip(
+                            selected = state.bookmarkedOnly,
+                            onClick = onToggleBookmarkedOnly,
+                            label = { Text("★ বুকমার্ক") },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = WarmAmberQuiz,
+                                selectedLabelColor = Color(0xFF0F172A)
+                            )
+                        )
+                    }
                 }
 
+                // 2. 7-Subject Selector Bar
                 item {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(PocketBookCategory.entries, key = { it.name }) { cat ->
-                            val selected = cat == state.selectedCategory && state.searchQuery.isBlank()
+                        items(WbbseSubject.entries, key = { it.id }) { subj ->
+                            val selected = subj == state.selectedSubject
                             FilterChip(
                                 selected = selected,
-                                onClick = {
-                                    onSearchChange("")
-                                    onSelectCategory(cat)
-                                },
-                                label = { Text(cat.titleBn) },
+                                onClick = { onSelectSubject(subj) },
+                                label = { Text(subj.bengaliName) },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = OnlineCobalt,
+                                    selectedContainerColor = subj.accentColor,
                                     selectedLabelColor = Color.White
                                 )
                             )
@@ -197,15 +226,16 @@ fun PocketBookScreen(
                     }
                 }
 
+                // 3. Export Department/Subject PDF button
                 item {
                     FilledTonalButton(
                         onClick = {
                             val combined = filtered.joinToString("\n\n────────────────────\n\n") { e ->
-                                "■ ${e.title}\n${e.formulaOrFact}\n💡 পরীক্ষার টিপ: ${e.examTip}"
+                                "■ ${e.title}\n১. প্রশ্ন/সূত্র: ${e.keyQuestionOrFormula}\n২. সঠিক উত্তর: ${e.formulaOrFact}\n৩. গুরুত্ব: ${e.examTip}"
                             }
                             onExportCardPdf(
-                                "পকেট_বুক_${state.selectedCategory.titleBn}",
-                                "পকেট বুক — ${state.selectedCategory.titleBn}",
+                                "পকেট_বুক_${state.selectedSubject.bengaliName}",
+                                "পকেট বুক — ${state.selectedSubject.bengaliName}",
                                 combined
                             )
                         },
@@ -214,26 +244,44 @@ fun PocketBookScreen(
                     ) {
                         Icon(Icons.Rounded.PictureAsPdf, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("এই সম্পূর্ণ বিভাগের PDF তৈরি করুন", fontWeight = FontWeight.Bold)
+                        Text("এই বিষয়ের সম্পূর্ণ ভল্ট PDF-এ সেভ করুন", fontWeight = FontWeight.Bold)
                     }
                 }
 
+                if (filtered.isEmpty()) {
+                    item {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(32.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "কোনো নোট বা সূত্র পাওয়া যায়নি।",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+
+                // 4. Rich 3-Part Knowledge Cards
                 items(filtered, key = { it.id }) { entry ->
                     val isDark = isDarkSurfaceTheme()
                     val readableAccent = highContrastAccent(entry.subject.accentColor)
-                    val formulaLines = remember(entry.formulaOrFact) {
-                        splitFormulaLines(entry.formulaOrFact)
-                    }
+                    val isBookmarked = state.bookmarkedIds.contains(entry.id)
+
                     Card(
-                        shape = RoundedCornerShape(18.dp),
+                        shape = RoundedCornerShape(20.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(1.dp, readableAccent.copy(alpha = 0.4f)),
+                        border = BorderStroke(1.2.dp, readableAccent.copy(alpha = 0.45f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
-                            modifier = Modifier.padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
+                            // Card Header
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -257,58 +305,122 @@ fun PocketBookScreen(
                                         fontWeight = FontWeight.Bold
                                     )
                                 }
-                                IconButton(
-                                    onClick = {
-                                        onExportCardPdf(
-                                            "পকেট_বুক_${entry.title}",
-                                            entry.title,
-                                            "${formulaLines.joinToString("\n")}\n\n💡 পরীক্ষার টিপ:\n${entry.examTip}"
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    IconButton(
+                                        onClick = { onToggleBookmark(entry.id) },
+                                        modifier = Modifier.minimumInteractiveComponentSize()
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Star,
+                                            contentDescription = "Bookmark",
+                                            tint = if (isBookmarked) WarmAmberQuiz else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+                                            modifier = Modifier.size(22.dp)
                                         )
-                                    },
-                                    modifier = Modifier.minimumInteractiveComponentSize()
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.PictureAsPdf,
-                                        contentDescription = "Save Card as PDF",
-                                        tint = if (isDark) Color(0xFFFF9E96) else Color(0xFFC62828),
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
-                            }
-
-                            Surface(
-                                color = entry.subject.accentColor.copy(alpha = if (isDark) 0.22f else 0.08f),
-                                shape = RoundedCornerShape(12.dp),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(12.dp),
-                                    verticalArrangement = Arrangement.spacedBy(5.dp)
-                                ) {
-                                    formulaLines.forEach { line ->
-                                        Text(
-                                            text = if (formulaLines.size > 1) "• $line" else line,
-                                            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = MonoFontFamily),
-                                            color = if (isDark) Color.White else MaterialTheme.colorScheme.onSurface
+                                    }
+                                    IconButton(
+                                        onClick = {
+                                            onExportCardPdf(
+                                                "পকেট_বুক_${entry.title}",
+                                                entry.title,
+                                                "১. প্রশ্ন/সূত্র:\n${entry.keyQuestionOrFormula}\n\n২. সঠিক উত্তর/রূপ:\n${entry.formulaOrFact}\n\n৩. পরীক্ষার গুরুত্ব:\n${entry.examTip}"
+                                            )
+                                        },
+                                        modifier = Modifier.minimumInteractiveComponentSize()
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.PictureAsPdf,
+                                            contentDescription = "Save PDF",
+                                            tint = if (isDark) Color(0xFFFF9E96) else Color(0xFFC62828),
+                                            modifier = Modifier.size(20.dp)
                                         )
                                     }
                                 }
                             }
 
-                            Row(
-                                verticalAlignment = Alignment.Top,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            // Part 1: মূল সূত্র / অতি-গুরুত্বপূর্ণ প্রশ্ন
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(readableAccent.copy(alpha = 0.10f), RoundedCornerShape(12.dp))
+                                    .padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Lightbulb,
-                                    contentDescription = null,
-                                    tint = TerracottaAccent,
-                                    modifier = Modifier.size(16.dp)
+                                Text(
+                                    text = "📌 মূল সূত্র / অতি-গুরুত্বপূর্ণ প্রশ্ন (Key Formula / VVI Q):",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = readableAccent
+                                )
+                                Text(
+                                    text = entry.keyQuestionOrFormula,
+                                    style = MaterialTheme.typography.bodyMedium.copy(fontFamily = MonoFontFamily),
+                                    color = if (isDark) Color.White else MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+
+                            // Part 2: সঠিক উত্তর / সূত্রের রূপ
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f), RoundedCornerShape(12.dp))
+                                    .padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(
+                                    text = "✅ সঠিক উত্তর / সূত্রের রূপ (Exact Answer / Formula):",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = OnlineCobalt
+                                )
+                                Text(
+                                    text = entry.formulaOrFact,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+
+                            // Part 3: কেন এটি মুখস্থ করবে ও পরীক্ষার গুরুত্ব
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(TerracottaAccent.copy(alpha = 0.08f), RoundedCornerShape(12.dp))
+                                    .padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(
+                                    text = "💡 কেন এটি মুখস্থ করবে ও পরীক্ষার গুরুত্ব (Madhyamik Importance):",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = TerracottaAccent
                                 )
                                 Text(
                                     text = entry.examTip,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+
+                            // TTS Audio Button
+                            FilledTonalButton(
+                                onClick = {
+                                    val textToSpeak = "${entry.title}। মূল প্রশ্ন বা সূত্র: ${entry.keyQuestionOrFormula}। সঠিক উত্তর: ${entry.formulaOrFact}। পরীক্ষার গুরুত্ব: ${entry.examTip}"
+                                    onSpeak(textToSpeak)
+                                },
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.filledTonalButtonColors(
+                                    containerColor = readableAccent.copy(alpha = 0.18f)
+                                ),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .minimumInteractiveComponentSize()
+                            ) {
+                                Icon(Icons.Rounded.VolumeUp, contentDescription = null, tint = readableAccent, modifier = Modifier.size(18.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = "🔊 শুনে মনে রাখো (TTS Audio)",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = readableAccent
                                 )
                             }
                         }

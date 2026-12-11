@@ -3,6 +3,7 @@ package com.example.data.local
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -34,7 +35,10 @@ data class StoredAppSettings(
     val secretRecoveryKey: String = "",
     val customAppTitle: String = "",
     val customLogoPath: String? = null,
-    val launcherDisguiseId: String = ""
+    val launcherDisguiseId: String = "",
+    val showFloatingAiHelp: Boolean = true,
+    val showFloatingRaj: Boolean = true,
+    val showFloatingD: Boolean = true
 )
 
 class SettingsDataStore(private val context: Context) {
@@ -59,6 +63,10 @@ class SettingsDataStore(private val context: Context) {
         val CUSTOM_APP_TITLE = stringPreferencesKey("custom_app_title")
         val CUSTOM_LOGO_PATH = stringPreferencesKey("custom_logo_path")
         val LAUNCHER_DISGUISE_ID = stringPreferencesKey("launcher_disguise_id")
+
+        val SHOW_FLOATING_AI_HELP = booleanPreferencesKey("show_floating_ai_help")
+        val SHOW_FLOATING_RAJ = booleanPreferencesKey("show_floating_raj")
+        val SHOW_FLOATING_D = booleanPreferencesKey("show_floating_d")
     }
 
     val settingsFlow: Flow<StoredAppSettings> = context.eduAiDataStore.data.map { prefs ->
@@ -86,7 +94,10 @@ class SettingsDataStore(private val context: Context) {
             secretRecoveryKey = prefs[Keys.SECRET_RECOVERY_KEY] ?: "",
             customAppTitle = prefs[Keys.CUSTOM_APP_TITLE] ?: "",
             customLogoPath = prefs[Keys.CUSTOM_LOGO_PATH],
-            launcherDisguiseId = prefs[Keys.LAUNCHER_DISGUISE_ID] ?: ""
+            launcherDisguiseId = prefs[Keys.LAUNCHER_DISGUISE_ID] ?: "",
+            showFloatingAiHelp = prefs[Keys.SHOW_FLOATING_AI_HELP] ?: true,
+            showFloatingRaj = prefs[Keys.SHOW_FLOATING_RAJ] ?: true,
+            showFloatingD = prefs[Keys.SHOW_FLOATING_D] ?: true
         )
     }
 
@@ -213,6 +224,24 @@ class SettingsDataStore(private val context: Context) {
     suspend fun setLauncherDisguiseId(presetId: String) {
         context.eduAiDataStore.edit { prefs ->
             prefs[Keys.LAUNCHER_DISGUISE_ID] = presetId
+        }
+    }
+
+    suspend fun setFloatingAiHelp(show: Boolean) {
+        context.eduAiDataStore.edit { prefs ->
+            prefs[Keys.SHOW_FLOATING_AI_HELP] = show
+        }
+    }
+
+    suspend fun setFloatingRaj(show: Boolean) {
+        context.eduAiDataStore.edit { prefs ->
+            prefs[Keys.SHOW_FLOATING_RAJ] = show
+        }
+    }
+
+    suspend fun setFloatingD(show: Boolean) {
+        context.eduAiDataStore.edit { prefs ->
+            prefs[Keys.SHOW_FLOATING_D] = show
         }
     }
 

@@ -541,16 +541,43 @@ class MasterUpgradeController(
 
     // ==================== 5. Pocket Book ====================
 
-    fun openPocketBook(category: PocketBookCategory = PocketBookCategory.MATH_FORMULAS) {
-        _pocketBookState.value = PocketBookUiState(isOpen = true, selectedCategory = category)
+    fun openPocketBook(subject: WbbseSubject = WbbseSubject.MATHEMATICS) {
+        _pocketBookState.value = _pocketBookState.value.copy(isOpen = true, selectedSubject = subject)
     }
 
-    fun selectPocketBookCategory(category: PocketBookCategory) {
-        _pocketBookState.update { it.copy(selectedCategory = category) }
+    fun openPocketBook(category: PocketBookCategory) {
+        val subj = when (category) {
+            PocketBookCategory.MATH_FORMULAS -> WbbseSubject.MATHEMATICS
+            PocketBookCategory.PHYSICS_REACTIONS -> WbbseSubject.PHYSICAL_SCIENCE
+            PocketBookCategory.LIFE_SCIENCE_KEYS -> WbbseSubject.LIFE_SCIENCE
+            PocketBookCategory.HISTORY_DATES -> WbbseSubject.HISTORY
+            PocketBookCategory.LITERATURE_AUTHORS -> WbbseSubject.BENGALI
+        }
+        openPocketBook(subj)
+    }
+
+    fun selectPocketBookSubject(subject: WbbseSubject) {
+        _pocketBookState.update { it.copy(selectedSubject = subject) }
+    }
+
+    fun togglePocketBookBookmark(entryId: String) {
+        _pocketBookState.update { state ->
+            val set = state.bookmarkedIds.toMutableSet()
+            if (set.contains(entryId)) set.remove(entryId) else set.add(entryId)
+            state.copy(bookmarkedIds = set)
+        }
+    }
+
+    fun toggleBookmarkedOnly() {
+        _pocketBookState.update { it.copy(bookmarkedOnly = !it.bookmarkedOnly) }
     }
 
     fun updatePocketBookSearch(q: String) {
         _pocketBookState.update { it.copy(searchQuery = q) }
+    }
+
+    fun speakPocketBookText(text: String) {
+        ttsManager.toggleSpeak(-900L, text, getVoiceSettings())
     }
 
     fun closePocketBook() {

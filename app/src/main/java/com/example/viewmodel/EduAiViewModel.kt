@@ -189,7 +189,10 @@ data class EduAiUiState(
     val latestSubjectiveEvaluation: SubjectiveEvaluationResult? = null,
     val pendingExamPhoto: PendingPhotoAttachment? = null,
     val examChat: ExamChatUiState = ExamChatUiState(),
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    val showFloatingAiHelp: Boolean = true,
+    val showFloatingRaj: Boolean = true,
+    val showFloatingD: Boolean = true
 )
 
 private data class LocalUiNavigationState(
@@ -545,7 +548,10 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
             latestSubjectiveEvaluation = nav.latestSubjectiveEvaluation,
             pendingExamPhoto = nav.pendingExamPhoto,
             examChat = nav.examChat,
-            errorMessage = nav.errorMessage
+            errorMessage = nav.errorMessage,
+            showFloatingAiHelp = data.settings.showFloatingAiHelp,
+            showFloatingRaj = data.settings.showFloatingRaj,
+            showFloatingD = data.settings.showFloatingD
         )
     }.stateIn(
         scope = viewModelScope,
@@ -752,6 +758,24 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setChatTargetMarks(marks: Int?) {
         localState.update { it.copy(chatTargetMarks = marks) }
+    }
+
+    fun toggleFloatingAiHelp(show: Boolean) {
+        viewModelScope.launch {
+            settingsDataStore.setFloatingAiHelp(show)
+        }
+    }
+
+    fun toggleFloatingRaj(show: Boolean) {
+        viewModelScope.launch {
+            settingsDataStore.setFloatingRaj(show)
+        }
+    }
+
+    fun toggleFloatingD(show: Boolean) {
+        viewModelScope.launch {
+            settingsDataStore.setFloatingD(show)
+        }
     }
 
     // ==================== Text-to-Speech ====================
@@ -2013,9 +2037,12 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
     fun returnToBrahmastramNotes() = masterUpgradeController.returnToBrahmastramNotes()
 
     // 5. Pocket Book
-    fun openPocketBook(category: PocketBookCategory = PocketBookCategory.MATH_FORMULAS) =
-        masterUpgradeController.openPocketBook(category)
-    fun selectPocketBookCategory(category: PocketBookCategory) = masterUpgradeController.selectPocketBookCategory(category)
+    fun openPocketBook(subject: WbbseSubject = WbbseSubject.MATHEMATICS) = masterUpgradeController.openPocketBook(subject)
+    fun openPocketBook(category: PocketBookCategory) = masterUpgradeController.openPocketBook(category)
+    fun selectPocketBookSubject(subject: WbbseSubject) = masterUpgradeController.selectPocketBookSubject(subject)
+    fun togglePocketBookBookmark(entryId: String) = masterUpgradeController.togglePocketBookBookmark(entryId)
+    fun toggleBookmarkedOnly() = masterUpgradeController.toggleBookmarkedOnly()
+    fun speakPocketBookText(text: String) = masterUpgradeController.speakPocketBookText(text)
     fun updatePocketBookSearch(q: String) = masterUpgradeController.updatePocketBookSearch(q)
     fun closePocketBook() = masterUpgradeController.closePocketBook()
 
