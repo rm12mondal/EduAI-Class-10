@@ -66,10 +66,13 @@ internal object DynamicModelDiscovery {
         "omni-moderation"
     )
 
-    // Resilient fallback chains used ONLY if a key lacks list-models scope or list call fails
+    const val GEMINI_PRIMARY_MODEL = "gemini-2.5-flash"
+    const val GEMINI_FALLBACK_MODEL = "gemini-2.5-flash-lite"
+
+    // Resilient fallback chains: gemini-2.5-flash primary, gemini-2.5-flash-lite fallback (never deprecated 1.5 models)
     private val GEMINI_FALLBACK_CANDIDATES = listOf(
-        "gemini-2.5-flash",
-        "gemini-2.5-flash-lite",
+        GEMINI_PRIMARY_MODEL,
+        GEMINI_FALLBACK_MODEL,
         "gemini-2.0-flash",
         "gemini-flash-latest"
     )
@@ -109,16 +112,15 @@ internal object DynamicModelDiscovery {
     // ==================== 1. Google Gemini Dynamic Discovery ====================
 
     private fun discoverGeminiModels(apiKey: String): List<String> {
+        val cleanKey = apiKey.trim()
         val discovered = mutableListOf<Pair<String, Int>>()
         try {
-            val encodedKey = URLEncoder.encode(apiKey, "UTF-8")
             var pageToken: String? = null
             var pagesFetched = 0
 
             while (pagesFetched < 2) {
                 val urlStr = buildString {
-                    append("https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&key=")
-                    append(encodedKey)
+                    append("https://generativelanguage.googleapis.com/v1beta/models?pageSize=100")
                     if (!pageToken.isNullOrBlank()) {
                         append("&pageToken=")
                         append(URLEncoder.encode(pageToken, "UTF-8"))
@@ -126,7 +128,10 @@ internal object DynamicModelDiscovery {
                 }
                 val raw = executeDiscoveryGet(
                     urlStr = urlStr,
-                    headers = mapOf("Accept" to "application/json")
+                    headers = mapOf(
+                        "Accept" to "application/json",
+                        "x-goog-api-key" to cleanKey
+                    )
                 ) ?: break
 
                 val root = JSONObject(raw)
@@ -141,6 +146,8 @@ internal object DynamicModelDiscovery {
 
                     val lower = modelId.lowercase()
                     if (!lower.startsWith("gemini-")) continue
+                    // Never select deprecated Gemini 1.0 / 1.5 models
+                    if (lower.startsWith("gemini-1.")) continue
                     if (GEMINI_EXCLUDED_TOKENS.any { lower.contains(it) }) continue
 
                     val description = obj.optString("description").lowercase()
@@ -166,7 +173,7 @@ internal object DynamicModelDiscovery {
 
         return if (ranked.isNotEmpty()) {
             Log.i(DISCOVERY_TAG, "Gemini discovered top active models: ${ranked.take(5)}")
-            (ranked.take(8) + GEMINI_FALLBACK_CANDIDATES).distinct()
+            (listOf(GEMINI_PRIMARY_MODEL, GEMINI_FALLBACK_MODEL) + ranked.take(6) + GEMINI_FALLBACK_CANDIDATES).distinct()
         } else {
             GEMINI_FALLBACK_CANDIDATES
         }
