@@ -6,6 +6,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -39,6 +41,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -64,10 +67,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.model.ALL_WBBSE_EXAM_CATEGORIES
 import com.example.model.RapidFireQuestionType
 import com.example.model.RapidFireResult
 import com.example.model.RapidFireTimerMode
 import com.example.model.RapidFireUiState
+import com.example.model.WbbseExamCategory
 import com.example.model.WbbseSubject
 import com.example.ui.common.PixelArtSubjectIcon
 import com.example.ui.common.PixelArtToolIcon
@@ -89,6 +94,7 @@ import java.util.Locale
 fun RapidFireScreen(
     state: RapidFireUiState,
     onSelectSubject: (WbbseSubject?) -> Unit,
+    onSelectCategory: (WbbseExamCategory?) -> Unit = {},
     onSelectQuestionType: (RapidFireQuestionType) -> Unit = {},
     onSelectQuestionCount: (Int) -> Unit,
     onSelectTimerMode: (RapidFireTimerMode) -> Unit,
@@ -148,9 +154,13 @@ fun RapidFireScreen(
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "১০০% অফলাইন • পরীক্ষা হলের স্পিড ও নির্ভুলতা অনুশীলন",
+                            text = state.selectedCategory?.let {
+                                "${it.shortPillBn} • ১০–৬০ প্রশ্ন স্পিড চ্যালেঞ্জ"
+                            } ?: "সকল ১৬টি বিভাগ • ১০–৬০ প্রশ্ন স্পিড ও নির্ভুলতা",
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                     if (state.isRunning) {
@@ -175,13 +185,14 @@ fun RapidFireScreen(
                     result = state.result,
                     onPlayAgain = onStartDrill,
                     onOpenMistakeRecovery = onOpenMistakeRecovery,
-                    onBackToSetup = { onSelectSubject(state.selectedSubject) },
+                    onBackToSetup = { onSelectCategory(state.selectedCategory) },
                     modifier = Modifier.weight(1f)
                 )
 
                 else -> RapidFireSetupView(
                     state = state,
                     onSelectSubject = onSelectSubject,
+                    onSelectCategory = onSelectCategory,
                     onSelectQuestionType = onSelectQuestionType,
                     onSelectQuestionCount = onSelectQuestionCount,
                     onSelectTimerMode = onSelectTimerMode,
@@ -193,10 +204,12 @@ fun RapidFireScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RapidFireSetupView(
     state: RapidFireUiState,
     onSelectSubject: (WbbseSubject?) -> Unit,
+    onSelectCategory: (WbbseExamCategory?) -> Unit,
     onSelectQuestionType: (RapidFireQuestionType) -> Unit,
     onSelectQuestionCount: (Int) -> Unit,
     onSelectTimerMode: (RapidFireTimerMode) -> Unit,
@@ -238,7 +251,7 @@ private fun RapidFireSetupView(
                             )
                         }
                         Text(
-                            text = "টাইমারের বিপরীতে ২০ বা ৩০টি WBBSE MCQ, ১-২ নম্বরের SAQ বা মিক্সড প্রশ্ন সমাধান করো! প্রতিটি ভুল উত্তর স্বয়ংক্রিয়ভাবে ‘ভুলের খাতা’য় সংরক্ষিত হবে।",
+                            text = "১৬টি মাধ্যমিক বিভাগ থেকেই ১০–৬০টি WBBSE MCQ, ১-২ নম্বরের SAQ বা মিক্সড প্রশ্ন খেলো! প্রতিটা ভুল উত্তর ‘ভুলের খাতা’য় এবং স্কোর ‘Exam Vault’-এ সেভ হবে।",
                             style = MaterialTheme.typography.bodySmall,
                             color = Color.White.copy(alpha = 0.92f)
                         )
@@ -247,45 +260,63 @@ private fun RapidFireSetupView(
             }
         }
 
-        // Subject Picker
+        // All 16 WBBSE Exam Categories Picker
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "১. বিষয় নির্বাচন করো:",
+                    text = "১. সম্পূর্ণ ১৬টি মাধ্যমিক বিভাগ (Subject & Section):",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold
                 )
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     item {
                         FilterChip(
-                            selected = state.selectedSubject == null,
-                            onClick = { onSelectSubject(null) },
+                            selected = state.selectedCategory == null && state.selectedSubject == null,
+                            onClick = {
+                                onSelectSubject(null)
+                                onSelectCategory(null)
+                            },
                             leadingIcon = {
                                 PixelArtToolIcon(tool = PixelToolIcon.RAPID_FIRE, contentDescription = null, size = 16.dp)
                             },
-                            label = { Text("সকল ৭ বিষয় মিক্স") },
+                            label = { Text("সব ১৬টি বিভাগ মিক্স") },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = WarmAmberQuiz.copy(alpha = 0.24f),
                                 selectedLabelColor = WarmAmberQuiz
                             ),
-                            modifier = Modifier.testTag("rf_subject_all")
+                            modifier = Modifier.testTag("rf_category_all")
                         )
                     }
-                    items(WbbseSubject.entries, key = { it.id }) { subj ->
+                    items(ALL_WBBSE_EXAM_CATEGORIES, key = { it.id }) { cat ->
+                        val isSelected = state.selectedCategory == cat
                         FilterChip(
-                            selected = state.selectedSubject == subj,
-                            onClick = { onSelectSubject(subj) },
+                            selected = isSelected,
+                            onClick = { onSelectCategory(cat) },
                             leadingIcon = {
-                                PixelArtSubjectIcon(subject = subj, contentDescription = null, size = 16.dp)
+                                Icon(
+                                    imageVector = cat.icon,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp),
+                                    tint = if (isSelected) Color.White else cat.accentColor
+                                )
                             },
-                            label = { Text(subj.bengaliName) },
+                            label = { Text("${cat.orderNumber}. ${cat.shortPillBn}") },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = subj.accentColor.copy(alpha = 0.24f),
+                                selectedContainerColor = cat.accentColor.copy(alpha = 0.28f),
                                 selectedLabelColor = Color.White
                             ),
-                            modifier = Modifier.testTag("rf_subject_${subj.id}")
+                            modifier = Modifier.testTag("rf_category_${cat.id}")
                         )
                     }
+                }
+                val activeCat = state.selectedCategory
+                if (activeCat != null) {
+                    Text(
+                        text = "${activeCat.titleBn} • ${activeCat.marksSummaryBn}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = WarmAmberQuiz,
+                        fontWeight = FontWeight.SemiBold
+                    )
                 }
             }
         }
@@ -348,19 +379,20 @@ private fun RapidFireSetupView(
             }
         }
 
-        // Question Count Picker (20 vs 30)
+        // Question Count Picker (10..60)
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "৩. প্রশ্নের সংখ্যা:",
+                    text = "৩. প্রশ্নের সংখ্যা (১০ থেকে ৬০টি):",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold
                 )
-                Row(
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    listOf(20, 30).forEach { count ->
+                    listOf(10, 20, 30, 40, 50, 60).forEach { count ->
                         val selected = state.questionCountTarget == count
                         FilterChip(
                             selected = selected,
@@ -372,7 +404,6 @@ private fun RapidFireSetupView(
                                 )
                             },
                             modifier = Modifier
-                                .weight(1f)
                                 .minimumInteractiveComponentSize()
                                 .testTag("rf_count_$count")
                         )
@@ -441,6 +472,7 @@ private fun RapidFireSetupView(
         item {
             Button(
                 onClick = onStartDrill,
+                enabled = !state.isGenerating,
                 colors = ButtonDefaults.buttonColors(containerColor = TerracottaAccent),
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier
@@ -448,13 +480,27 @@ private fun RapidFireSetupView(
                     .height(54.dp)
                     .testTag("start_rapid_fire_btn")
             ) {
-                Icon(Icons.Rounded.PlayArrow, contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "⚡ র্যাপিড ফায়ার শুরু করো (${state.questionCountTarget}টি ${state.questionType.shortLabelBn})",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
+                if (state.isGenerating) {
+                    CircularProgressIndicator(
+                        color = Color.White,
+                        strokeWidth = 2.5.dp,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "${state.questionCountTarget}টি প্রশ্ন লোড হচ্ছে...",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                } else {
+                    Icon(Icons.Rounded.PlayArrow, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "⚡ র্যাপিড ফায়ার শুরু করো (${state.questionCountTarget}টি ${state.questionType.shortLabelBn})",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
         }
     }

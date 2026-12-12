@@ -1,6 +1,19 @@
 package com.example.model
 
 import android.graphics.Bitmap
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.Biotech
+import androidx.compose.material.icons.rounded.Calculate
+import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.material.icons.rounded.HistoryEdu
+import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.Science
+import androidx.compose.material.icons.rounded.Spellcheck
+import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import com.example.data.local.BrahmastramProgressEntity
 import com.example.data.local.SpacedRevisionEntity
 import com.example.data.pdf.SavedPdfItem
@@ -28,8 +41,64 @@ data class SavedPdfLibraryUiState(
 
 enum class BrahmastramStep(val titleBn: String) {
     NOTES("১. শিওর-শট নোটস"),
-    EXAM("২. ব্রহ্মাস্ত্রম প্রশ্নপত্র"),
+    EXAM("২. ব্রহ্মাস্ত্র প্রশ্নপত্র"),
     RESULT("৩. লাল-কালি ফলাফল")
+}
+
+/**
+ * All 16 unified WBBSE Class 10 Madhyamik exam categories & high-scoring sections in Brahmastram.
+ */
+enum class BrahmastramTrack(
+    val id: String,
+    val examCategory: WbbseExamCategory,
+    val linkedTopperTrack: TopperSubjectTrack,
+    val pillLabelBn: String = examCategory.shortPillBn,
+    val linkedSubject: WbbseSubject = examCategory.linkedSubject,
+    val accentColor: Color = examCategory.accentColor,
+    val icon: ImageVector = examCategory.icon,
+    val focusHintBn: String = examCategory.focusHintBn
+) {
+    BENGALI_LITERATURE("br_bengali", WbbseExamCategory.BENGALI_LITERATURE, TopperSubjectTrack.BENGALI_LITERATURE),
+    BENGALI_PRABANDHA("br_bengali_prabandha", WbbseExamCategory.BENGALI_PRABANDHA, TopperSubjectTrack.BENGALI_PRABANDHA),
+    BENGALI_SIRAJ("br_bengali_siraj", WbbseExamCategory.BENGALI_SIRAJ, TopperSubjectTrack.BENGALI_SIRAJ),
+    BENGALI_KONI("br_koni_grammar", WbbseExamCategory.BENGALI_KONI, TopperSubjectTrack.BENGALI_KONI),
+    BENGALI_GRAMMAR("br_bengali_grammar", WbbseExamCategory.BENGALI_GRAMMAR, TopperSubjectTrack.BENGALI_GRAMMAR),
+    BENGALI_BONGANUBAD("br_bengali_bonganubad", WbbseExamCategory.BENGALI_BONGANUBAD, TopperSubjectTrack.BENGALI_BONGANUBAD),
+    BENGALI_WRITING("br_bengali_writing", WbbseExamCategory.BENGALI_WRITING, TopperSubjectTrack.BENGALI_WRITING),
+    ENGLISH_SEEN("br_english", WbbseExamCategory.ENGLISH_SEEN, TopperSubjectTrack.ENGLISH_SEEN),
+    ENGLISH_UNSEEN("br_english_seen_unseen", WbbseExamCategory.ENGLISH_UNSEEN, TopperSubjectTrack.ENGLISH_UNSEEN),
+    ENGLISH_GRAMMAR("br_english_grammar", WbbseExamCategory.ENGLISH_GRAMMAR, TopperSubjectTrack.ENGLISH_GRAMMAR),
+    ENGLISH_VOCABULARY("br_english_vocabulary", WbbseExamCategory.ENGLISH_VOCABULARY, TopperSubjectTrack.ENGLISH_VOCABULARY),
+    ENGLISH_WRITING("br_english_writing", WbbseExamCategory.ENGLISH_WRITING, TopperSubjectTrack.ENGLISH_WRITING),
+    MATHEMATICS("br_mathematics", WbbseExamCategory.MATHEMATICS, TopperSubjectTrack.MATHEMATICS),
+    PHYSICAL_SCIENCE("br_physical_science", WbbseExamCategory.PHYSICAL_SCIENCE, TopperSubjectTrack.PHYSICAL_SCIENCE),
+    LIFE_SCIENCE("br_life_science", WbbseExamCategory.LIFE_SCIENCE, TopperSubjectTrack.LIFE_SCIENCE),
+    HISTORY_AND_GEOGRAPHY("br_history_geography", WbbseExamCategory.HISTORY_AND_GEOGRAPHY, TopperSubjectTrack.HISTORY_AND_GEOGRAPHY);
+
+    companion object {
+        fun fromSubject(subject: WbbseSubject): BrahmastramTrack = when (subject) {
+            WbbseSubject.BENGALI -> BENGALI_LITERATURE
+            WbbseSubject.ENGLISH -> ENGLISH_SEEN
+            WbbseSubject.MATHEMATICS -> MATHEMATICS
+            WbbseSubject.PHYSICAL_SCIENCE -> PHYSICAL_SCIENCE
+            WbbseSubject.LIFE_SCIENCE -> LIFE_SCIENCE
+            WbbseSubject.HISTORY, WbbseSubject.GEOGRAPHY -> HISTORY_AND_GEOGRAPHY
+        }
+
+        fun fromCategory(category: WbbseExamCategory): BrahmastramTrack =
+            entries.firstOrNull { it.examCategory == category } ?: PHYSICAL_SCIENCE
+    }
+}
+
+enum class BrahmastramGenerateType(
+    val labelBn: String,
+    val subtitleBn: String
+) {
+    SURE_SHOT_NOTES("শিওর-শট নোটস", "বোর্ড কমন সাজেশন ও টপারের খাতার স্ট্রাকচারসহ নোটস"),
+    MCQ("MCQ", "১ নম্বরের ৪-অপশন বোর্ড ও ট্র্যাপ প্রশ্ন"),
+    SAQ("SAQ", "বিষয়ভিত্তিক সংক্ষিপ্ত ১/২/৩ নম্বরের প্রশ্ন"),
+    LAQ("বড় প্রশ্ন / LAQ", "ইতিহাস ৮ / ইংরেজি Writing ১০ / ভৌত ৩ / বাকি ৫ নম্বর"),
+    MIXED_PAPER("মিক্সড পূর্ণাঙ্গ প্রশ্নপত্র", "MCQ + SAQ + বিষয়ভিত্তিক পূর্ণমানের বড় প্রশ্ন")
 }
 
 data class BrahmastramStudyNote(
@@ -53,10 +122,17 @@ data class BrahmastramExamQuestion(
     val chapter: String,
     val questionText: String,
     val marks: Int,
-    val options: List<String>, // empty for 2/3-mark written
+    val options: List<String>, // empty for SAQ/LAQ written & photo answers
     val correctOptionIndex: Int,
     val modelAnswer: String,
-    val trapKeywords: List<String>
+    val trapKeywords: List<String>,
+    val questionType: OnlineExamQuestionType = if (options.isNotEmpty()) {
+        OnlineExamQuestionType.MCQ
+    } else if (marks <= 2) {
+        OnlineExamQuestionType.SAQ
+    } else {
+        OnlineExamQuestionType.LAQ
+    }
 )
 
 data class BrahmastramGradedItem(
@@ -66,7 +142,10 @@ data class BrahmastramGradedItem(
     val obtainedMarks: Float,
     val maxMarks: Float,
     val redPenDeductions: List<String>,
-    val unitOrGrammarAudit: List<String>
+    val unitOrGrammarAudit: List<String>,
+    val isCorrect: Boolean = obtainedMarks >= (maxMarks * 0.65f),
+    val attachedPhotoPath: String? = null,
+    val topperModelAnswerBn: String = question.modelAnswer
 )
 
 data class BrahmastramExamReport(
@@ -76,19 +155,28 @@ data class BrahmastramExamReport(
     val accuracyPercent: Int,
     val gradedItems: List<BrahmastramGradedItem>,
     val trapAlertsCount: Int,
-    val redPenSummaryBn: String
+    val redPenSummaryBn: String,
+    val track: BrahmastramTrack = BrahmastramTrack.fromSubject(subject),
+    val correctCount: Int = gradedItems.count { it.isCorrect },
+    val wrongCount: Int = gradedItems.count { !it.isCorrect },
+    val verdictBadgeBn: String = if (accuracyPercent >= 80) "✅ ১০০/১০০ পাওয়ার যোগ্য" else "⚠️ আরও উন্নতি প্রয়োজন",
+    val evaluatorSourceBadge: String = "লাল-কালি বোর্ড পরীক্ষক মূল্যায়ন"
 )
 
 data class BrahmastramUiState(
     val isOpen: Boolean = false,
     val selectedSubject: WbbseSubject = WbbseSubject.PHYSICAL_SCIENCE,
+    val selectedTrack: BrahmastramTrack = BrahmastramTrack.PHYSICAL_SCIENCE,
     val currentStep: BrahmastramStep = BrahmastramStep.NOTES,
     val isGenerating: Boolean = false,
+    val isEvaluatingExam: Boolean = false,
     val sourceBadge: String = "",
+    val generationLabelBn: String = "",
     val notes: List<BrahmastramStudyNote> = emptyList(),
     val examQuestions: List<BrahmastramExamQuestion> = emptyList(),
     val selectedOptions: Map<String, Int> = emptyMap(),
     val typedAnswers: Map<String, String> = emptyMap(),
+    val attachedPhotoPaths: Map<String, String> = emptyMap(),
     val remainingSeconds: Int = 15 * 60,
     val isTimerRunning: Boolean = false,
     val latestReport: BrahmastramExamReport? = null,

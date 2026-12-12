@@ -314,6 +314,424 @@ object WbbseMarkDistribution {
         )
     }
 
+    fun getTypesForCategory(category: WbbseExamCategory): List<SubjectQuestionTypeSpec> = when (category) {
+        WbbseExamCategory.BENGALI_LITERATURE -> getTypesForSubject(WbbseSubject.BENGALI)
+        WbbseExamCategory.BENGALI_PRABANDHA -> listOf(
+            SubjectQuestionTypeSpec(
+                type = OnlineExamQuestionType.MCQ,
+                labelBn = "MCQ",
+                marksBadgeBn = "১ নম্বর",
+                subtitleBn = "‘হারিয়ে যাওয়া কালি কলম’ ও ‘বাংলা ভাষায় বিজ্ঞান’ MCQ (১ নম্বর)",
+                allowedMarks = listOf(1),
+                defaultMarks = 1,
+                aiGenerationRule = "1-mark MCQ strictly from 'হারিয়ে যাওয়া কালি কলম' or 'বাংলা ভাষায় বিজ্ঞান'.",
+                aiGradingRule = "Strict 1 mark per MCQ."
+            ),
+            SubjectQuestionTypeSpec(
+                type = OnlineExamQuestionType.SAQ,
+                labelBn = "SAQ",
+                marksBadgeBn = "১ ও ৩ নম্বর",
+                subtitleBn = "প্রবন্ধ থেকে ১ ও ৩ নম্বরের সংক্ষিপ্ত/ব্যাখ্যামূলক প্রশ্ন",
+                allowedMarks = listOf(1, 3),
+                defaultMarks = 1,
+                aiGenerationRule = "1-mark VSAQ or 3-mark analytical SAQ from Bengali Essays.",
+                aiGradingRule = "Grade strictly out of 1 or 3 marks checking essayist reference (শ্রীপান্থ/রাজশেখর বসু)."
+            ),
+            SubjectQuestionTypeSpec(
+                type = OnlineExamQuestionType.LAQ,
+                labelBn = "রচনাধর্মী প্রশ্ন / LAQ",
+                marksBadgeBn = "৫ নম্বর",
+                subtitleBn = "‘হারিয়ে যাওয়া কালি কলম’ বা ‘বাংলা ভাষায় বিজ্ঞান’ থেকে ৫ নম্বরের বড় প্রশ্ন",
+                allowedMarks = listOf(5),
+                defaultMarks = 5,
+                aiGenerationRule = "Strictly 5-mark WBBSE Bengali Essay analytical LAQ (marks MUST be 5).",
+                aiGradingRule = "Grade strictly out of 5 marks checking textual quotes and clear 3-4 headings."
+            )
+        )
+        WbbseExamCategory.BENGALI_SIRAJ -> listOf(
+            SubjectQuestionTypeSpec(
+                type = OnlineExamQuestionType.MCQ,
+                labelBn = "MCQ",
+                marksBadgeBn = "১ নম্বর",
+                subtitleBn = "‘সিরাজদ্দৌলা’ নাট্যাংশের চরিত্র ও সংলাপ MCQ (১ নম্বর)",
+                allowedMarks = listOf(1),
+                defaultMarks = 1,
+                aiGenerationRule = "1-mark MCQ strictly from 'সিরাজদ্দৌলা' drama.",
+                aiGradingRule = "Strict 1 mark per MCQ."
+            ),
+            SubjectQuestionTypeSpec(
+                type = OnlineExamQuestionType.SAQ,
+                labelBn = "SAQ",
+                marksBadgeBn = "১ ও ২ নম্বর",
+                subtitleBn = "নাটকের সংক্ষিপ্ত প্রশ্ন ও প্রসঙ্গ (১ ও ২ নম্বর)",
+                allowedMarks = listOf(1, 2),
+                defaultMarks = 2,
+                aiGenerationRule = "1 or 2-mark SAQ from 'সিরাজদ্দৌলা'.",
+                aiGradingRule = "Grade strictly out of 1 or 2 marks checking speaker, listener & context."
+            ),
+            SubjectQuestionTypeSpec(
+                type = OnlineExamQuestionType.LAQ,
+                labelBn = "নাটক বড় প্রশ্ন (সিরাজদ্দৌলা)",
+                marksBadgeBn = "৪ নম্বর",
+                subtitleBn = "শচীন্দ্রনাথ সেনগুপ্তের ‘সিরাজদ্দৌলা’ নাটক — strictly ৪ নম্বর",
+                allowedMarks = listOf(4),
+                defaultMarks = 4,
+                aiGenerationRule = "Strictly 4-mark WBBSE Drama question from 'সিরাজদ্দৌলা' (marks MUST be 4, NEVER 5 or 8).",
+                aiGradingRule = "Grade strictly out of 4 marks: speaker/context (1m) + character/significance analysis (2.5m) + conclusion (0.5m)."
+            )
+        )
+        WbbseExamCategory.BENGALI_KONI -> listOf(
+            SubjectQuestionTypeSpec(
+                type = OnlineExamQuestionType.MCQ,
+                labelBn = "MCQ",
+                marksBadgeBn = "১ নম্বর",
+                subtitleBn = "‘কোনি’ উপন্যাসের ঘটনা ও চরিত্রভিত্তিক MCQ (১ নম্বর)",
+                allowedMarks = listOf(1),
+                defaultMarks = 1,
+                aiGenerationRule = "1-mark MCQ strictly from 'কোনি' novel by মতি নন্দী.",
+                aiGradingRule = "Strict 1 mark per MCQ."
+            ),
+            SubjectQuestionTypeSpec(
+                type = OnlineExamQuestionType.SAQ,
+                labelBn = "SAQ",
+                marksBadgeBn = "১ ও ২ নম্বর",
+                subtitleBn = "ক্ষিতীশ, কোনি ও জুপিটার ক্লাব সংক্রান্ত সংক্ষিপ্ত প্রশ্ন",
+                allowedMarks = listOf(1, 2),
+                defaultMarks = 2,
+                aiGenerationRule = "1 or 2-mark SAQ strictly from 'কোনি'.",
+                aiGradingRule = "Grade strictly out of 1 or 2 marks."
+            ),
+            SubjectQuestionTypeSpec(
+                type = OnlineExamQuestionType.LAQ,
+                labelBn = "কোনি বড় প্রশ্ন / LAQ",
+                marksBadgeBn = "৫ নম্বর",
+                subtitleBn = "সহায়ক পাঠ ‘কোনি’ থেকে ৫ নম্বরের চরিত্র ও তাৎপর্য বিশ্লেষণ (৫×২=১০)",
+                allowedMarks = listOf(5),
+                defaultMarks = 5,
+                aiGenerationRule = "Strictly 5-mark WBBSE Supplementary Reader 'কোনি' question (marks MUST be 5).",
+                aiGradingRule = "Grade strictly out of 5 marks checking author (মতি নন্দী), textual incidents, and thematic analysis."
+            )
+        )
+        WbbseExamCategory.BENGALI_GRAMMAR -> listOf(
+            SubjectQuestionTypeSpec(
+                type = OnlineExamQuestionType.MCQ,
+                labelBn = "ব্যাকরণ MCQ",
+                marksBadgeBn = "১ নম্বর",
+                subtitleBn = "কারক, সমাস, বাক্য ও বাচ্য MCQ (১ নম্বর)",
+                allowedMarks = listOf(1),
+                defaultMarks = 1,
+                aiGenerationRule = "1-mark Bengali Grammar MCQ (কারক, সমাস, বাক্য, বাচ্য).",
+                aiGradingRule = "Strict 1 mark per MCQ."
+            ),
+            SubjectQuestionTypeSpec(
+                type = OnlineExamQuestionType.SAQ,
+                labelBn = "ব্যাকরণ SAQ",
+                marksBadgeBn = "১ নম্বর",
+                subtitleBn = "ব্যাসবাক্যসহ সমাস, কারক-বিভক্তি নির্ণয়, বাক্য ও বাচ্য পরিবর্তন (১ নম্বর)",
+                allowedMarks = listOf(1, 2),
+                defaultMarks = 1,
+                aiGenerationRule = "1-mark or 2-mark WBBSE Bengali Grammar transformation/analysis SAQ.",
+                aiGradingRule = "Grade strictly out of 1 or 2 marks checking exact Vibhakti, Samas Vigraha, or transformation."
+            )
+        )
+        WbbseExamCategory.BENGALI_BONGANUBAD -> listOf(
+            SubjectQuestionTypeSpec(
+                type = OnlineExamQuestionType.MCQ,
+                labelBn = "অনুবাদ MCQ",
+                marksBadgeBn = "১ নম্বর",
+                subtitleBn = "ইংরেজি প্রবাদ ও বাক্যাংশের সঠিক বাংলা ভাবানুবাদ (১ নম্বর)",
+                allowedMarks = listOf(1),
+                defaultMarks = 1,
+                aiGenerationRule = "1-mark MCQ choosing the best idiomatic Bengali translation of an English sentence.",
+                aiGradingRule = "Strict 1 mark per MCQ."
+            ),
+            SubjectQuestionTypeSpec(
+                type = OnlineExamQuestionType.SAQ,
+                labelBn = "বাক্য অনুবাদ SAQ",
+                marksBadgeBn = "১ ও ২ নম্বর",
+                subtitleBn = "১ বা ২টি ইংরেজি বাক্যের প্রাঞ্জল বাংলা অনুবাদ",
+                allowedMarks = listOf(1, 2),
+                defaultMarks = 2,
+                aiGenerationRule = "1 or 2-mark English-to-Bengali sentence translation.",
+                aiGradingRule = "Grade strictly out of 1 or 2 marks checking natural Bengali phrasing and accurate meaning."
+            ),
+            SubjectQuestionTypeSpec(
+                type = OnlineExamQuestionType.LAQ,
+                labelBn = "পূর্ণাঙ্গ বঙ্গানুবাদ",
+                marksBadgeBn = "৪ নম্বর",
+                subtitleBn = "৪টি ইংরেজি বাক্যের অনুচ্ছেদের ভাবানুগ বাংলা অনুবাদ (strictly ৪ নম্বর)",
+                allowedMarks = listOf(4),
+                defaultMarks = 4,
+                aiGenerationRule = "Strictly 4-mark WBBSE 4-sentence English-to-Bengali Bonganubad passage (marks MUST be 4).",
+                aiGradingRule = "Grade strictly out of 4 marks (1 mark per accurately & naturally translated sentence)."
+            )
+        )
+        WbbseExamCategory.BENGALI_WRITING -> listOf(
+            SubjectQuestionTypeSpec(
+                type = OnlineExamQuestionType.MCQ,
+                labelBn = "নির্মিতি ফরম্যাট MCQ",
+                marksBadgeBn = "১ নম্বর",
+                subtitleBn = "সংলাপ, প্রতিবেদন ও প্রবন্ধের নিয়ম ও কাঠামো MCQ",
+                allowedMarks = listOf(1),
+                defaultMarks = 1,
+                aiGenerationRule = "1-mark MCQ on Bengali writing structure (প্রতিবেদন, সংলাপ, প্রবন্ধ).",
+                aiGradingRule = "Strict 1 mark per MCQ."
+            ),
+            SubjectQuestionTypeSpec(
+                type = OnlineExamQuestionType.SAQ,
+                labelBn = "সংলাপ ও প্রতিবেদন",
+                marksBadgeBn = "৫ নম্বর",
+                subtitleBn = "কাল্পনিক সংলাপ বা সংবাদ প্রতিবেদন (strictly ৫ নম্বর • ১৫০ শব্দ)",
+                allowedMarks = listOf(5),
+                defaultMarks = 5,
+                aiGenerationRule = "Strictly 5-mark WBBSE Bengali Dialogue (সংলাপ) or Report (প্রতিবেদন).",
+                aiGradingRule = "Grade strictly out of 5 marks checking title/date/place (for report) or balanced dialogue turns."
+            ),
+            SubjectQuestionTypeSpec(
+                type = OnlineExamQuestionType.LAQ,
+                labelBn = "প্রবন্ধ রচনা / বড় প্রশ্ন",
+                marksBadgeBn = "১০ ও ৫ নম্বর",
+                subtitleBn = "প্রবন্ধ রচনা (৪০০ শব্দ — ১০ নম্বর) অথবা সংলাপ/প্রতিবেদন (৫ নম্বর)",
+                allowedMarks = listOf(5, 10),
+                defaultMarks = 10,
+                aiGenerationRule = "WBBSE Bengali Essay (প্রবন্ধ রচনা = strictly 10 marks) or Dialogue/Report (5 marks).",
+                aiGradingRule = "Grade strictly out of 10 marks for প্রবন্ধ রচনা (400 words) or 5 marks for সংলাপ/প্রতিবেদন."
+            )
+        )
+        WbbseExamCategory.ENGLISH_SEEN -> listOf(
+            SubjectQuestionTypeSpec(
+                type = OnlineExamQuestionType.MCQ,
+                labelBn = "Seen MCQ",
+                marksBadgeBn = "১ নম্বর",
+                subtitleBn = "'Bliss' Prose & Poetry MCQ (1 Mark)",
+                allowedMarks = listOf(1),
+                defaultMarks = 1,
+                aiGenerationRule = "1-mark MCQ from WBBSE 'Bliss' Seen Prose/Poetry.",
+                aiGradingRule = "Strict 1 mark per MCQ."
+            ),
+            SubjectQuestionTypeSpec(
+                type = OnlineExamQuestionType.SAQ,
+                labelBn = "Seen Comprehension SAQ",
+                marksBadgeBn = "১ ও ২ নম্বর",
+                subtitleBn = "Sentence Completion (1m) & Wh-Questions from 'Bliss' (2m)",
+                allowedMarks = listOf(1, 2),
+                defaultMarks = 2,
+                aiGenerationRule = "1-mark completion/T-F or 2-mark Wh-SAQ from 'Bliss' Seen chapters.",
+                aiGradingRule = "Grade strictly out of 1 or 2 marks checking textual facts and tense."
+            )
+        )
+        WbbseExamCategory.ENGLISH_UNSEEN -> listOf(
+            SubjectQuestionTypeSpec(
+                type = OnlineExamQuestionType.MCQ,
+                labelBn = "Unseen MCQ",
+                marksBadgeBn = "১ নম্বর",
+                subtitleBn = "Unseen Passage Reading MCQ (1 Mark)",
+                allowedMarks = listOf(1),
+                defaultMarks = 1,
+                aiGenerationRule = "1-mark MCQ with short Unseen Passage included in the question.",
+                aiGradingRule = "Strict 1 mark per MCQ."
+            ),
+            SubjectQuestionTypeSpec(
+                type = OnlineExamQuestionType.SAQ,
+                labelBn = "T/F + Supporting Statement & Wh-SAQ",
+                marksBadgeBn = "২ নম্বর",
+                subtitleBn = "True/False + Supporting Statement (২ নম্বর) ও Wh-Question (২ নম্বর)",
+                allowedMarks = listOf(2),
+                defaultMarks = 2,
+                aiGenerationRule = "Strictly 2-mark Unseen question: either True/False requiring an exact Supporting Statement (1+1=2m) OR 2-mark Wh-question from an embedded Unseen passage.",
+                aiGradingRule = "Grade strictly out of 2 marks (1m for T/F + 1m for exact supporting quote, or 2m for Wh-answer)."
+            )
+        )
+        WbbseExamCategory.ENGLISH_GRAMMAR -> listOf(
+            SubjectQuestionTypeSpec(
+                type = OnlineExamQuestionType.MCQ,
+                labelBn = "Grammar MCQ",
+                marksBadgeBn = "১ নম্বর",
+                subtitleBn = "Tense, Prepositions, Phrasal Verbs & Voice MCQ (1 Mark)",
+                allowedMarks = listOf(1),
+                defaultMarks = 1,
+                aiGenerationRule = "1-mark WBBSE English Grammar MCQ.",
+                aiGradingRule = "Strict 1 mark per MCQ."
+            ),
+            SubjectQuestionTypeSpec(
+                type = OnlineExamQuestionType.SAQ,
+                labelBn = "Do as Directed & Phrasal Verbs",
+                marksBadgeBn = "১ ও ২ নম্বর",
+                subtitleBn = "Voice, Narration, Joining, Splitting & Phrasal Verbs (1–2 Marks)",
+                allowedMarks = listOf(1, 2),
+                defaultMarks = 1,
+                aiGenerationRule = "1 or 2-mark English Grammar transformation (Voice, Narration, Joining, Phrasal Verbs).",
+                aiGradingRule = "Grade strictly out of 1 or 2 marks checking tense, punctuation, and exact phrasal verb form."
+            )
+        )
+        WbbseExamCategory.ENGLISH_VOCABULARY -> listOf(
+            SubjectQuestionTypeSpec(
+                type = OnlineExamQuestionType.MCQ,
+                labelBn = "Synonym MCQ",
+                marksBadgeBn = "১ ও ২ নম্বর",
+                subtitleBn = "Unseen Context Synonym Identification (1–2 Marks)",
+                allowedMarks = listOf(1, 2),
+                defaultMarks = 2,
+                aiGenerationRule = "Unseen Vocabulary synonym MCQ (1 or 2 marks).",
+                aiGradingRule = "Strict MCQ grading."
+            ),
+            SubjectQuestionTypeSpec(
+                type = OnlineExamQuestionType.SAQ,
+                labelBn = "Single Clue Synonym",
+                marksBadgeBn = "২ নম্বর",
+                subtitleBn = "Find 1 exact synonym from the given Unseen excerpt (২ নম্বর)",
+                allowedMarks = listOf(2),
+                defaultMarks = 2,
+                aiGenerationRule = "Strictly 2-mark Unseen Vocabulary synonym finding (give passage excerpt + clue).",
+                aiGradingRule = "Grade strictly out of 2 marks checking exact word form & tense match."
+            ),
+            SubjectQuestionTypeSpec(
+                type = OnlineExamQuestionType.LAQ,
+                labelBn = "পূর্ণাঙ্গ Unseen Vocabulary সেট",
+                marksBadgeBn = "৮ নম্বর (৪×২)",
+                subtitleBn = "Unseen Passage থেকে ৪টি সমার্থক শব্দ নির্ণয় (strictly ৮ নম্বর)",
+                allowedMarks = listOf(8),
+                defaultMarks = 8,
+                aiGenerationRule = "Strictly 8-mark (4 × 2) WBBSE Unseen Vocabulary full set with passage excerpt + 4 clues.",
+                aiGradingRule = "Grade strictly out of 8 marks (2 marks per exact synonym found from passage)."
+            )
+        )
+        WbbseExamCategory.ENGLISH_WRITING -> getTypesForSubject(WbbseSubject.ENGLISH).let { list ->
+            list.filter { it.type != OnlineExamQuestionType.SAQ } + SubjectQuestionTypeSpec(
+                type = OnlineExamQuestionType.SAQ,
+                labelBn = "Writing Format & Hints",
+                marksBadgeBn = "২ নম্বর",
+                subtitleBn = "Notice Box, Editorial Subject & Format Rules (2 Marks)",
+                allowedMarks = listOf(2),
+                defaultMarks = 2,
+                aiGenerationRule = "2-mark WBBSE English Writing Format & Heading/Opening practice.",
+                aiGradingRule = "Grade strictly out of 2 marks checking WBBSE layout rules."
+            )
+        }
+        WbbseExamCategory.MATHEMATICS -> getTypesForSubject(WbbseSubject.MATHEMATICS)
+        WbbseExamCategory.PHYSICAL_SCIENCE -> getTypesForSubject(WbbseSubject.PHYSICAL_SCIENCE)
+        WbbseExamCategory.LIFE_SCIENCE -> getTypesForSubject(WbbseSubject.LIFE_SCIENCE)
+        WbbseExamCategory.HISTORY_AND_GEOGRAPHY -> listOf(
+            SubjectQuestionTypeSpec(
+                type = OnlineExamQuestionType.MCQ,
+                labelBn = "MCQ",
+                marksBadgeBn = "১ নম্বর",
+                subtitleBn = "ইতিহাস ও ভূগোল সমন্বিত MCQ (১ নম্বর)",
+                allowedMarks = listOf(1),
+                defaultMarks = 1,
+                aiGenerationRule = "1-mark WBBSE History & Geography MCQ (4 options).",
+                aiGradingRule = "Strict 1 mark per MCQ."
+            ),
+            SubjectQuestionTypeSpec(
+                type = OnlineExamQuestionType.SAQ,
+                labelBn = "SAQ / সংক্ষিপ্ত",
+                marksBadgeBn = "১ ও ২ নম্বর",
+                subtitleBn = "ইতিহাস ও ভূগোলের ১ ও ২ নম্বরের প্রশ্ন (সাল, সংজ্ঞা, উদাহরণ)",
+                allowedMarks = listOf(1, 2),
+                defaultMarks = 2,
+                aiGenerationRule = "1 or 2-mark SAQ from WBBSE History & Geography.",
+                aiGradingRule = "Grade strictly out of 1 or 2 marks."
+            ),
+            SubjectQuestionTypeSpec(
+                type = OnlineExamQuestionType.ANALYTICAL,
+                labelBn = "বিশ্লেষণ / ব্যাখ্যামূলক",
+                marksBadgeBn = "৩ ও ৪ নম্বর",
+                subtitleBn = "ভূগোল ব্যাখ্যামূলক (৩ নম্বর) ও ইতিহাস বিশ্লেষণধর্মী (৪ নম্বর)",
+                allowedMarks = listOf(3, 4),
+                defaultMarks = 4,
+                aiGenerationRule = "Strictly 4 marks for History Analytical questions and 3 marks for Geography Explanatory questions.",
+                aiGradingRule = "Grade strictly out of 4 marks (History) or 3 marks (Geography)."
+            ),
+            SubjectQuestionTypeSpec(
+                type = OnlineExamQuestionType.LAQ,
+                labelBn = "বড় প্রশ্ন / LAQ",
+                marksBadgeBn = "ইতিহাস ৮ • ভূগোল ৫",
+                subtitleBn = "ইতিহাস রচনাধর্মী strictly ৮ নম্বর এবং ভূগোল সচিত্র বড় প্রশ্ন ৫ নম্বর",
+                allowedMarks = listOf(5, 8),
+                defaultMarks = 8,
+                aiGenerationRule = "History Broad/LAQ MUST be 8 marks (NEVER 5); Geography Broad/LAQ MUST be 5 marks.",
+                aiGradingRule = "Grade History LAQ strictly out of 8 marks and Geography LAQ strictly out of 5 marks."
+            )
+        )
+    }
+
+    fun getSpec(category: WbbseExamCategory, type: OnlineExamQuestionType): SubjectQuestionTypeSpec {
+        val list = getTypesForCategory(category)
+        return list.firstOrNull { it.type == type } ?: list.last()
+    }
+
+    fun normalizeType(category: WbbseExamCategory, type: OnlineExamQuestionType): OnlineExamQuestionType {
+        val list = getTypesForCategory(category)
+        return if (list.any { it.type == type }) type else OnlineExamQuestionType.MCQ
+    }
+
+    fun enforceMarks(
+        rawMarks: Int,
+        category: WbbseExamCategory,
+        type: OnlineExamQuestionType,
+        questionText: String = ""
+    ): Int {
+        if (type == OnlineExamQuestionType.MCQ) return 1
+        val lower = questionText.lowercase()
+        when (category) {
+            WbbseExamCategory.HISTORY_AND_GEOGRAPHY -> {
+                val isGeo = lower.contains("ভূগোল") || lower.contains("নদী") || lower.contains("হিমবাহ") ||
+                    lower.contains("বায়ু") || lower.contains("মৌসুমি") || lower.contains("মৃত্তিকা") ||
+                    lower.contains("শিল্প") || lower.contains("মানচিত্র") && !lower.contains("মিরাট") && !lower.contains("বিদ্রোহ")
+                return when (type) {
+                    OnlineExamQuestionType.SAQ -> rawMarks.coerceIn(1, 2)
+                    OnlineExamQuestionType.ANALYTICAL -> if (isGeo) 3 else 4
+                    OnlineExamQuestionType.LAQ -> if (isGeo) 5 else 8
+                    else -> 1
+                }
+            }
+            WbbseExamCategory.BENGALI_SIRAJ -> {
+                return if (type == OnlineExamQuestionType.LAQ || type == OnlineExamQuestionType.ANALYTICAL || rawMarks >= 4) 4
+                else rawMarks.coerceIn(1, 2)
+            }
+            WbbseExamCategory.BENGALI_BONGANUBAD -> {
+                return if (type == OnlineExamQuestionType.LAQ || type == OnlineExamQuestionType.ANALYTICAL || rawMarks >= 3) 4
+                else rawMarks.coerceIn(1, 2)
+            }
+            WbbseExamCategory.ENGLISH_VOCABULARY -> {
+                return if (type == OnlineExamQuestionType.LAQ || rawMarks >= 5) 8 else 2
+            }
+            WbbseExamCategory.BENGALI_WRITING -> {
+                val isShortGenre = lower.contains("সংলাপ") || lower.contains("প্রতিবেদন")
+                return when (type) {
+                    OnlineExamQuestionType.SAQ -> 5
+                    OnlineExamQuestionType.LAQ -> if (isShortGenre && rawMarks <= 6) 5 else 10
+                    else -> 1
+                }
+            }
+            WbbseExamCategory.ENGLISH_WRITING -> {
+                return if (type == OnlineExamQuestionType.LAQ) 10 else rawMarks.coerceIn(1, 2)
+            }
+            else -> Unit
+        }
+        val spec = getSpec(category, type)
+        if (spec.allowedMarks.size == 1) return spec.allowedMarks.first()
+        if (rawMarks in spec.allowedMarks) return rawMarks
+        return spec.allowedMarks.minByOrNull { kotlin.math.abs(it - rawMarks) } ?: spec.defaultMarks
+    }
+
+    fun getEvaluatorMarkChoices(category: WbbseExamCategory): List<Int> = when (category) {
+        WbbseExamCategory.BENGALI_SIRAJ -> listOf(1, 2, 4)
+        WbbseExamCategory.BENGALI_BONGANUBAD -> listOf(1, 2, 4)
+        WbbseExamCategory.BENGALI_WRITING -> listOf(5, 10)
+        WbbseExamCategory.BENGALI_GRAMMAR -> listOf(1, 2, 3)
+        WbbseExamCategory.ENGLISH_VOCABULARY -> listOf(2, 8)
+        WbbseExamCategory.ENGLISH_WRITING -> listOf(2, 10)
+        WbbseExamCategory.ENGLISH_SEEN, WbbseExamCategory.ENGLISH_UNSEEN -> listOf(1, 2)
+        WbbseExamCategory.ENGLISH_GRAMMAR -> listOf(1, 2, 3)
+        WbbseExamCategory.HISTORY_AND_GEOGRAPHY -> listOf(1, 2, 3, 4, 5, 8)
+        else -> getEvaluatorMarkChoices(category.linkedSubject)
+    }
+
+    fun defaultEvaluatorMark(category: WbbseExamCategory): Int = category.defaultLaqMarks
+
+    fun buildCategoryDistributionRule(category: WbbseExamCategory): String = category.aiPromptScopeRule
+
     fun getSpec(subject: WbbseSubject, type: OnlineExamQuestionType): SubjectQuestionTypeSpec {
         val list = getTypesForSubject(subject)
         return list.firstOrNull { it.type == type } ?: list.last()
@@ -336,6 +754,8 @@ object WbbseMarkDistribution {
         }
         if (subject == WbbseSubject.BENGALI && type == OnlineExamQuestionType.LAQ) {
             val lower = questionText.lowercase()
+            val looksLikeSiraj = lower.contains("সিরাজ")
+            if (looksLikeSiraj) return 4
             val looksLikeEssay = lower.contains("প্রবন্ধ") || lower.contains("রচনা লেখো") || rawMarks >= 8
             return if (looksLikeEssay) 10 else 5
         }
@@ -349,8 +769,8 @@ object WbbseMarkDistribution {
         WbbseSubject.PHYSICAL_SCIENCE -> listOf(1, 2, 3)
         WbbseSubject.LIFE_SCIENCE -> listOf(1, 2, 3, 5)
         WbbseSubject.MATHEMATICS -> listOf(1, 2, 3, 4, 5)
-        WbbseSubject.BENGALI -> listOf(1, 3, 5, 10)
-        WbbseSubject.ENGLISH -> listOf(1, 2, 10)
+        WbbseSubject.BENGALI -> listOf(1, 3, 4, 5, 10)
+        WbbseSubject.ENGLISH -> listOf(1, 2, 8, 10)
     }
 
     fun defaultEvaluatorMark(subject: WbbseSubject): Int = when (subject) {
@@ -369,8 +789,8 @@ object WbbseMarkDistribution {
         WbbseSubject.PHYSICAL_SCIENCE -> "Physical Science (ভৌত বিজ্ঞান): MCQ=1m, VSAQ/SAQ=1 or 2m, Long/LAQ=strictly 3m (NEVER 5m)."
         WbbseSubject.LIFE_SCIENCE -> "Life Science (জীবন বিজ্ঞান): MCQ=1m, VSAQ/SAQ=1 or 2m, Long/LAQ=5m (3+2 split with diagram)."
         WbbseSubject.MATHEMATICS -> "Mathematics (গণিত): MCQ=1m, SAQ=2m, Long/Theorem/Application/LAQ=3, 4 or 5m."
-        WbbseSubject.BENGALI -> "Bengali (বাংলা): MCQ=1m, SAQ=1 or 3m, Broad=5m and Essay (প্রবন্ধ রচনা)=10m."
-        WbbseSubject.ENGLISH -> "English (ইংরেজি): MCQ=1m, SAQ & Grammar=1 or 2m, Writing Skills (Paragraph/Notice/Letter/Report/Story/Biography)=strictly 10m."
+        WbbseSubject.BENGALI -> "Bengali (বাংলা): MCQ=1m, SAQ=1 or 3m, Siraj/Bonganubad=4m, Broad/Koni/Dialogue/Report=5m and Essay (প্রবন্ধ রচনা)=10m."
+        WbbseSubject.ENGLISH -> "English (ইংরেজি): MCQ=1m, SAQ & Grammar=1 or 2m, Unseen Vocabulary=8m (4×2), Writing Skills (Paragraph/Notice/Letter/Report/Story/Biography/Process)=strictly 10m."
     }
 }
 
@@ -414,6 +834,7 @@ data class OnlineExamQuestionEvaluation(
 data class OnlineExamResultReport(
     val sessionId: String,
     val subject: WbbseSubject,
+    val category: WbbseExamCategory? = null,
     val questionType: OnlineExamQuestionType,
     val chaptersLabelBn: String,
     val totalObtained: Float,
@@ -433,6 +854,7 @@ data class OnlineExamStudioUiState(
     val isOpen: Boolean = false,
     val stage: OnlineExamStudioStage = OnlineExamStudioStage.SUBJECT_SELECT,
     val selectedSubject: WbbseSubject? = null,
+    val selectedCategory: WbbseExamCategory? = null,
     val availableChapters: List<String> = emptyList(),
     val isFullSyllabus: Boolean = true,
     val selectedChapters: Set<String> = emptySet(),

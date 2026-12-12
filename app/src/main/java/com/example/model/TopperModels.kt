@@ -15,167 +15,49 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 
 /**
- * All 13 WBBSE Class 10 Syllabus Mastery tracks shown on the TOPPER Dashboard & Topper Arena bar,
- * including Koni & Bengali Grammar plus 5 essential Bengali/English Grammar, Seen/Unseen & Writing tracks.
+ * All 16 unified WBBSE Class 10 Madhyamik exam tracks synced 1:1 with [ALL_WBBSE_EXAM_CATEGORIES]
+ * across Topper Set 1, Twisted Challenge, and 15-Minute Topper Capsule.
  */
 enum class TopperSubjectTrack(
     val id: String,
-    val shortPillLabel: String,
-    val bengaliName: String,
-    val englishName: String,
-    val linkedSubject: WbbseSubject,
-    val totalRotationalSets: Int,
-    val blueprintSummaryBn: String,
-    val accentColor: Color,
-    val icon: ImageVector
+    val examCategory: WbbseExamCategory,
+    val shortPillLabel: String = examCategory.shortPillBn,
+    val bengaliName: String = examCategory.titleBn,
+    val englishName: String = examCategory.englishName,
+    val linkedSubject: WbbseSubject = examCategory.linkedSubject,
+    val totalRotationalSets: Int = 8,
+    val blueprintSummaryBn: String = examCategory.blueprintSummaryBn,
+    val accentColor: Color = examCategory.accentColor,
+    val icon: ImageVector = examCategory.icon
 ) {
-    BENGALI(
-        id = "topper_bengali",
-        shortPillLabel = "বাংলা",
-        bengaliName = "বাংলা (গদ্য, পদ্য ও প্রবন্ধ)",
-        englishName = "Bengali Literature & Essay",
-        linkedSubject = WbbseSubject.BENGALI,
-        totalRotationalSets = 8,
-        blueprintSummaryBn = "বিভাগ ক MCQ (১৭) • খ VSAQ (১৯) • গ ৩/৫ নম্বর • প্রবন্ধ (১০) ও বঙ্গানুবাদ",
-        accentColor = Color(0xFFC0392B),
-        icon = Icons.AutoMirrored.Rounded.MenuBook
-    ),
-    KONI_GRAMMAR(
-        id = "topper_koni_grammar",
-        shortPillLabel = "কোনি",
-        bengaliName = "কোনি ও বাংলা ব্যাকরণ",
-        englishName = "Koni & Bengali Grammar",
-        linkedSubject = WbbseSubject.BENGALI,
-        totalRotationalSets = 6,
-        blueprintSummaryBn = "কারক-সমাস-বাক্য-বাচ্য MCQ/SAQ (১৬) • কোনি ৫×২ = ১০ নম্বর • সংলাপ/প্রতিবেদন",
-        accentColor = Color(0xFFD35400),
-        icon = Icons.Rounded.AutoStories
-    ),
-    ENGLISH(
-        id = "topper_english",
-        shortPillLabel = "ইংরেজি",
-        bengaliName = "ইংরেজি (Text, Grammar & Writing)",
-        englishName = "English (90 Marks)",
-        linkedSubject = WbbseSubject.ENGLISH,
-        totalRotationalSets = 8,
-        blueprintSummaryBn = "Seen/Unseen MCQ & VSAQ • Grammar & Phrasal Verbs (20) • Writing Skills (30)",
-        accentColor = Color(0xFF1F618D),
-        icon = Icons.Rounded.Translate
-    ),
-    MATHEMATICS(
-        id = "topper_math",
-        shortPillLabel = "গণিত",
-        bengaliName = "গণিত (পাটিগণিত, জ্যামিতি, ত্রিকোণমিতি)",
-        englishName = "Mathematics (90 Marks)",
-        linkedSubject = WbbseSubject.MATHEMATICS,
-        totalRotationalSets = 8,
-        blueprintSummaryBn = "MCQ (৬) • শূন্যস্থান/সত্য-মিথ্যা (১০) • ২ নম্বর (২০) • উপপাদ্য (৫) • সম্পাদ্য ও পরিমিতি",
-        accentColor = Color(0xFF6C3483),
-        icon = Icons.Rounded.Calculate
-    ),
-    PHYSICAL_SCIENCE(
-        id = "topper_physical_science",
-        shortPillLabel = "ভৌত",
-        bengaliName = "ভৌত বিজ্ঞান (পদার্থ ও রসায়ন)",
-        englishName = "Physical Science (90 Marks)",
-        linkedSubject = WbbseSubject.PHYSICAL_SCIENCE,
-        totalRotationalSets = 8,
-        blueprintSummaryBn = "বিভাগ ক MCQ (১৫) • খ VSAQ (২১) • গ ২ নম্বর (১৮) • ঘ ৩ নম্বর গাণিতিক ও ব্যাখ্যা (৩৬)",
-        accentColor = Color(0xFF0E7490),
-        icon = Icons.Rounded.Science
-    ),
-    LIFE_SCIENCE(
-        id = "topper_life_science",
-        shortPillLabel = "জীবন",
-        bengaliName = "জীবন বিজ্ঞান (চিত্র ও বিশ্লেষণ)",
-        englishName = "Life Science (90 Marks)",
-        linkedSubject = WbbseSubject.LIFE_SCIENCE,
-        totalRotationalSets = 8,
-        blueprintSummaryBn = "বিভাগ ক MCQ (১৫) • খ VSAQ (২১) • গ ২ নম্বর (২৪) • ঘ ৫ নম্বর সচিত্র/বিশ্লেষণ (৩০)",
-        accentColor = Color(0xFF1E8449),
-        icon = Icons.Rounded.Biotech
-    ),
-    HISTORY(
-        id = "topper_history",
-        shortPillLabel = "ইতিহাস",
-        bengaliName = "ইতিহাস (৪ ও ৮ নম্বর ও মানচিত্র)",
-        englishName = "History (90 Marks)",
-        linkedSubject = WbbseSubject.HISTORY,
-        totalRotationalSets = 8,
-        blueprintSummaryBn = "বিভাগ ক MCQ (২০) • খ VSAQ ও ম্যাপ (১৬) • গ ২ নম্বর (২২) • ঘ ৪ নম্বর (২৪) • ঙ ৮ নম্বর (৮)",
-        accentColor = Color(0xFFB9770E),
-        icon = Icons.Rounded.HistoryEdu
-    ),
-    GEOGRAPHY(
-        id = "topper_geography",
-        shortPillLabel = "ভূগোল",
-        bengaliName = "ভূগোল (প্রাকৃতিক, আঞ্চলিক ও ম্যাপ)",
-        englishName = "Geography (90 Marks)",
-        linkedSubject = WbbseSubject.GEOGRAPHY,
-        totalRotationalSets = 8,
-        blueprintSummaryBn = "বিভাগ ক MCQ (১৪) • খ VSAQ (২২) • গ ২ নম্বর (১২) • ঘ ৩ নম্বর (১২) • ঙ ৫ নম্বর (২০) • চ ম্যাপ (১০)",
-        accentColor = Color(0xFF148F77),
-        icon = Icons.Rounded.Public
-    ),
-    BENGALI_GRAMMAR(
-        id = "topper_bengali_grammar",
-        shortPillLabel = "বাংলা ব্যাকরণ",
-        bengaliName = "বাংলা ব্যাকরণ (কারক, সমাস, বাক্য ও বাচ্য)",
-        englishName = "Bengali Grammar",
-        linkedSubject = WbbseSubject.BENGALI,
-        totalRotationalSets = 6,
-        blueprintSummaryBn = "কারক ও অকারক সম্পর্ক • সমাস ও ব্যাসবাক্য • বাক্য পরিবর্তন • বাচ্য পরিবর্তন (১৬ নম্বর)",
-        accentColor = Color(0xFFB03A2E),
-        icon = Icons.Rounded.Spellcheck
-    ),
-    BENGALI_WRITING(
-        id = "topper_bengali_writing",
-        shortPillLabel = "বঙ্গানুবাদ ও রচনা",
-        bengaliName = "বঙ্গানুবাদ ও রচনা (সংলাপ ও প্রবন্ধ)",
-        englishName = "Bengali Translation & Essay",
-        linkedSubject = WbbseSubject.BENGALI,
-        totalRotationalSets = 6,
-        blueprintSummaryBn = "বঙ্গানুবাদ (৪ নম্বর) • কাল্পনিক সংলাপ বা প্রতিবেদন (৫ নম্বর) • প্রবন্ধ রচনা ৪০০ শব্দ (১০ নম্বর)",
-        accentColor = Color(0xFF922B21),
-        icon = Icons.Rounded.EditNote
-    ),
-    ENGLISH_GRAMMAR(
-        id = "topper_english_grammar",
-        shortPillLabel = "English Grammar",
-        bengaliName = "English Grammar (Tense, Voice, Narration, Phrasal Verbs, Joining)",
-        englishName = "English Grammar",
-        linkedSubject = WbbseSubject.ENGLISH,
-        totalRotationalSets = 6,
-        blueprintSummaryBn = "Tense & Verbs • Articles & Prepositions • Voice • Narration • Phrasal Verbs • Joining (20 Marks)",
-        accentColor = Color(0xFF1A5276),
-        icon = Icons.Rounded.Translate
-    ),
-    ENGLISH_SEEN_UNSEEN(
-        id = "topper_english_seen_unseen",
-        shortPillLabel = "Seen ও Unseen",
-        bengaliName = "Seen ও Unseen (Prose/Poetry & Passage Solving)",
-        englishName = "Seen & Unseen Comprehension",
-        linkedSubject = WbbseSubject.ENGLISH,
-        totalRotationalSets = 6,
-        blueprintSummaryBn = "Seen Prose/Poetry MCQ & SAQ (20) • Unseen Passage Solving, True/False & Vocabulary (20 Marks)",
-        accentColor = Color(0xFF2874A6),
-        icon = Icons.Rounded.AutoStories
-    ),
-    ENGLISH_WRITING(
-        id = "topper_english_writing",
-        shortPillLabel = "Paragraph ও Writing",
-        bengaliName = "Paragraph ও Writing (Notice, Letter, Report, Story, Biography)",
-        englishName = "English Writing Skills",
-        linkedSubject = WbbseSubject.ENGLISH,
-        totalRotationalSets = 6,
-        blueprintSummaryBn = "Paragraph • School Notice • Editorial Letter • Newspaper Report • Story • Biography (10 Marks Each)",
-        accentColor = Color(0xFF1B4F72),
-        icon = Icons.AutoMirrored.Rounded.MenuBook
-    );
+    BENGALI_LITERATURE(id = "topper_bengali", examCategory = WbbseExamCategory.BENGALI_LITERATURE),
+    BENGALI_PRABANDHA(id = "topper_bengali_prabandha", examCategory = WbbseExamCategory.BENGALI_PRABANDHA, totalRotationalSets = 6),
+    BENGALI_SIRAJ(id = "topper_bengali_siraj", examCategory = WbbseExamCategory.BENGALI_SIRAJ, totalRotationalSets = 6),
+    BENGALI_KONI(id = "topper_koni_grammar", examCategory = WbbseExamCategory.BENGALI_KONI, totalRotationalSets = 6),
+    BENGALI_GRAMMAR(id = "topper_bengali_grammar", examCategory = WbbseExamCategory.BENGALI_GRAMMAR, totalRotationalSets = 6),
+    BENGALI_BONGANUBAD(id = "topper_bengali_bonganubad", examCategory = WbbseExamCategory.BENGALI_BONGANUBAD, totalRotationalSets = 6),
+    BENGALI_WRITING(id = "topper_bengali_writing", examCategory = WbbseExamCategory.BENGALI_WRITING, totalRotationalSets = 6),
+    ENGLISH_SEEN(id = "topper_english", examCategory = WbbseExamCategory.ENGLISH_SEEN),
+    ENGLISH_UNSEEN(id = "topper_english_seen_unseen", examCategory = WbbseExamCategory.ENGLISH_UNSEEN, totalRotationalSets = 6),
+    ENGLISH_GRAMMAR(id = "topper_english_grammar", examCategory = WbbseExamCategory.ENGLISH_GRAMMAR, totalRotationalSets = 6),
+    ENGLISH_VOCABULARY(id = "topper_english_vocabulary", examCategory = WbbseExamCategory.ENGLISH_VOCABULARY, totalRotationalSets = 6),
+    ENGLISH_WRITING(id = "topper_english_writing", examCategory = WbbseExamCategory.ENGLISH_WRITING, totalRotationalSets = 6),
+    MATHEMATICS(id = "topper_math", examCategory = WbbseExamCategory.MATHEMATICS),
+    PHYSICAL_SCIENCE(id = "topper_physical_science", examCategory = WbbseExamCategory.PHYSICAL_SCIENCE),
+    LIFE_SCIENCE(id = "topper_life_science", examCategory = WbbseExamCategory.LIFE_SCIENCE),
+    HISTORY_AND_GEOGRAPHY(id = "topper_history_geography", examCategory = WbbseExamCategory.HISTORY_AND_GEOGRAPHY);
 
     companion object {
-        fun fromId(id: String?): TopperSubjectTrack =
-            entries.firstOrNull { it.id == id } ?: PHYSICAL_SCIENCE
+        fun fromId(id: String?): TopperSubjectTrack = when (id) {
+            "topper_history", "topper_geography", "topper_history_geography" -> HISTORY_AND_GEOGRAPHY
+            else -> entries.firstOrNull { it.id == id } ?: PHYSICAL_SCIENCE
+        }
+
+        fun fromCategory(category: WbbseExamCategory): TopperSubjectTrack =
+            entries.firstOrNull { it.examCategory == category } ?: PHYSICAL_SCIENCE
+
+        fun fromSubject(subject: WbbseSubject): TopperSubjectTrack =
+            fromCategory(WbbseExamCategory.defaultForSubject(subject))
     }
 }
 

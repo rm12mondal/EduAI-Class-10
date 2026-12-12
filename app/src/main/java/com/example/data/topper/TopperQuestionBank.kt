@@ -4,6 +4,7 @@ import com.example.data.exam.WbbseExamBank
 import com.example.data.gguf.GgufModelManager
 import com.example.data.gguf.LlamaNativeBridge
 import com.example.data.local.TopperMistakeEntity
+import com.example.data.master.WbbseCategoryQuestionEngine
 import com.example.model.GgufModelStatus
 import com.example.model.LlamaInferenceConfig
 import com.example.model.TopperInlineQuestionFilter
@@ -26,25 +27,23 @@ import com.example.model.WbbseSubject
 object TopperQuestionBank {
 
     fun getPreviousYearTrendSummary(track: TopperSubjectTrack): String = when (track) {
-        TopperSubjectTrack.BENGALI ->
-            "বিগত ৫ বছরের WBBSE ট্রেন্ড: জ্ঞানচক্ষু, বহুরূপী ও পথের দাবী থেকে ৫ নম্বরের বিশ্লেষণধর্মী প্রশ্ন প্রতি বছর আসে; আফ্রিকা/অভিষেক থেকে ভাবসম্প্রসারণ ও প্রবন্ধে ‘বিজ্ঞান ও পরিবেশ’ সর্বাধিক কমন।"
-        TopperSubjectTrack.KONI_GRAMMAR ->
-            "বিগত WBBSE ট্রেন্ড: ‘কোনি’ থেকে ক্ষিতীশ সিংহ, কোনি ও ‘ফাইট কোনি, ফাইট’ প্রসঙ্গ থেকে ৫×২=১০ নম্বর নিশ্চিত; ব্যাকরণে কারক-বিভক্তি, সমাস (কর্মধারয় বনাম বহুব্রীহি) ও বাচ্য পরিবর্তনে ১৬ নম্বর।"
-        TopperSubjectTrack.ENGLISH ->
-            "WBBSE PYQ Trend: Seen comprehension from Father's Help, Fable & Passing Away of Bapu; Grammar focuses heavily on Phrasal Verbs, Voice, Narration & Joining; Writing Skills rotate between Editorial Letter, School Notice, Report & Biography."
+        TopperSubjectTrack.BENGALI_LITERATURE ->
+            "বিগত ৫ বছরের WBBSE ট্রেন্ড: জ্ঞানচক্ষু, বহুরূপী ও পথের দাবী থেকে ৫ নম্বরের বিশ্লেষণধর্মী প্রশ্ন প্রতি বছর আসে; আফ্রিকা/অভিষেক/প্রলয়োল্লাস থেকে ৫ নম্বরের প্রশ্ন VVI।"
+        TopperSubjectTrack.BENGALI_KONI ->
+            "বিগত WBBSE ট্রেন্ড: ‘কোনি’ থেকে ক্ষিতীশ সিংহ, কোনি, লীলাবতী ও ‘ফাইট কোনি, ফাইট’ প্রসঙ্গ থেকে ৫×২=১০ নম্বর নিশ্চিত।"
+        TopperSubjectTrack.ENGLISH_SEEN ->
+            "WBBSE PYQ Trend: Seen comprehension from Father's Help, Fable, Passing Away of Bapu, Our Runaway Kite, Sea Fever, The Cat & The Snail (20 Marks total)."
         TopperSubjectTrack.MATHEMATICS ->
             "বিগত WBBSE ট্রেন্ড: উপপাদ্য ৩৪/৩৮/৪০/৪৯ (পিথাগোরাস) থেকে ৫ নম্বর নিশ্চিত; চক্রবৃদ্ধি সুদ, দ্বিঘাত সমীকরণ, গোলক-শঙ্কু-চোঙ এবং ত্রিকোণমিতিক উচ্চতা-দূরত্ব থেকে সর্বাধিক নম্বর ওঠে।"
         TopperSubjectTrack.PHYSICAL_SCIENCE ->
-            "বিগত WBBSE ট্রেন্ড: গ্যাসের আচরণ (PV=nRT অঙ্ক), আলোর প্রতিসরণ ও প্রিজম (δ=i₁+i₂-A), চলতড়িৎ (জুলের সূত্র/সমান্তরাল রোধ), পর্যায় সারণি ও পরীক্ষাগারে NH₃/H₂S প্রস্তুতি প্রতিবার ঘুরিয়ে আসে।"
+            "বিগত WBBSE ট্রেন্ড: গ্যাসের আচরণ (PV=nRT অঙ্ক), আলোর প্রতিসরণ ও প্রিজম (δ=i₁+i₂-A), চলতড়িৎ (জুলের সূত্র/সমান্তরাল রোধ), পর্যায় সারণি ও পরীক্ষাগারে NH₃/H₂S প্রস্তুতি প্রতিবার ঘুরিয়ে আসে (বড় প্রশ্ন ৩ নম্বর)।"
         TopperSubjectTrack.LIFE_SCIENCE ->
             "বিগত WBBSE ট্রেন্ড: নিউরোন/প্রতিবর্ত চাপ বা অ্যানাফেজের চিহ্নিত পেন্সিল চিত্র (৫ নম্বর) বাধ্যতামূলক; হরমোন, মেন্ডেলের চেকার বোর্ড, ডারউইনবাদ ও নাইট্রোজেন চক্র থেকে প্রচুর ঘোরানো প্রশ্ন আসে।"
-        TopperSubjectTrack.HISTORY ->
-            "বিগত WBBSE ট্রেন্ড: ১৮৫৭ মহাবিদ্রোহ, নীল/সাঁওতাল বিদ্রোহ, রামমোহন-বিদ্যাসাগর, নারী ও ছাত্র আন্দোলন (৮ ও ৪ নম্বর) এবং ৪ নম্বরের ম্যাপ পয়েন্টিং (মিরাট, ব্যারাকপুর, সাঁওতাল পরগনা, চম্পারণ) VVI।"
-        TopperSubjectTrack.GEOGRAPHY ->
-            "বিগত WBBSE ট্রেন্ড: নদী-হিমবাহ-বায়ুর সচিত্র ভূমিরূপ, মৌসুমি বায়ু ও বৃষ্টিচ্ছায়, পূর্ব ভারতে লৌহ-ইস্পাত শিল্প (৫ নম্বর) এবং ১০ নম্বরের ভারতের রেখা মানচিত্র (পর্বত, নদী, হ্রদ, মৃত্তিকা, বন্দর) সর্বাধিক স্কোরিং।"
+        TopperSubjectTrack.HISTORY_AND_GEOGRAPHY ->
+            "বিগত WBBSE ট্রেন্ড: ইতিহাসে ১৮৫৭ মহাবিদ্রোহ, নীল/সাঁওতাল বিদ্রোহ ও নারী আন্দোলন (৮ ও ৪ নম্বর + ৪ নম্বর ম্যাপ) এবং ভূগোলে নদী-হিমবাহ-বায়ু, মৌসুমি বায়ু ও লৌহ-ইস্পাত শিল্প (৫ ও ৩ নম্বর + ১০ নম্বর ম্যাপ) সর্বাধিক স্কোরিং।"
         else ->
             TopperTopicQuestionBank.getTrendSummaryForNewTracks(track)
-                ?: "WBBSE মাধ্যমিক ব্লুপ্রিন্ট ও বিগত বছরের বোর্ড প্রশ্নের ভিত্তিতে এই ট্র্যাকের পূর্ণাঙ্গ প্রস্তুতি।"
+                ?: track.examCategory.blueprintSummaryBn
     }
 
     /**
@@ -52,7 +51,7 @@ object TopperQuestionBank {
      * each carrying an explicit Bengali Question Decoder and Topper Presentation Tip.
      */
     fun getTwistedQuestions(track: TopperSubjectTrack): List<TopperQuestion> = when (track) {
-        TopperSubjectTrack.BENGALI -> listOf(
+        TopperSubjectTrack.BENGALI_LITERATURE -> listOf(
             TopperQuestion(
                 id = "tw_bng_1",
                 section = TopperSectionType.SECTION_A_MCQ,
@@ -93,7 +92,7 @@ object TopperQuestionBank {
             )
         )
 
-        TopperSubjectTrack.KONI_GRAMMAR -> listOf(
+        TopperSubjectTrack.BENGALI_KONI -> listOf(
             TopperQuestion(
                 id = "tw_koni_1",
                 section = TopperSectionType.SECTION_A_MCQ,
@@ -134,7 +133,7 @@ object TopperQuestionBank {
             )
         )
 
-        TopperSubjectTrack.ENGLISH -> listOf(
+        TopperSubjectTrack.ENGLISH_SEEN -> listOf(
             TopperQuestion(
                 id = "tw_eng_1",
                 section = TopperSectionType.SECTION_A_MCQ,
@@ -298,7 +297,7 @@ object TopperQuestionBank {
             )
         )
 
-        TopperSubjectTrack.HISTORY -> listOf(
+        TopperSubjectTrack.HISTORY_AND_GEOGRAPHY -> listOf(
             TopperQuestion(
                 id = "tw_his_1",
                 section = TopperSectionType.SECTION_A_MCQ,
@@ -326,21 +325,6 @@ object TopperQuestionBank {
                 keyTerms = listOf("১৮৫৭", "সাভারকর", "রমেশচন্দ্র", "সিপাহী", "কৃষক", "১৮৫৮", "মহারানি")
             ),
             TopperQuestion(
-                id = "tw_his_3",
-                section = TopperSectionType.SECTION_E_SPECIAL,
-                marks = 4,
-                chapter = "ইতিহাস মানচিত্র চিহ্নিতকরণ (Map Pointing)",
-                questionText = "ভারতের রেখা মানচিত্রে চিহ্নিত করো: (১) মহাবিদ্রোহের অন্যতম কেন্দ্র মিরাট (২) সাঁওতাল বিদ্রোহের এলাকা দামিন-ই-কোহ (৩) নীল বিদ্রোহের কেন্দ্র নদীয়া/যশোর (৪) দেশীয় রাজ্য হায়দরাবাদ।",
-                isTwisted = false,
-                simpleMeaningBn = "",
-                modelAnswer = "১. মিরাট (উত্তরপ্রদেশ, দিল্লির সামান্য উত্তর-পূর্বে)\n২. সাঁওতাল পরগনা / দামিন-ই-কোহ (ঝাড়খণ্ড-বিহার সীমান্ত, রাজমহল পাহাড়)\n৩. নদীয়া (পশ্চিমবঙ্গের মধ্য-পূর্ব সীমান্ত)\n৪. হায়দরাবাদ (দক্ষিণ ভারতের তেলেঙ্গানা/দাক্ষিণাত্য মালভূমি অঞ্চল)।",
-                presentationTip = "ম্যাপ পয়েন্টিংয়ে ৪/৪ পেতে সূক্ষ্ম পেন্সিল বিন্দু দিয়ে নাম ও প্রশ্নের দাগ নম্বর লিখবে এবং নিচে ছোট সূচক বক্স (Index) তৈরি করবে। খাতায় এঁকে ছবি তুলে জমা দিতে পারো!",
-                keyTerms = listOf("মিরাট", "দামিন", "নদীয়া", "হায়দরাবাদ")
-            )
-        )
-
-        TopperSubjectTrack.GEOGRAPHY -> listOf(
-            TopperQuestion(
                 id = "tw_geo_1",
                 section = TopperSectionType.SECTION_A_MCQ,
                 marks = 1,
@@ -365,25 +349,17 @@ object TopperQuestionBank {
                 modelAnswer = "• ১. কাঁচামালের প্রাচুর্য: ওড়িশা-ঝাড়খণ্ডের আকরিক লোহা (নোয়ামুন্ডি, ময়ূরভঞ্জ), রানিগঞ্জ-ঝরিয়ার কয়লা ও চুনাপাথর হাতের কাছেই পাওয়া যায়।\n• ২. জল সরবরাহ: দামোদর, সুবর্ণরেখা ও ব্রাহ্মণী নদী থেকে প্রচুর স্বাদু জল মেলে।\n• ৩. বিদ্যুৎ শক্তি: DVC-র তাপ ও জলবিদ্যুৎ কেন্দ্র থেকে নিরবচ্ছিন্ন বিদ্যুৎ।\n• ৪. পরিবহণ ও বন্দর: দক্ষিণ-পূর্ব রেলপথ এবং কলকাতা-হলদিয়া বন্দরের সুবিধা।\n• ৫. সুলভ শ্রমিক ও বাজার: বিহার-ঝাড়খণ্ড-পশ্চিমবঙ্গের ঘনবসতি থেকে সুলভ শ্রমিক ও বিশাল বাজার।",
                 presentationTip = "ভূগোলে ৫/৫ পেতে ৫টি বোল্ড পয়েন্টের সাথে পাশে পেন্সিলে ছোট ভারতের আউটলাইন এঁকে জামশেদপুর, দুর্গাপুর ও ভিলাই দেখিয়ে দেবে!",
                 keyTerms = listOf("আকরিক লোহা", "কয়লা", "দামোদর", "dvc", "কলকাতা বন্দর", "জামশেদপুর", "দুর্গাপুর")
-            ),
-            TopperQuestion(
-                id = "tw_geo_3",
-                section = TopperSectionType.SECTION_E_SPECIAL,
-                marks = 5,
-                chapter = "ভারতের রেখা মানচিত্র (Map Pointing)",
-                questionText = "ভারতের রেখা মানচিত্রে উপযুক্ত প্রতীক ও নামসহ চিহ্নিত করো: (১) বিন্ধ্য পর্বত (২) লোকটাক হ্রদ (৩) ভারতের একটি ম্যানগ্রোভ অরণ্য (সুন্দরবন) (৪) ভারতের কার্পাস বয়ন শিল্পের রাজধানী (মুম্বাই) (৫) পশ্চিম ভারতের একটি পেট্রোরসায়ন শিল্পকেন্দ্র (জামনগর)।",
-                isTwisted = false,
-                simpleMeaningBn = "",
-                modelAnswer = "১. বিন্ধ্য পর্বত (মধ্যপ্রদেশ, নর্মদার উত্তরে)\n২. লোকটাক হ্রদ (মণিপুর, উত্তর-পূর্ব ভারত)\n৩. সুন্দরবন (দক্ষিণ পশ্চিমবঙ্গ বদ্বীপ)\n৪. মুম্বাই (মহারাষ্ট্র পশ্চিম উপকূল)\n৫. জামনগর (গুজরাটের কাথিয়াওয়াড় উপদ্বীপ)।",
-                presentationTip = "ভূগোলের ম্যাপ পয়েন্টিংয়ে পর্বতের জন্য ত্রিভুজ/বাদামি রেখা, হ্রদের জন্য নীল ডিম্বাকৃতি এবং অরণ্যের জন্য সবুজ শেডিং + বক্সে Index আঁকলে ১০০% নম্বর নিশ্চিত!",
-                keyTerms = listOf("বিন্ধ্য", "লোকটাক", "সুন্দরবন", "মুম্বাই", "জামনগর")
             )
         )
 
+        TopperSubjectTrack.BENGALI_PRABANDHA,
+        TopperSubjectTrack.BENGALI_SIRAJ,
         TopperSubjectTrack.BENGALI_GRAMMAR,
+        TopperSubjectTrack.BENGALI_BONGANUBAD,
         TopperSubjectTrack.BENGALI_WRITING,
+        TopperSubjectTrack.ENGLISH_UNSEEN,
         TopperSubjectTrack.ENGLISH_GRAMMAR,
-        TopperSubjectTrack.ENGLISH_SEEN_UNSEEN,
+        TopperSubjectTrack.ENGLISH_VOCABULARY,
         TopperSubjectTrack.ENGLISH_WRITING ->
             TopperTopicQuestionBank.getTopicTwistedQuestions(track)
     }
@@ -551,7 +527,14 @@ object TopperQuestionBank {
         isCapsule15Min: Boolean,
         excludeStems: Set<String> = emptySet()
     ): TopperPaper {
-        val safeCount = questionCount.coerceIn(20, 60)
+        val safeCount = questionCount.coerceIn(10, 60)
+        val catQuestions = WbbseCategoryQuestionEngine.buildTopperQuestions(
+            category = track.examCategory,
+            filter = filter,
+            count = safeCount,
+            twistedPreferred = twistedChallengeMode,
+            excludeStems = excludeStems
+        )
 
         fun pickDistinct(pool: List<TopperQuestion>, need: Int): List<TopperQuestion> {
             val fresh = pool.filterNot { it.questionText.trim().lowercase() in excludeStems }.shuffled()
@@ -561,7 +544,7 @@ object TopperQuestionBank {
                 .take(need)
         }
 
-        val selected = when (filter) {
+        val topicSelected = when (filter) {
             TopperInlineQuestionFilter.MCQ -> {
                 val pool = TopperTopicQuestionBank.getExpandedMcqPool(track, safeCount + 20)
                 pickDistinct(pool, safeCount)
@@ -584,14 +567,19 @@ object TopperQuestionBank {
                 val laqs = pickDistinct(TopperTopicQuestionBank.getExpandedLaqPool(track, laqNeed + 10), laqNeed)
                 (mcqs + saqs + laqs).take(safeCount)
             }
-        }.mapIndexed { idx, q ->
-            q.copy(id = "gen_off_${track.id}_${filter.name.lowercase()}_${idx}_${System.currentTimeMillis() % 10000}")
         }
+
+        val selected = (catQuestions + topicSelected)
+            .distinctBy { it.questionText.trim().lowercase() }
+            .take(safeCount)
+            .mapIndexed { idx, q ->
+                q.copy(id = "gen_off_${track.id}_${filter.name.lowercase()}_${idx}_${System.currentTimeMillis() % 10000}")
+            }
 
         val durationSec = when {
             isCapsule15Min -> 15L * 60L
-            filter == TopperInlineQuestionFilter.MCQ -> (safeCount * 60L).coerceAtLeast(20L * 60L)
-            else -> (safeCount * 90L).coerceIn(30L * 60L, 195L * 60L)
+            filter == TopperInlineQuestionFilter.MCQ -> (safeCount * 60L).coerceAtLeast(15L * 60L)
+            else -> (safeCount * 90L).coerceIn(20L * 60L, 195L * 60L)
         }
 
         return TopperPaper(

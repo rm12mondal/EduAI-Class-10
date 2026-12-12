@@ -3,8 +3,10 @@ package com.example.data.topper
 import com.example.data.exam.ShortMasterLocalBank
 import com.example.data.exam.ShortMasterSyllabusFallback
 import com.example.data.exam.WbbseExamBank
+import com.example.data.master.WbbseCategoryQuestionEngine
 import com.example.model.OnlineExamQuestionType
 import com.example.model.ShortMasterQuestionKind
+import com.example.model.TopperInlineQuestionFilter
 import com.example.model.TopperQuestion
 import com.example.model.TopperSectionType
 import com.example.model.TopperSubjectTrack
@@ -19,36 +21,50 @@ import com.example.model.WbbseSubject
  */
 object TopperTopicQuestionBank {
 
-    fun getTrendSummaryForNewTracks(track: TopperSubjectTrack): String? = when (track) {
+    fun getTrendSummaryForNewTracks(track: TopperSubjectTrack): String = when (track) {
         TopperSubjectTrack.BENGALI_GRAMMAR ->
             "WBBSE বাংলা ব্যাকরণ ট্রেন্ড: কারক-অকারক (৪), সমাস ও ব্যাসবাক্য (৪), বাক্য পরিবর্তন (৪) ও বাচ্য পরিবর্তন (৪) — মোট ১৬ নম্বর শতভাগ স্কোরিং!"
         TopperSubjectTrack.BENGALI_WRITING ->
-            "WBBSE নির্মিতি ট্রেন্ড: বঙ্গানুবাদ (৪ নম্বর), সংলাপ বা প্রতিবেদন (৫ নম্বর) এবং প্রবন্ধ রচনা যেমন ‘বিজ্ঞান ও পরিবেশ’ বা ‘ছাত্রজীবনের দায়িত্ব’ (১০ নম্বর)।"
+            "WBBSE নির্মিতি ট্রেন্ড: কাল্পনিক সংলাপ বা সংবাদ প্রতিবেদন (৫ নম্বর, ১৫০ শব্দ) এবং প্রবন্ধ রচনা (১০ নম্বর, ৪০০ শব্দ)।"
         TopperSubjectTrack.ENGLISH_GRAMMAR ->
-            "WBBSE English Grammar Trend (20 Marks): Correct Verb/Tense (3), Articles & Prepositions (3), Voice/Narration/Joining (3), Phrasal Verbs (3), Unseen Vocabulary (8)."
-        TopperSubjectTrack.ENGLISH_SEEN_UNSEEN ->
-            "WBBSE Comprehension Trend (40 Marks): Seen Prose & Poetry (20) + Unseen Current-Affairs/Report Passage (20) with True/False supporting statements & synonym finding."
+            "WBBSE English Grammar Trend: Correct Verb/Tense (3), Articles & Prepositions (3), Voice/Narration/Joining (3) & Phrasal Verbs (3)."
+        TopperSubjectTrack.ENGLISH_UNSEEN ->
+            "WBBSE Unseen Trend (20 Marks): Unseen Current-Affairs/Report Passage with MCQ (6), True/False + Supporting Statement (2×3=6) & Wh-SAQ (2×4=8)."
         TopperSubjectTrack.ENGLISH_WRITING ->
-            "WBBSE Writing Trend (30 Marks = 10×3): Paragraph, School Notice, Editorial Letter, Newspaper Report, Story Writing & Biography — 2 marks strictly for Format!"
-        else -> null
+            "WBBSE Writing Trend (30 Marks = 10×3): Paragraph, School Notice, Editorial/Personal Letter, Newspaper Report, Story, Biography & Process — 2 marks strictly for Format!"
+        else -> track.examCategory.blueprintSummaryBn
     }
 
     fun getTopicTwistedQuestions(track: TopperSubjectTrack): List<TopperQuestion> = when (track) {
         TopperSubjectTrack.BENGALI_GRAMMAR -> bengaliGrammarPool().filter { it.isTwisted }.ifEmpty { bengaliGrammarPool().take(5) }
         TopperSubjectTrack.BENGALI_WRITING -> bengaliWritingPool().filter { it.isTwisted }.ifEmpty { bengaliWritingPool().take(5) }
         TopperSubjectTrack.ENGLISH_GRAMMAR -> englishGrammarPool().filter { it.isTwisted }.ifEmpty { englishGrammarPool().take(5) }
-        TopperSubjectTrack.ENGLISH_SEEN_UNSEEN -> englishSeenUnseenPool().filter { it.isTwisted }.ifEmpty { englishSeenUnseenPool().take(5) }
+        TopperSubjectTrack.ENGLISH_UNSEEN -> englishSeenUnseenPool().filter { it.isTwisted }.ifEmpty { englishSeenUnseenPool().take(5) }
         TopperSubjectTrack.ENGLISH_WRITING -> englishWritingPool().filter { it.isTwisted }.ifEmpty { englishWritingPool().take(5) }
-        else -> emptyList()
+        else -> WbbseCategoryQuestionEngine.buildTopperQuestions(
+            category = track.examCategory,
+            filter = TopperInlineQuestionFilter.MIXED,
+            count = 12,
+            twistedPreferred = true
+        )
     }
 
     fun getTopicPool(track: TopperSubjectTrack): List<TopperQuestion> = when (track) {
         TopperSubjectTrack.BENGALI_GRAMMAR -> bengaliGrammarPool()
         TopperSubjectTrack.BENGALI_WRITING -> bengaliWritingPool()
         TopperSubjectTrack.ENGLISH_GRAMMAR -> englishGrammarPool()
-        TopperSubjectTrack.ENGLISH_SEEN_UNSEEN -> englishSeenUnseenPool()
+        TopperSubjectTrack.ENGLISH_UNSEEN -> englishSeenUnseenPool()
         TopperSubjectTrack.ENGLISH_WRITING -> englishWritingPool()
-        TopperSubjectTrack.KONI_GRAMMAR -> koniSpecialPool() + bengaliGrammarPool().take(12)
+        TopperSubjectTrack.BENGALI_KONI -> koniSpecialPool()
+        TopperSubjectTrack.BENGALI_PRABANDHA,
+        TopperSubjectTrack.BENGALI_SIRAJ,
+        TopperSubjectTrack.BENGALI_BONGANUBAD,
+        TopperSubjectTrack.ENGLISH_VOCABULARY ->
+            WbbseCategoryQuestionEngine.buildTopperQuestions(
+                category = track.examCategory,
+                filter = TopperInlineQuestionFilter.MIXED,
+                count = 30
+            )
         else -> extraTrackBroadAndTwistedPool(track)
     }
 
@@ -213,10 +229,9 @@ object TopperTopicQuestionBank {
                         q.chapter.contains("ব্যাকরণ") || q.questionText.contains("কারক") ||
                             q.questionText.contains("সমাস") || q.questionText.contains("বাক্য") ||
                             q.questionText.contains("বাচ্য")
-                    TopperSubjectTrack.KONI_GRAMMAR ->
-                        q.chapter.contains("কোনি") || q.chapter.contains("ব্যাকরণ") ||
-                            q.questionText.contains("কোনি") || q.questionText.contains("ক্ষিতীশ") ||
-                            q.questionText.contains("কারক") || q.questionText.contains("সমাস")
+                    TopperSubjectTrack.BENGALI_KONI ->
+                        q.chapter.contains("কোনি") || q.questionText.contains("কোনি") ||
+                            q.questionText.contains("ক্ষিতীশ") || q.questionText.contains("লীলাবতী")
                     TopperSubjectTrack.ENGLISH_GRAMMAR ->
                         q.chapter.contains("Grammar", ignoreCase = true) ||
                             q.questionText.contains("voice", ignoreCase = true) ||
@@ -523,13 +538,10 @@ object TopperTopicQuestionBank {
     )
 
     private fun extraTrackBroadAndTwistedPool(track: TopperSubjectTrack): List<TopperQuestion> = when (track) {
-        TopperSubjectTrack.HISTORY -> listOf(
+        TopperSubjectTrack.HISTORY_AND_GEOGRAPHY -> listOf(
             TopperQuestion("ex_his_4m_1", TopperSectionType.SECTION_C_SAQ_2M, 4, "সংস্কার — বৈশিষ্ট্য ও পর্যালোচনা", "‘হুতোম প্যাঁচার নকশা’ গ্রন্থে উনিশ শতকের কলকাতার বাবু সমাজের কী চিত্র ফুটে উঠেছে? (৪ নম্বর)", isTwisted = false, modelAnswer = "• ভূমিকা: ১৮৬২ সালে কালীপ্রসন্ন সিংহ রচিত সমাজদর্পণ গ্রন্থ।\n• বাবু সংস্কৃতির ব্যঙ্গ: নব্য ধনী বাবুদের বিলাসিতা, অমিতব্যয়িতা ও ভণ্ডামি তীক্ষ্ণ ব্যঙ্গে ফুটে উঠেছে।\n• উৎসব ও ভাষা: চড়ক-দুর্গাপূজা ও কথ্য কলকাতাই বাংলা গদ্যের জীবন্ত রূপ।\n• গুরুত্ব: আধুনিক সমাজ-ইতিহাস রচনায় অমূল্য উপাদান।", presentationTip = "ইতিহাসের ৪ নম্বরের প্রশ্নে ৪টি স্পষ্ট পয়েন্ট + ১ লাইন উপসংহার লিখবে।", keyTerms = listOf("কালীপ্রসন্ন", "১৮৬২", "বাবু", "কলকাতা")),
             TopperQuestion("ex_his_4m_2", TopperSectionType.SECTION_C_SAQ_2M, 4, "বিকল্প চিন্তা ও উদ্যোগ", "বাংলার বিজ্ঞানচর্চার ইতিহাসে ‘ইন্ডিয়ান অ্যাসোসিয়েশন ফর দ্য কালটিভেশন অব সায়েন্স’ (IACS)-এর অবদান বিশ্লেষণ করো। (৪ নম্বর)", isTwisted = false, modelAnswer = "• প্রতিষ্ঠা: ১৮৭৬ সালে ডা. মহেন্দ্রলাল সরকার কলকাতায় প্রতিষ্ঠা করেন।\n• উদ্দেশ্য: ব্রিটিশ মুখাপেক্ষিতা ছাড়িয়ে ভারতীয়দের দ্বারা মৌলিক বিজ্ঞান গবেষণা।\n• গবেষণা ও কৃতিত্ব: এখানে কাজ করেই সি.ভি. রমন ‘রমন এফেক্ট’ আবিষ্কার করে নোবেল পান; কে.এস. কৃষ্ণন ও মেঘনাদ সাহাও যুক্ত ছিলেন।", presentationTip = "প্রতিষ্ঠাতা, সাল (১৮৭৬) এবং সি.ভি. রমনের নাম আন্ডারলাইন করবে।", keyTerms = listOf("মহেন্দ্রলাল", "১৮৭৬", "রমন এফেক্ট")),
-            TopperQuestion("ex_his_8m_1", TopperSectionType.SECTION_D_BROAD, 8, "বিংশ শতকে নারী ও ছাত্র আন্দোলন", "সশস্ত্র বিপ্লবী আন্দোলনে বাংলার নারী সমাজের (প্রীতিলতা, কল্পনা দত্ত, বীণা দাস ও লীলা নাগ) ভূমিকা মূল্যায়ন করো। (৮ নম্বর)", isTwisted = false, modelAnswer = "• ভূমিকা: বিশ শতকের বিপ্লবী ধারায় বাংলার নারীরা ঘর ছেড়ে সরাসরি সশস্ত্র সংগ্রামে ঝাঁপিয়ে পড়েন।\n• দীপালি সংঘ (১৯২৩): ঢাকায় লীলা নাগ নারীদের শরীরচর্চা ও বিপ্লবী মন্ত্রে দীক্ষিত করেন।\n• চট্টগ্রাম অভ্যুত্থান: সূর্য সেনের নেতৃত্বে প্রীতিলতা ওয়াদ্দেদার ইউরোপিয়ান ক্লাব আক্রমণে (১৯৩২) শহিদ হন এবং কল্পনা দত্ত ধরা পড়েন।\n• ব্যক্তিগত আক্রমণ: শান্তি ঘোষ ও সুনীতি চৌধুরী কুমিল্লায় ম্যাজিস্ট্রেট হত্যা করেন; বীণা দাস গভর্নর জ্যাকসনের ওপর গুলি চালান (১৯৩২)।\n• উপসংহার: আত্মত্যাগ ও সাহসিকতায় বাংলার নারীরা ভারতের স্বাধীনতা সংগ্রামে স্বর্ণাক্ষরে নাম লেখান।", presentationTip = "৮ নম্বরের প্রশ্নে প্রীতিলতা, কল্পনা, লীলা নাগ, শান্তি-সুনীতি ও বীণা দাস — প্রতিটি নাম ও সাল (১৯৩২) বোল্ড করে লিখবে।", keyTerms = listOf("প্রীতিলতা", "কল্পনা", "লীলা নাগ", "বীণা দাস", "১৯৩২"))
-        )
-
-        TopperSubjectTrack.GEOGRAPHY -> listOf(
+            TopperQuestion("ex_his_8m_1", TopperSectionType.SECTION_D_BROAD, 8, "বিংশ শতকে নারী ও ছাত্র আন্দোলন", "সশস্ত্র বিপ্লবী আন্দোলনে বাংলার নারী সমাজের (প্রীতিলতা, কল্পনা দত্ত, বীণা দাস ও লীলা নাগ) ভূমিকা মূল্যায়ন করো। (৮ নম্বর)", isTwisted = false, modelAnswer = "• ভূমিকা: বিশ শতকের বিপ্লবী ধারায় বাংলার নারীরা ঘর ছেড়ে সরাসরি সশস্ত্র সংগ্রামে ঝাঁপিয়ে পড়েন।\n• দীপালি সংঘ (১৯২৩): ঢাকায় লীলা নাগ নারীদের শরীরচর্চা ও বিপ্লবী মন্ত্রে দীক্ষিত করেন।\n• চট্টগ্রাম অভ্যুত্থান: সূর্য সেনের নেতৃত্বে প্রীতিলতা ওয়াদ্দেদার ইউরোপিয়ান ক্লাব আক্রমণে (১৯৩২) শহিদ হন এবং কল্পনা দত্ত ধরা পড়েন।\n• ব্যক্তিগত আক্রমণ: শান্তি ঘোষ ও সুনীতি চৌধুরী কুমিল্লায় ম্যাজিস্ট্রেট হত্যা করেন; বীণা দাস গভর্নর জ্যাকসনের ওপর গুলি চালান (১৯৩২)।\n• উপসংহার: আত্মত্যাগ ও সাহসিকতায় বাংলার নারীরা ভারতের স্বাধীনতা সংগ্রামে স্বর্ণাক্ষরে নাম লেখান।", presentationTip = "৮ নম্বরের প্রশ্নে প্রীতিলতা, কল্পনা, লীলা নাগ, শান্তি-সুনীতি ও বীণা দাস — প্রতিটি নাম ও সাল (১৯৩২) বোল্ড করে লিখবে।", keyTerms = listOf("প্রীতিলতা", "কল্পনা", "লীলা নাগ", "বীণা দাস", "১৯৩২")),
             TopperQuestion("ex_geo_3m_1", TopperSectionType.SECTION_C_SAQ_2M, 3, "বহির্জাত প্রক্রিয়া", "গিরিখাত ও ক্যানিয়নের মধ্যে ৩টি প্রধান পার্থক্য লেখো। (৩ নম্বর)", isTwisted = false, modelAnswer = "• ১. জলবায়ু: আর্দ্র অঞ্চলে গিরিখাত ও শুষ্ক/মরু অঞ্চলে ক্যানিয়ন সৃষ্টি হয়।\n• ২. আকৃতি: গিরিখাত গভীর ‘V’-আকৃতির; ক্যানিয়ন অত্যন্ত সংকীর্ণ ‘I’-আকৃতির।\n• ৩. উদাহরণ: সিন্ধু ও তিস্তার গিরিখাত; কলোরাডো নদীর গ্র্যান্ড ক্যানিয়ন।", presentationTip = "৩ নম্বরের পার্থক্যে ৩টি বিষয়ের সারি (জলবায়ু, আকৃতি, উদাহরণ) দিয়ে ছক আঁকবে।", keyTerms = listOf("আর্দ্র", "শুষ্ক", "v-আকৃতি", "i-আকৃতি", "গ্র্যান্ড ক্যানিয়ন")),
             TopperQuestion("ex_geo_3m_2", TopperSectionType.SECTION_C_SAQ_2M, 3, "বারিমণ্ডল", "মুখ্য জোয়ার ও গৌণ জোয়ারের উৎপত্তির কারণ তুলনা করো। (৩ নম্বর)", isTwisted = false, modelAnswer = "• মুখ্য জোয়ার: চাঁদের সরাসরি আকর্ষণ বল (Gravitational Pull) কেন্দ্রাতিগ বলের চেয়ে বেশি হওয়ায় চাঁদের সামনের অংশে জল ফুলে ওঠে।\n• গৌণ জোয়ার: পৃথিবীর ঠিক বিপরীত পাশে পৃথিবীর আবর্তনের ফলে সৃষ্ট কেন্দ্রাতিগ বল (Centrifugal Force) প্রবল হওয়ায় জল ফুলে ওঠে।", presentationTip = "ছোট বৃত্ত এঁকে চাঁদ, মুখ্য ও গৌণ জোয়ারের অবস্থান দেখালে ৩-এ ৩ নিশ্চিত।", keyTerms = listOf("আকর্ষণ", "কেন্দ্রাতিগ", "মুখ্য", "গৌণ")),
             TopperQuestion("ex_geo_5m_1", TopperSectionType.SECTION_D_BROAD, 5, "বায়ুমণ্ডল", "বিশ্ব উষ্ণায়নের (Global Warming) ৫টি প্রধান প্রভাব আলোচনা করো। (৫ নম্বর)", isTwisted = false, modelAnswer = "• ১. মেরু অঞ্চলের বরফ গলন ও সমুদ্র জলতল বৃদ্ধি (সুন্দরবনের দ্বীপ নিমজ্জন)।\n• ২. ভূপৃষ্ঠের গড় উষ্ণতা বৃদ্ধি ও তাপপ্রবাহ।\n• ৩. ঋতুচক্রের পরিবর্তন ও অনিয়মিত বৃষ্টিপাত।\n• ৪. সাইক্লোন ও বন্যার তীব্রতা বৃদ্ধি।\n• ৫. জীববৈচিত্র্য হ্রাস ও প্রবাল প্রাচীর ধ্বংস।", presentationTip = "৫টি বোল্ড পয়েন্টের সাথে সুন্দরবন ও আবহাওয়া পরিবর্তনের বাস্তব উদাহরণ দেবে।", keyTerms = listOf("বরফ", "জলতল", "সুন্দরবন", "ঋতুচক্র", "জীববৈচিত্র্য"))
@@ -548,14 +560,18 @@ object TopperTopicQuestionBank {
             TopperQuestion("ex_mth_5m_1", TopperSectionType.SECTION_D_BROAD, 5, "উপপাদ্য ৪৯ / পিথাগোরাস", "প্রমাণ করো: যেকোনো সমকোণী ত্রিভুজের সমকৌণিক বিন্দু থেকে অতিভুজের ওপর লম্ব অঙ্কন করলে এই লম্বের উভয় পার্শ্বস্থ ত্রিভুজদ্বয় পরস্পর সদৃশ এবং তারা প্রত্যেকে মূল ত্রিভুজের সঙ্গে সদৃশ। (৫ নম্বর)", isTwisted = false, modelAnswer = "• প্রদত্ত: ΔABC সমকোণী ত্রিভুজ, ∠A = 90° এবং AD ⊥ BC।\n• প্রামাণ্য: ΔDBA ~ ΔABC, ΔDAC ~ ΔABC ও ΔDBA ~ ΔDAC।\n• প্রমাণ: ∠ADB = ∠BAC = 90° এবং সাধারণ কোণ ∠B ⇒ ΔDBA ~ ΔABC। অনুরূপে ΔDAC ~ ΔABC। অতএব তারা পরস্পর সদৃশ।", presentationTip = "উপপাদ্যে প্রদত্ত-প্রামাণ্য-প্রমাণ ও পরিষ্কার সমকোণী ত্রিভুজের চিত্র ছাড়া নম্বর সম্পূর্ণ হয় না।", keyTerms = listOf("প্রদত্ত", "প্রামাণ্য", "সদৃশ", "90°"))
         )
 
-        TopperSubjectTrack.BENGALI -> listOf(
-            TopperQuestion("ex_bng_10m_1", TopperSectionType.SECTION_E_SPECIAL, 10, "প্রবন্ধ রচনা", "‘দৈনন্দিন জীবনে বিজ্ঞান’ অথবা ‘পরিবেশ রক্ষায় ছাত্রসমাজের ভূমিকা’ বিষয়ে একটি প্রবন্ধ রচনা করো (৪০০ শব্দ)। (১০ নম্বর)", isTwisted = false, modelAnswer = "• ভূমিকা → দৈনন্দিন ক্ষেত্র (যোগাযোগ, শিক্ষা, স্বাস্থ্য, কৃষি) → অপকারিতা ও সতর্কতা → ছাত্রসমাজের দায়িত্ব (সচেতনতা, বৃক্ষরোপণ, বর্জ্য নিয়ন্ত্রণ) → উপসংহার।", presentationTip = "১০ নম্বরের প্রবন্ধ রচনায় ৬টি বোল্ড উপশিরোনাম ও ৪০০ শব্দের পরিচ্ছন্ন উপস্থাপনা রাখবে।", keyTerms = listOf("ভূমিকা", "বিজ্ঞান", "ছাত্রসমাজ", "উপসংহার"))
+        TopperSubjectTrack.BENGALI_LITERATURE -> listOf(
+            TopperQuestion("ex_bng_lit_5m_1", TopperSectionType.SECTION_D_BROAD, 5, "পথের দাবী", "‘পথের দাবী’ রচনায় গিরীশ মহাপাত্রের ছদ্মবেশ, বাচনভঙ্গি ও পুলিশি তল্লাশির মধ্যে শরৎচন্দ্র যে শ্লেষ ও চরিত্রবৈশিষ্ট্য ফুটিয়ে তুলেছেন তা বিশ্লেষণ করো। (৫ নম্বর)", isTwisted = false, modelAnswer = "• ভূমিকা: শরৎচন্দ্র চট্টোপাধ্যায়ের ‘পথের দাবী’ উপন্যাসের গিরীশ মহাপাত্র প্রকৃতপক্ষে বিপ্লবী সব্যসাচীর ছদ্মবেশ।\n• অদ্ভুত সাজসজ্জা: ফিনফিনে কালো মখমলের পাঞ্জাবি, বাহারে চুল, বাঘ-আঁকা রুমাল ও গাঁজার কলকে দিয়ে সে পুলিশের চোখে ধুলো দেয়।\n• বুদ্ধিদীপ্ত রসবোধ: নিমাইবাবুর জেরায় কাশতে কাশতে নিরীহ গাঁজাখোর সেজে পুরো তল্লাশিকে হাস্যকর করে তোলে।", presentationTip = "গদ্যের ৫ নম্বরের উত্তরে লেখক ও রচনার নামসহ টেক্সটের খুঁটিনাটি উল্লেখ করবে।", keyTerms = listOf("সব্যসাচী", "গিরীশ", "নিমাইবাবু", "ছদ্মবেশ"))
         )
 
-        TopperSubjectTrack.ENGLISH -> listOf(
-            TopperQuestion("ex_eng_10m_1", TopperSectionType.SECTION_E_SPECIAL, 10, "Writing Skill — School Notice", "Write a School Notice (120 words) inviting entries for an 'Inter-School Quiz Competition' to be held in your school next month. (10 Marks)", isTwisted = false, modelAnswer = "[Box]\nABC HIGH SCHOOL\nNOTICE\nDate: 10th August, 2026\nSub: Inter-School Quiz Competition\nStudents of Classes IX & X are notified that an Inter-School Quiz Competition will be held on 12th September at 11 AM in the School Hall. Interested teams of 3 must register with the undersigned by 25th August.\nSd/- Cultural Secretary | Countersigned by HM.", presentationTip = "Include Date, Venue, Time, Eligibility, Last Date, Signature & Countersigned by Headmaster.", keyTerms = listOf("notice", "date", "hall", "countersigned"))
+        TopperSubjectTrack.ENGLISH_SEEN -> listOf(
+            TopperQuestion("ex_eng_seen_2m_1", TopperSectionType.SECTION_C_SAQ_2M, 2, "Our Runaway Kite", "How did the kite-mending incident unexpectedly reunite Uncle Philip's separated family? (2 Marks)", isTwisted = false, modelAnswer = "The runaway kite patched with an old letter written by Aunt Esther carried the names of Philip, Claude, and Philippa. When Aunt Esther found the kite perched on a tree on the mainland, she recognized her own letter and wrote back to Big Half Moon.", presentationTip = "Write 2–3 crisp past-tense sentences quoting key names ('Aunt Esther', 'patched letter').", keyTerms = listOf("aunt esther", "letter", "big half moon"))
         )
 
-        else -> emptyList()
+        else -> WbbseCategoryQuestionEngine.buildTopperQuestions(
+            category = track.examCategory,
+            filter = TopperInlineQuestionFilter.LAQ,
+            count = 15
+        )
     }
 }

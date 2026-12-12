@@ -595,6 +595,7 @@ private fun TopperInlineGenerateDialog(
     var selectedFilter by remember { mutableStateOf(TopperInlineQuestionFilter.MIXED) }
     var selectedCount by remember { mutableStateOf(30) }
     val countOptions = listOf(
+        10 to "১০টি",
         20 to "২০টি",
         30 to "৩০টি",
         40 to "৪০টি",

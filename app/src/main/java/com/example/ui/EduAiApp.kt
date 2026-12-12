@@ -489,6 +489,7 @@ fun EduAiApp(
                     RapidFireScreen(
                         state = rapidFireState,
                         onSelectSubject = viewModel::selectRapidFireSubject,
+                        onSelectCategory = viewModel::selectRapidFireCategory,
                         onSelectQuestionType = viewModel::selectRapidFireQuestionType,
                         onSelectQuestionCount = viewModel::selectRapidFireQuestionCount,
                         onSelectTimerMode = viewModel::selectRapidFireTimerMode,
@@ -600,24 +601,32 @@ fun EduAiApp(
                         inferenceMode = uiState.inferenceMode,
                         speakingMessageId = uiState.ttsState.speakingMessageId,
                         voiceInjectedText = voiceInjectedText,
-                        onSelectSubject = viewModel::selectBrahmastramSubject,
+                        onSelectTrack = viewModel::selectBrahmastramTrack,
+                        onSwitchStep = viewModel::switchBrahmastramStep,
                         onRegenerateNotes = viewModel::regenerateBrahmastramNotes,
+                        onGenerateCustomSet = viewModel::generateCustomBrahmastramSet,
                         onToggleNoteCompleted = viewModel::toggleBrahmastramNoteCompleted,
                         onToggleSpeak = viewModel::toggleSpeakMessage,
                         onExportNotesPdf = { name, title, body ->
-                            viewModel.requestPdfExport(name, title, "ব্রহ্মাস্ত্রম নোটস • WBBSE", body)
+                            viewModel.requestPdfExport(name, title, "ব্রহ্মাস্ত্র নোটস • WBBSE", body)
                         },
                         onStartTimedExam = viewModel::startBrahmastramExam,
                         onSelectMcqOption = viewModel::selectBrahmastramMcqOption,
                         onUpdateTypedAnswer = viewModel::updateBrahmastramTypedAnswer,
+                        onAttachPhoto = viewModel::attachBrahmastramPhoto,
+                        onRemovePhoto = viewModel::removeBrahmastramPhoto,
                         onSubmitExam = viewModel::submitBrahmastramExam,
                         onBackToNotes = viewModel::returnToBrahmastramNotes,
+                        onOpenExamVault = {
+                            viewModel.closeBrahmastram()
+                            viewModel.openExamVault()
+                        },
                         onSendChatMessage = { msg ->
                             viewModel.sendSectionChatMessage(
                                 section = ChatSection.BRAHMASTRAM,
                                 rawText = msg,
                                 subject = brahmastramState.selectedSubject,
-                                sectionContextHint = "Brahmastram Sure-Shot Suggestions (${brahmastramState.selectedSubject.bengaliName})"
+                                sectionContextHint = "Brahmastram Sure-Shot Suggestions (${brahmastramState.selectedTrack.pillLabelBn})"
                             )
                         },
                         onAttachChatPhoto = { uri -> viewModel.attachSectionChatPhoto(ChatSection.BRAHMASTRAM, uri) },
@@ -848,6 +857,7 @@ fun EduAiApp(
                         onlineAiConfig = onlineAiConfig,
                         onBack = viewModel::onlineExamStudioBack,
                         onSelectSubject = viewModel::selectOnlineExamSubject,
+                        onSelectCategory = viewModel::selectOnlineExamCategory,
                         onSelectFullSyllabus = viewModel::selectOnlineExamFullSyllabus,
                         onToggleChapter = viewModel::toggleOnlineExamChapter,
                         onSelectQuestionType = viewModel::selectOnlineExamType,
@@ -947,7 +957,11 @@ fun EduAiApp(
                         onBack = viewModel::closeExamVault,
                         onRelaunchExam = { record ->
                             viewModel.closeExamVault()
-                            scope.launch { snackbarHostState.showSnackbar("পরীক্ষা পুনরায় শুরু করার জন্য প্রশ্ন সেট প্রস্তুত: ${record.examTitle}") }
+                            if (record.sourceChannel.contains("ব্রহ্মাস্ত্র")) {
+                                viewModel.relaunchBrahmastramFromVault(record)
+                            } else {
+                                scope.launch { snackbarHostState.showSnackbar("পরীক্ষা পুনরায় শুরু করার জন্য প্রশ্ন সেট প্রস্তুত: ${record.examTitle}") }
+                            }
                         },
                         modifier = Modifier
                             .fillMaxSize()
@@ -1346,7 +1360,11 @@ private fun ActiveScreenHost(
             onExportPdf = viewModel::requestPdfExport,
             onToggleBookmark = viewModel::toggleBookmark,
             onAddCustomNote = viewModel::addCustomNote,
-            onDeleteCustomNote = viewModel::deleteCustomNote
+            onDeleteCustomNote = viewModel::deleteCustomNote,
+            onOpenOnlineExamCategory = viewModel::openOnlineExamForCategory,
+            onOpenBrahmastramCategory = viewModel::openBrahmastramForCategory,
+            onOpenTopperCategory = viewModel::openTopperForCategory,
+            onOpenRapidFireCategory = viewModel::openRapidFireCategory
         )
 
         AppTab.EXAMS -> ExamScreen(

@@ -11,6 +11,7 @@ import com.example.model.OnlineExamQuestion
 import com.example.model.OnlineExamQuestionEvaluation
 import com.example.model.OnlineExamQuestionType
 import com.example.model.OnlineExamResultReport
+import com.example.model.WbbseExamCategory
 import com.example.model.WbbseMarkDistribution
 import com.example.model.WbbseSubject
 import kotlinx.coroutines.CancellationException
@@ -148,6 +149,7 @@ class OnlineExamStudioService(
 
     suspend fun generateUniqueExamPaper(
         subject: WbbseSubject,
+        category: WbbseExamCategory? = null,
         chapters: List<String>,
         isFullSyllabus: Boolean,
         questionType: OnlineExamQuestionType,
@@ -169,7 +171,7 @@ class OnlineExamStudioService(
             val sessionSeed = "${System.currentTimeMillis()}-${Random.nextInt(100_000, 999_999)}"
             val recentStems = OnlineExamHistoryStore.getRecentStems(appContext, subject, chapters)
             val chapterScopeText = if (isFullSyllabus || chapters.isEmpty()) {
-                "Full WBBSE Class 10 Syllabus (${chapters.take(10).joinToString(", ")})"
+                category?.focusHintBn ?: "Full WBBSE Class 10 Syllabus (${chapters.take(10).joinToString(", ")})"
             } else {
                 chapters.joinToString(", ")
             }
@@ -199,6 +201,7 @@ class OnlineExamStudioService(
                             )
                             val generated = generateSingleBatch(
                                 subject = subject,
+                                category = category,
                                 chapterScopeText = batchFocusChapters.ifBlank { chapterScopeText },
                                 questionType = questionType,
                                 count = chunkCount,
@@ -245,6 +248,7 @@ class OnlineExamStudioService(
                 val topUp = runCatching {
                     generateSingleBatch(
                         subject = subject,
+                        category = category,
                         chapterScopeText = chapterScopeText,
                         questionType = questionType,
                         count = deficit,
@@ -300,6 +304,7 @@ class OnlineExamStudioService(
 
     private suspend fun generateSingleBatch(
         subject: WbbseSubject,
+        category: WbbseExamCategory? = null,
         chapterScopeText: String,
         questionType: OnlineExamQuestionType,
         count: Int,
@@ -321,8 +326,12 @@ class OnlineExamStudioService(
             "Write questions, options, explanations, and model answers in pure, natural WBBSE Class 10 Bengali (use clean Unicode symbols ², ³, ₂, ₄, ×, ÷, √, π, Δ instead of LaTeX)."
         }
 
-        val typeSpec = WbbseMarkDistribution.getSpec(subject, questionType)
-        val distributionRule = WbbseMarkDistribution.buildSubjectDistributionRule(subject)
+        val typeSpec = category?.let { WbbseMarkDistribution.getSpec(it, questionType) }
+            ?: WbbseMarkDistribution.getSpec(subject, questionType)
+        val distributionRule = category?.let { WbbseMarkDistribution.buildCategoryDistributionRule(it) }
+            ?: WbbseMarkDistribution.buildSubjectDistributionRule(subject)
+        val subjectLabel = category?.let { "${it.titleBn} (${it.englishName})" }
+            ?: "${subject.bengaliName} (${subject.englishName})"
 
         val schemaDescription = when (questionType) {
             OnlineExamQuestionType.MCQ -> """
@@ -391,12 +400,12 @@ class OnlineExamStudioService(
 
             Exam Blueprint:
             - Board: West Bengal Board of Secondary Education (WBBSE Madhyamik Class 10)
-            - Subject: ${subject.bengaliName} (${subject.englishName})
+            - Exam Category & Scope: $subjectLabel
             - Chapters Scope: $chapterScopeText
             - Question Type: ${typeSpec.labelBn} (${typeSpec.marksBadgeBn})
-            - MANDATORY SUBJECT MARK RULE: $distributionRule
+            - MANDATORY MARK & SCOPE RULE: $distributionRule
             - STRICT QUESTION TYPE RULE: ${typeSpec.aiGenerationRule}
-            - Allowed numeric values for "marks" in JSON: ${typeSpec.allowedMarks.joinToString(", ")} (NEVER output wrong board marks like 5 for History LAQ or 5 for Physical Science LAQ).
+            - Allowed numeric values for "marks" in JSON: ${typeSpec.allowedMarks.joinToString(", ")}
             - Exact Number of Questions in THIS batch: $count
             - $languageRule
             - Every single question inside this batch MUST cover a distinct concept/sub-topic with zero duplication.
@@ -421,12 +430,13 @@ class OnlineExamStudioService(
             )
         }
 
-        return parseGeneratedQuestions(rawJson, subject, questionType, chapterScopeText)
+        return parseGeneratedQuestions(rawJson, subject, category, questionType, chapterScopeText)
     }
 
     private fun parseGeneratedQuestions(
         rawJson: String,
         subject: WbbseSubject,
+        category: WbbseExamCategory?,
         questionType: OnlineExamQuestionType,
         fallbackChapter: String
     ): List<OnlineExamQuestion> {
@@ -440,9 +450,11 @@ class OnlineExamStudioService(
             if (qText.length < 6) continue
 
             val chapter = item.optString("chapter").trim().ifBlank { fallbackChapter.take(40) }
-            val typeSpec = WbbseMarkDistribution.getSpec(subject, questionType)
+            val typeSpec = category?.let { WbbseMarkDistribution.getSpec(it, questionType) }
+                ?: WbbseMarkDistribution.getSpec(subject, questionType)
             val rawMarks = item.optInt("marks", typeSpec.defaultMarks).coerceIn(1, 10)
-            val marks = WbbseMarkDistribution.enforceMarks(rawMarks, subject, questionType, qText)
+            val marks = category?.let { WbbseMarkDistribution.enforceMarks(rawMarks, it, questionType, qText) }
+                ?: WbbseMarkDistribution.enforceMarks(rawMarks, subject, questionType, qText)
 
             if (questionType == OnlineExamQuestionType.MCQ) {
                 val optsArr = item.optJSONArray("options") ?: continue
@@ -536,6 +548,7 @@ class OnlineExamStudioService(
     suspend fun evaluateExamSubmission(
         sessionId: String,
         subject: WbbseSubject,
+        category: WbbseExamCategory? = null,
         questionType: OnlineExamQuestionType,
         chaptersLabelBn: String,
         questions: List<OnlineExamQuestion>,
@@ -550,6 +563,7 @@ class OnlineExamStudioService(
                     gradeMcqPaperLocally(
                         sessionId = sessionId,
                         subject = subject,
+                        category = category,
                         chaptersLabelBn = chaptersLabelBn,
                         questions = questions,
                         mcqAnswers = mcqAnswers
@@ -603,6 +617,7 @@ class OnlineExamStudioService(
                 }
                 val batchEval = evaluateSubjectiveChunkOnline(
                     subject = subject,
+                    category = category,
                     chunk = chunk,
                     promptBody = descriptions,
                     images = bitmaps
@@ -626,6 +641,7 @@ class OnlineExamStudioService(
                 }
                 val batchEval = evaluateSubjectiveChunkOnline(
                     subject = subject,
+                    category = category,
                     chunk = chunk,
                     promptBody = descriptions,
                     images = emptyList()
@@ -657,6 +673,7 @@ class OnlineExamStudioService(
                 OnlineExamResultReport(
                     sessionId = sessionId,
                     subject = subject,
+                    category = category,
                     questionType = questionType,
                     chaptersLabelBn = chaptersLabelBn,
                     totalObtained = ((totalObtained * 2f).roundToInt() / 2f),
@@ -666,7 +683,7 @@ class OnlineExamStudioService(
                     wrongCount = wrongCount,
                     xpAwarded = xp,
                     providerBadge = MultiProviderOnlineAiClient.activeProviderBadge(),
-                    overallVerdictBn = buildOverallVerdict(accuracy, subject, questionType),
+                    overallVerdictBn = buildOverallVerdict(accuracy, subject, category, questionType),
                     questionResults = orderedResults,
                     savedToResultsAndMistakeBook = true
                 )
@@ -687,18 +704,22 @@ class OnlineExamStudioService(
 
     private suspend fun evaluateSubjectiveChunkOnline(
         subject: WbbseSubject,
+        category: WbbseExamCategory?,
         chunk: List<OnlineExamQuestion>,
         promptBody: String,
         images: List<Bitmap>
     ): List<OnlineExamQuestionEvaluation> {
-        val subjectRule = WbbseMarkDistribution.buildSubjectDistributionRule(subject)
+        val subjectRule = category?.let { WbbseMarkDistribution.buildCategoryDistributionRule(it) }
+            ?: WbbseMarkDistribution.buildSubjectDistributionRule(subject)
+        val scopeLabel = category?.let { "${it.titleBn} (${it.englishName})" }
+            ?: "${subject.bengaliName} (${subject.englishName})"
         val prompt = """
             You are a strict, encouraging WBBSE (West Bengal Board of Secondary Education, Madhyamik Class 10) Board Examiner.
             Grade each student answer below strictly out of its exact Max Marks shown per question (0.5 mark increments, from 0.0 to Max Marks).
-            MANDATORY WBBSE SUBJECT MARKING RULE: $subjectRule
+            MANDATORY WBBSE MARKING RULE: $subjectRule
             ${if (images.isNotEmpty()) "Carefully read the attached handwritten answer sheet image(s) for the corresponding question IDs." else ""}
 
-            Subject: ${subject.bengaliName} (${subject.englishName})
+            Category/Subject: $scopeLabel
             Questions & Student Submissions:
             $promptBody
 
@@ -707,7 +728,7 @@ class OnlineExamStudioService(
               "evaluations": [
                 {
                   "questionId": "exact questionId from above",
-                  "obtainedMarks": 0.0 to Max Marks (e.g., out of 8 for History LAQ, 3 for Physical Science LAQ, 10 for English Writing),
+                  "obtainedMarks": 0.0 to Max Marks (e.g., 8 for History LAQ, 3 for Physical Science LAQ, 4 for Siraj/Bonganubad, 8 for Vocab, 10 for Writing/Essay),
                   "mistakeSummaryBn": "Exact mistakes, missing keywords, spelling/unit/formula/diagram gaps in Bengali (or 'কোনো বড় ভুল নেই' if full marks)",
                   "modelAnswerBn": "Concise board-ready full-marks model answer matching that question's exact WBBSE Max Marks",
                   "feedbackBn": "1-2 line constructive Bengali feedback for Madhyamik full marks"
@@ -779,6 +800,7 @@ class OnlineExamStudioService(
     private fun gradeMcqPaperLocally(
         sessionId: String,
         subject: WbbseSubject,
+        category: WbbseExamCategory?,
         chaptersLabelBn: String,
         questions: List<OnlineExamQuestion>,
         mcqAnswers: Map<String, Int>
@@ -813,6 +835,7 @@ class OnlineExamStudioService(
         return OnlineExamResultReport(
             sessionId = sessionId,
             subject = subject,
+            category = category,
             questionType = OnlineExamQuestionType.MCQ,
             chaptersLabelBn = chaptersLabelBn,
             totalObtained = correctCount.toFloat(),
@@ -822,16 +845,23 @@ class OnlineExamStudioService(
             wrongCount = total - correctCount,
             xpAwarded = xp,
             providerBadge = MultiProviderOnlineAiClient.activeProviderBadge(),
-            overallVerdictBn = buildOverallVerdict(accuracy, subject, OnlineExamQuestionType.MCQ),
+            overallVerdictBn = buildOverallVerdict(accuracy, subject, category, OnlineExamQuestionType.MCQ),
             questionResults = results,
             savedToResultsAndMistakeBook = true
         )
     }
 
-    private fun buildOverallVerdict(accuracy: Int, subject: WbbseSubject, type: OnlineExamQuestionType): String {
-        val spec = WbbseMarkDistribution.getSpec(subject, type)
+    private fun buildOverallVerdict(
+        accuracy: Int,
+        subject: WbbseSubject,
+        category: WbbseExamCategory?,
+        type: OnlineExamQuestionType
+    ): String {
+        val spec = category?.let { WbbseMarkDistribution.getSpec(it, type) }
+            ?: WbbseMarkDistribution.getSpec(subject, type)
+        val titlePrefix = category?.shortPillBn ?: subject.bengaliName
         return when {
-            accuracy >= 90 -> "🏆 অসাধারণ! ${spec.labelBn} (${spec.marksBadgeBn}) পরীক্ষায় তুমি মাধ্যমিক টপার মানের পারফরম্যান্স দেখিয়েছ!"
+            accuracy >= 90 -> "🏆 অসাধারণ! $titlePrefix — ${spec.labelBn} (${spec.marksBadgeBn}) পরীক্ষায় তুমি মাধ্যমিক টপার মানের পারফরম্যান্স দেখিয়েছ!"
             accuracy >= 75 -> "🌟 দারুণ প্রস্তুতি! আর কয়েকটি ভুল শুধরে নিলেই বোর্ডে ৯৫%+ নিশ্চিত।"
             accuracy >= 55 -> "📘 ভালো চেষ্টা! ভুল প্রশ্নগুলো 'ভুলের খাতা' থেকে রিভিশন করলে নম্বর দ্রুত বাড়বে।"
             else -> "🔁 হতাশ হয়ো না! নিচের মডেল উত্তর ও ভুলের ব্যাখ্যা পড়ে নতুন আরেকটি সেটে পরীক্ষা দাও।"

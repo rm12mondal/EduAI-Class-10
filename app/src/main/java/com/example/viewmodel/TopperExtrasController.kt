@@ -1,6 +1,7 @@
 package com.example.viewmodel
 
 import android.content.Context
+import com.example.data.ai.OnlineApiKeyStore
 import com.example.data.exam.ExamVaultManager
 import com.example.data.exam.ShortMasterLocalBank
 import com.example.data.exam.WbbseExamBank
@@ -11,6 +12,7 @@ import com.example.data.local.MasterDataEntity
 import com.example.data.local.StudyRepository
 import com.example.data.local.StudyStreakEntity
 import com.example.data.local.TopperMistakeEntity
+import com.example.data.master.WbbseCategoryQuestionEngine
 import com.example.data.planner.DailyPlannerService
 import com.example.data.speech.EduTtsManager
 import com.example.data.topper.TopperQuestionBank
@@ -23,6 +25,7 @@ import com.example.model.InferenceMode
 import com.example.model.MapBoardDomain
 import com.example.model.MapBoardUiState
 import com.example.model.MapPointingLocation
+import com.example.model.OnlineExamQuestionType
 import com.example.model.RapidFireAnswerRecord
 import com.example.model.RapidFireQuestion
 import com.example.model.RapidFireQuestionType
@@ -36,6 +39,7 @@ import com.example.model.SmartLearningMessage
 import com.example.model.TopperSectionType
 import com.example.model.TopperSubjectTrack
 import com.example.model.TtsVoiceSettings
+import com.example.model.WbbseExamCategory
 import com.example.model.WbbseSubject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -244,11 +248,12 @@ class TopperExtrasController(
 
     // ==================== 3. Rapid Fire MCQ & SAQ Speed Booster ====================
 
-    fun openRapidFire(subject: WbbseSubject? = null) {
+    fun openRapidFire(subject: WbbseSubject? = null, category: WbbseExamCategory? = null) {
         stopRapidFireTimer()
         _rapidFireState.value = RapidFireUiState(
             isOpen = true,
-            selectedSubject = subject,
+            selectedSubject = category?.linkedSubject ?: subject,
+            selectedCategory = category ?: subject?.let { WbbseExamCategory.defaultForSubject(it) },
             questionType = RapidFireQuestionType.MCQ,
             questionCountTarget = 20,
             timerMode = RapidFireTimerMode.PER_QUESTION_30S
@@ -257,20 +262,22 @@ class TopperExtrasController(
 
     fun closeRapidFire() {
         stopRapidFireTimer()
-        _rapidFireState.update { it.copy(isOpen = false, isRunning = false) }
+        _rapidFireState.update { it.copy(isOpen = false, isRunning = false, isGenerating = false) }
     }
 
     fun updateRapidFireSetup(
         subject: WbbseSubject? = _rapidFireState.value.selectedSubject,
+        category: WbbseExamCategory? = _rapidFireState.value.selectedCategory,
         questionType: RapidFireQuestionType = _rapidFireState.value.questionType,
         questionCount: Int = _rapidFireState.value.questionCountTarget,
         timerMode: RapidFireTimerMode = _rapidFireState.value.timerMode
     ) {
         _rapidFireState.update {
             it.copy(
-                selectedSubject = subject,
+                selectedSubject = category?.linkedSubject ?: subject,
+                selectedCategory = category,
                 questionType = questionType,
-                questionCountTarget = questionCount.coerceIn(10, 30),
+                questionCountTarget = questionCount.coerceIn(10, 60),
                 timerMode = timerMode,
                 result = null
             )
@@ -279,42 +286,137 @@ class TopperExtrasController(
 
     fun startRapidFire(masterNotes: List<MasterDataEntity>) {
         val cfg = _rapidFireState.value
-        val questions = buildOfflineRapidFirePool(
-            subject = cfg.selectedSubject,
-            questionType = cfg.questionType,
-            count = cfg.questionCountTarget,
-            masterNotes = masterNotes
-        )
-        if (questions.isEmpty()) return
-
-        val initialSec = when (cfg.timerMode) {
-            RapidFireTimerMode.PER_QUESTION_30S -> 30
-            RapidFireTimerMode.TOTAL_15_MIN -> 15 * 60
-        }
-        val ggufHint = if (ggufModelManager.state.value.status == GgufModelStatus.READY_LOADED) {
-            "⚡ লোকাল Llama .gguf + যাচাইকৃত WBBSE প্রশ্নব্যাংক সক্রিয় (১০০% অফলাইন)"
-        } else {
-            "⚡ ১০০% অফলাইন WBBSE প্রশ্নব্যাংক সক্রিয়"
-        }
+        if (cfg.isGenerating) return
+        stopRapidFireTimer()
 
         _rapidFireState.update {
-            it.copy(
-                isRunning = true,
-                questions = questions,
-                currentIndex = 0,
-                secondsRemaining = initialSec,
-                totalElapsedSec = 0,
-                currentQuestionElapsedSec = 0,
-                selectedOptionForCurrent = null,
-                currentSaqInput = "",
-                showFeedbackForCurrent = false,
-                currentStreakCombo = 0,
-                answeredRecords = emptyList(),
-                result = null,
-                ggufTipNote = ggufHint
-            )
+            it.copy(isGenerating = true, result = null)
         }
-        startRapidFireTimer()
+
+        scope.launch {
+            val count = cfg.questionCountTarget.coerceIn(10, 60)
+            val category = cfg.selectedCategory
+            val questions = mutableListOf<RapidFireQuestion>()
+            val seen = mutableSetOf<String>()
+
+            fun addUnique(q: RapidFireQuestion) {
+                val key = q.questionText.trim().lowercase()
+                if (key.length >= 4 && seen.add(key)) {
+                    questions.add(q)
+                }
+            }
+
+            // 1. Optional Online AI fresh pool when Online mode & API Key active
+            val onlineActive = getCurrentInferenceMode() == InferenceMode.ONLINE && OnlineApiKeyStore.hasActiveApiKey()
+            if (onlineActive && category != null) {
+                val onlineQs = runCatching {
+                    when (cfg.questionType) {
+                        RapidFireQuestionType.MCQ -> WbbseCategoryQuestionEngine.generateOnlineCategoryQuestions(
+                            appContext = appContext,
+                            category = category,
+                            questionType = OnlineExamQuestionType.MCQ,
+                            count = count
+                        )
+                        RapidFireQuestionType.SAQ -> WbbseCategoryQuestionEngine.generateOnlineCategoryQuestions(
+                            appContext = appContext,
+                            category = category,
+                            questionType = OnlineExamQuestionType.SAQ,
+                            count = count
+                        )
+                        RapidFireQuestionType.MIXED -> {
+                            val half = (count / 2).coerceAtLeast(10)
+                            val m = WbbseCategoryQuestionEngine.generateOnlineCategoryQuestions(
+                                appContext = appContext,
+                                category = category,
+                                questionType = OnlineExamQuestionType.MCQ,
+                                count = half
+                            )
+                            val s = WbbseCategoryQuestionEngine.generateOnlineCategoryQuestions(
+                                appContext = appContext,
+                                category = category,
+                                questionType = OnlineExamQuestionType.SAQ,
+                                count = (count - m.size).coerceAtLeast(10)
+                            )
+                            (m + s).shuffled()
+                        }
+                    }
+                }.getOrElse { emptyList() }
+
+                onlineQs.forEach { oq ->
+                    addUnique(
+                        RapidFireQuestion(
+                            id = "rf_ai_${oq.id}",
+                            subject = category.linkedSubject,
+                            chapterLabel = "${category.shortPillBn} • ${oq.chapterName}",
+                            questionText = oq.questionText,
+                            options = oq.options,
+                            correctIndex = oq.correctOptionIndex.coerceIn(0, 3),
+                            explanation = oq.explanationBn.ifBlank { oq.modelAnswerBn },
+                            isSaq = oq.options.size < 4,
+                            marks = oq.marks.coerceIn(1, 2),
+                            modelAnswer = oq.modelAnswerBn,
+                            keyTerms = oq.keyTerms
+                        )
+                    )
+                }
+            }
+
+            // 2. Unified 16-category curated & expanded bank
+            if (questions.size < count) {
+                WbbseCategoryQuestionEngine.buildRapidFireQuestions(
+                    category = category,
+                    questionType = cfg.questionType,
+                    count = count,
+                    masterNotes = masterNotes
+                ).forEach(::addUnique)
+            }
+
+            // 3. Fallback deep subject pool if needed
+            if (questions.size < count) {
+                buildOfflineRapidFirePool(
+                    subject = category?.linkedSubject ?: cfg.selectedSubject,
+                    questionType = cfg.questionType,
+                    count = count - questions.size + 6,
+                    masterNotes = masterNotes
+                ).forEach(::addUnique)
+            }
+
+            val finalQuestions = questions.take(count)
+            if (finalQuestions.isEmpty()) {
+                _rapidFireState.update { it.copy(isGenerating = false) }
+                return@launch
+            }
+
+            val initialSec = when (cfg.timerMode) {
+                RapidFireTimerMode.PER_QUESTION_30S -> 30
+                RapidFireTimerMode.TOTAL_15_MIN -> 15 * 60
+            }
+            val ggufHint = when {
+                onlineActive && category != null -> "🌐 অনলাইন AI + যাচাইকৃত WBBSE প্রশ্নব্যাংক (${category.shortPillBn})"
+                ggufModelManager.state.value.status == GgufModelStatus.READY_LOADED -> "⚡ লোকাল Llama .gguf + যাচাইকৃত WBBSE প্রশ্নব্যাংক সক্রিয় (১০০% অফলাইন)"
+                else -> "⚡ ১০০% অফলাইন WBBSE প্রশ্নব্যাংক সক্রিয়"
+            }
+
+            _rapidFireState.update {
+                it.copy(
+                    isGenerating = false,
+                    isRunning = true,
+                    questions = finalQuestions,
+                    currentIndex = 0,
+                    secondsRemaining = initialSec,
+                    totalElapsedSec = 0,
+                    currentQuestionElapsedSec = 0,
+                    selectedOptionForCurrent = null,
+                    currentSaqInput = "",
+                    showFeedbackForCurrent = false,
+                    currentStreakCombo = 0,
+                    answeredRecords = emptyList(),
+                    result = null,
+                    ggufTipNote = ggufHint
+                )
+            }
+            startRapidFireTimer()
+        }
     }
 
     fun answerRapidFireOption(optionIndex: Int) {
@@ -543,6 +645,7 @@ class TopperExtrasController(
         val wrongRecords = records.filter { !it.isCorrect }
         val result = RapidFireResult(
             subject = state.selectedSubject,
+            category = state.selectedCategory,
             questionType = state.questionType,
             totalQuestions = records.size,
             correctCount = correct,
@@ -561,8 +664,12 @@ class TopperExtrasController(
         }
 
         scope.launch {
-            val subjectForAttempt = state.selectedSubject ?: WbbseSubject.PHYSICAL_SCIENCE
-            val titleSubject = state.selectedSubject?.bengaliName ?: "সকল ৭ বিষয়"
+            val subjectForAttempt = state.selectedCategory?.linkedSubject
+                ?: state.selectedSubject
+                ?: WbbseSubject.PHYSICAL_SCIENCE
+            val titleSubject = state.selectedCategory?.titleBn
+                ?: state.selectedSubject?.bengaliName
+                ?: "সকল ১৬টি বিভাগ মিক্স"
             studyRepository.saveExamAttempt(
                 ExamAttemptEntity(
                     subjectId = subjectForAttempt.id,
@@ -1115,15 +1222,8 @@ class TopperExtrasController(
         autoAdvanceDelayJob?.cancel()
     }
 
-    private fun mapSubjectToTopperTrack(subject: WbbseSubject): TopperSubjectTrack = when (subject) {
-        WbbseSubject.BENGALI -> TopperSubjectTrack.BENGALI
-        WbbseSubject.ENGLISH -> TopperSubjectTrack.ENGLISH
-        WbbseSubject.MATHEMATICS -> TopperSubjectTrack.MATHEMATICS
-        WbbseSubject.PHYSICAL_SCIENCE -> TopperSubjectTrack.PHYSICAL_SCIENCE
-        WbbseSubject.LIFE_SCIENCE -> TopperSubjectTrack.LIFE_SCIENCE
-        WbbseSubject.HISTORY -> TopperSubjectTrack.HISTORY
-        WbbseSubject.GEOGRAPHY -> TopperSubjectTrack.GEOGRAPHY
-    }
+    private fun mapSubjectToTopperTrack(subject: WbbseSubject): TopperSubjectTrack =
+        TopperSubjectTrack.fromSubject(subject)
 
     private fun formatDate(date: Date): String =
         SimpleDateFormat("yyyy-MM-dd", Locale.US).format(date)

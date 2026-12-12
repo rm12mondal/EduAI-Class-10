@@ -374,13 +374,6 @@ class TenYearsExamController(
         _state.update { it.copy(errorMessage = null) }
     }
 
-    private fun mapSubjectToTopperTrack(subject: WbbseSubject): TopperSubjectTrack = when (subject) {
-        WbbseSubject.BENGALI -> TopperSubjectTrack.BENGALI
-        WbbseSubject.ENGLISH -> TopperSubjectTrack.ENGLISH
-        WbbseSubject.MATHEMATICS -> TopperSubjectTrack.MATHEMATICS
-        WbbseSubject.PHYSICAL_SCIENCE -> TopperSubjectTrack.PHYSICAL_SCIENCE
-        WbbseSubject.LIFE_SCIENCE -> TopperSubjectTrack.LIFE_SCIENCE
-        WbbseSubject.HISTORY -> TopperSubjectTrack.HISTORY
-        WbbseSubject.GEOGRAPHY -> TopperSubjectTrack.GEOGRAPHY
-    }
+    private fun mapSubjectToTopperTrack(subject: WbbseSubject): TopperSubjectTrack =
+        TopperSubjectTrack.fromSubject(subject)
 }

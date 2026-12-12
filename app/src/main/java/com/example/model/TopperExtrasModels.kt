@@ -111,6 +111,7 @@ data class RapidFireAnswerRecord(
 
 data class RapidFireResult(
     val subject: WbbseSubject?, // null = All 7 subjects mix
+    val category: WbbseExamCategory? = null,
     val questionType: RapidFireQuestionType = RapidFireQuestionType.MCQ,
     val totalQuestions: Int,
     val correctCount: Int,
@@ -126,10 +127,12 @@ data class RapidFireResult(
 
 data class RapidFireUiState(
     val isOpen: Boolean = false,
-    val selectedSubject: WbbseSubject? = null, // null = All 7 subjects
+    val selectedSubject: WbbseSubject? = null, // null = All 7 subjects / 16 categories
+    val selectedCategory: WbbseExamCategory? = null,
     val questionType: RapidFireQuestionType = RapidFireQuestionType.MCQ,
-    val questionCountTarget: Int = 20, // 20 or 30
+    val questionCountTarget: Int = 20, // 10..60
     val timerMode: RapidFireTimerMode = RapidFireTimerMode.PER_QUESTION_30S,
+    val isGenerating: Boolean = false,
     val isRunning: Boolean = false,
     val questions: List<RapidFireQuestion> = emptyList(),
     val currentIndex: Int = 0,

@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.net.Uri
 import com.example.data.ai.MultiProviderOnlineAiClient
 import com.example.data.backup.StudyProgressBackupManager
+import com.example.data.exam.ExamVaultManager
 import com.example.data.exam.WbbseExamBank
 import com.example.data.gguf.GgufModelManager
 import com.example.data.local.BrahmastramProgressEntity
@@ -14,6 +15,7 @@ import com.example.data.local.SpacedRevisionEntity
 import com.example.data.local.StudyRepository
 import com.example.data.local.TopperMistakeEntity
 import com.example.data.master.BrahmastramService
+import com.example.data.master.BrahmastramTrackBank
 import com.example.data.master.LanguageMasteryBank
 import com.example.data.master.StrictWbbsePrecisionEngine
 import com.example.data.master.TopperAiCoachService
@@ -23,10 +25,15 @@ import com.example.data.pdf.SavedPdfItem
 import com.example.data.speech.EduTtsManager
 import com.example.model.AiVivaUiState
 import com.example.model.BoardExaminerUiState
+import com.example.model.BrahmastramExamQuestion
+import com.example.model.BrahmastramGenerateType
 import com.example.model.BrahmastramStep
+import com.example.model.BrahmastramTrack
 import com.example.model.BrahmastramUiState
 import com.example.model.ConfusionCleanerUiState
 import com.example.model.DiagramLabUiState
+import com.example.model.ExamVaultQuestionItem
+import com.example.model.ExamVaultRecord
 import com.example.model.FeynmanUiState
 import com.example.model.InferenceMode
 import com.example.model.LanguageLabMode
@@ -317,15 +324,26 @@ class MasterUpgradeController(
     // ==================== 4. Brahmastram (3-Step Sure-Shot Mastery) ====================
 
     fun openBrahmastram(subject: WbbseSubject = WbbseSubject.PHYSICAL_SCIENCE) {
+        openBrahmastramTrack(BrahmastramTrack.fromSubject(subject))
+    }
+
+    fun openBrahmastramTrack(track: BrahmastramTrack) {
+        stopBrahmastramTimer()
         _brahmastramState.update {
             it.copy(
                 isOpen = true,
-                selectedSubject = subject,
+                selectedSubject = track.linkedSubject,
+                selectedTrack = track,
                 currentStep = BrahmastramStep.NOTES,
-                latestReport = null
+                examQuestions = emptyList(),
+                selectedOptions = emptyMap(),
+                typedAnswers = emptyMap(),
+                attachedPhotoPaths = emptyMap(),
+                latestReport = null,
+                isTimerRunning = false
             )
         }
-        generateBrahmastramNotes(subject)
+        generateBrahmastramNotes(track)
     }
 
     fun closeBrahmastram() {
@@ -335,23 +353,103 @@ class MasterUpgradeController(
     }
 
     fun selectBrahmastramSubject(subject: WbbseSubject) {
+        selectBrahmastramTrack(BrahmastramTrack.fromSubject(subject))
+    }
+
+    fun selectBrahmastramTrack(track: BrahmastramTrack) {
         stopBrahmastramTimer()
         _brahmastramState.update {
             it.copy(
-                selectedSubject = subject,
+                selectedSubject = track.linkedSubject,
+                selectedTrack = track,
                 currentStep = BrahmastramStep.NOTES,
-                latestReport = null
+                examQuestions = emptyList(),
+                selectedOptions = emptyMap(),
+                typedAnswers = emptyMap(),
+                attachedPhotoPaths = emptyMap(),
+                latestReport = null,
+                isTimerRunning = false
             )
         }
-        generateBrahmastramNotes(subject)
+        generateBrahmastramNotes(track)
     }
 
-    fun generateBrahmastramNotes(subject: WbbseSubject = _brahmastramState.value.selectedSubject) {
+    fun switchBrahmastramStep(step: BrahmastramStep) {
+        val current = _brahmastramState.value
+        when (step) {
+            BrahmastramStep.NOTES -> {
+                stopBrahmastramTimer()
+                _brahmastramState.update {
+                    it.copy(currentStep = BrahmastramStep.NOTES, isTimerRunning = false)
+                }
+            }
+
+            BrahmastramStep.EXAM -> {
+                val existingPaper = current.examQuestions
+                if (existingPaper.isNotEmpty()) {
+                    _brahmastramState.update {
+                        it.copy(currentStep = BrahmastramStep.EXAM, isTimerRunning = true)
+                    }
+                    startBrahmastramTimer()
+                } else if (current.notes.isNotEmpty()) {
+                    startBrahmastramExam()
+                } else {
+                    val fallbackNotes = BrahmastramTrackBank.getCuratedTrackNotes(
+                        track = current.selectedTrack,
+                        completedIds = emptySet(),
+                        masterNotes = getMasterNotes(),
+                        targetCount = 20
+                    )
+                    val questions = brahmastramService.buildExamPaperStrictlyFromNotes(
+                        fallbackNotes,
+                        current.selectedTrack
+                    )
+                    _brahmastramState.update {
+                        it.copy(
+                            notes = fallbackNotes,
+                            examQuestions = questions,
+                            currentStep = BrahmastramStep.EXAM,
+                            selectedOptions = emptyMap(),
+                            typedAnswers = emptyMap(),
+                            attachedPhotoPaths = emptyMap(),
+                            remainingSeconds = 15 * 60,
+                            isTimerRunning = true
+                        )
+                    }
+                    startBrahmastramTimer()
+                }
+            }
+
+            BrahmastramStep.RESULT -> {
+                stopBrahmastramTimer()
+                val hasResponses = current.selectedOptions.isNotEmpty() ||
+                    current.typedAnswers.values.any { it.isNotBlank() } ||
+                    current.attachedPhotoPaths.isNotEmpty()
+                if (current.latestReport == null && current.examQuestions.isNotEmpty() && hasResponses) {
+                    submitBrahmastramExam()
+                } else {
+                    _brahmastramState.update {
+                        it.copy(currentStep = BrahmastramStep.RESULT, isTimerRunning = false)
+                    }
+                }
+            }
+        }
+    }
+
+    fun generateBrahmastramNotes(
+        track: BrahmastramTrack = _brahmastramState.value.selectedTrack
+    ) {
         scope.launch {
             _brahmastramState.update {
-                it.copy(isGenerating = true, currentStep = BrahmastramStep.NOTES, latestReport = null)
+                it.copy(
+                    isGenerating = true,
+                    selectedTrack = track,
+                    selectedSubject = track.linkedSubject,
+                    currentStep = BrahmastramStep.NOTES,
+                    latestReport = null
+                )
             }
-            val savedProg = studyRepository.getBrahmastramProgress(subject.id)
+            val savedProg = studyRepository.getBrahmastramProgress(track.linkedSubject.id)
             val completedIds = savedProg?.completedNoteIdsCsv
                 ?.split(",")
                 ?.filter { it.isNotBlank() }
@@ -359,17 +457,77 @@ class MasterUpgradeController(
                 ?: emptySet()
 
             val (notes, badge) = brahmastramService.generateSureShotNotes(
-                subject = subject,
+                track = track,
                 inferenceMode = getInferenceMode(),
                 allMasterNotes = getMasterNotes(),
                 completedIds = completedIds
             )
+            val prebuiltExam = brahmastramService.buildExamPaperStrictlyFromNotes(notes, track)
             _brahmastramState.update {
                 it.copy(
                     isGenerating = false,
                     notes = notes,
-                    sourceBadge = badge
+                    examQuestions = prebuiltExam,
+                    sourceBadge = badge,
+                    generationLabelBn = "২০টি শিওর-শট সাজেশন"
                 )
+            }
+        }
+    }
+
+    fun generateCustomBrahmastramSet(
+        generateType: BrahmastramGenerateType,
+        requestedCount: Int
+    ) {
+        val current = _brahmastramState.value
+        val track = current.selectedTrack
+        stopBrahmastramTimer()
+        scope.launch {
+            _brahmastramState.update {
+                it.copy(
+                    isGenerating = true,
+                    isTimerRunning = false,
+                    generationLabelBn = "${generateType.labelBn} (${requestedCount}টি)"
+                )
+            }
+            val savedProg = studyRepository.getBrahmastramProgress(track.linkedSubject.id)
+            val completedIds = savedProg?.completedNoteIdsCsv
+                ?.split(",")
+                ?.filter { it.isNotBlank() }
+                ?.toSet()
+                ?: emptySet()
+
+            val bundle = brahmastramService.generateCustomSet(
+                track = track,
+                generateType = generateType,
+                requestedCount = requestedCount,
+                inferenceMode = getInferenceMode(),
+                allMasterNotes = getMasterNotes(),
+                completedIds = completedIds,
+                existingNotes = current.notes
+            )
+
+            val openExamDirectly = generateType != BrahmastramGenerateType.SURE_SHOT_NOTES
+            val durationSeconds = (requestedCount * 60).coerceIn(15 * 60, 90 * 60)
+
+            _brahmastramState.update {
+                it.copy(
+                    isGenerating = false,
+                    notes = bundle.notes,
+                    examQuestions = bundle.examQuestions,
+                    sourceBadge = bundle.sourceBadge,
+                    generationLabelBn = "${generateType.labelBn} • ${requestedCount}টি",
+                    currentStep = if (openExamDirectly) BrahmastramStep.EXAM else BrahmastramStep.NOTES,
+                    selectedOptions = emptyMap(),
+                    typedAnswers = emptyMap(),
+                    attachedPhotoPaths = emptyMap(),
+                    remainingSeconds = durationSeconds,
+                    isTimerRunning = openExamDirectly,
+                    latestReport = null
+                )
+            }
+            if (openExamDirectly) {
+                startBrahmastramTimer()
             }
         }
     }
@@ -407,15 +565,20 @@ class MasterUpgradeController(
 
     fun startBrahmastramExam() {
         val current = _brahmastramState.value
-        if (current.notes.isEmpty()) return
-        val questions = brahmastramService.buildExamPaperStrictlyFromNotes(current.notes)
+        val questions = if (current.notes.isNotEmpty()) {
+            brahmastramService.buildExamPaperStrictlyFromNotes(current.notes, current.selectedTrack)
+        } else {
+            current.examQuestions
+        }
+        if (questions.isEmpty()) return
         _brahmastramState.update {
             it.copy(
                 currentStep = BrahmastramStep.EXAM,
                 examQuestions = questions,
                 selectedOptions = emptyMap(),
                 typedAnswers = emptyMap(),
-                remainingSeconds = 15 * 60,
+                attachedPhotoPaths = emptyMap(),
+                remainingSeconds = (questions.size * 60).coerceIn(15 * 60, 60 * 60),
                 isTimerRunning = true,
                 latestReport = null
             )
@@ -435,29 +598,55 @@ class MasterUpgradeController(
         }
     }
 
+    fun attachBrahmastramPhoto(questionId: String, uri: Uri) {
+        scope.launch {
+            val bmp = NotebookImageHelper.loadScaledBitmap(appContext, uri) ?: return@launch
+            val savedPath = NotebookImageHelper.persistThumbnail(appContext, bmp) ?: return@launch
+            _brahmastramState.update {
+                it.copy(attachedPhotoPaths = it.attachedPhotoPaths + (questionId to savedPath))
+            }
+        }
+    }
+
+    fun removeBrahmastramPhoto(questionId: String) {
+        _brahmastramState.update {
+            it.copy(attachedPhotoPaths = it.attachedPhotoPaths - questionId)
+        }
+    }
+
     fun submitBrahmastramExam() {
         stopBrahmastramTimer()
         val current = _brahmastramState.value
-        val report = brahmastramService.gradeBrahmastramExam(
-            subject = current.selectedSubject,
-            questions = current.examQuestions,
-            selectedOptions = current.selectedOptions,
-            typedAnswers = current.typedAnswers
-        )
-        _brahmastramState.update {
-            it.copy(
-                currentStep = BrahmastramStep.RESULT,
-                isTimerRunning = false,
-                latestReport = report
-            )
-        }
+        if (current.examQuestions.isEmpty()) return
 
         scope.launch {
+            _brahmastramState.update {
+                it.copy(isEvaluatingExam = true, isTimerRunning = false)
+            }
+            val report = brahmastramService.gradeBrahmastramExamAsync(
+                appContext = appContext,
+                track = current.selectedTrack,
+                questions = current.examQuestions,
+                selectedOptions = current.selectedOptions,
+                typedAnswers = current.typedAnswers,
+                attachedPhotoPaths = current.attachedPhotoPaths,
+                inferenceMode = getInferenceMode()
+            )
+            _brahmastramState.update {
+                it.copy(
+                    isEvaluatingExam = false,
+                    currentStep = BrahmastramStep.RESULT,
+                    isTimerRunning = false,
+                    latestReport = report
+                )
+            }
+
+            // Save to Room Attempt History & Mastery Progress
             studyRepository.saveExamAttempt(
                 ExamAttemptEntity(
                     subjectId = report.subject.id,
                     examType = "BRAHMASTRAM",
-                    questionSummary = "ব্রহ্মাস্ত্রম প্রশ্নপত্র — ${report.subject.bengaliName}",
+                    questionSummary = "ব্রহ্মাস্ত্র প্রশ্নপত্র — ${current.selectedTrack.pillLabelBn}",
                     scoreObtained = report.obtainedMarks,
                     maxMarks = report.maxMarks.coerceAtLeast(1f),
                     accuracyPercent = report.accuracyPercent,
@@ -473,10 +662,49 @@ class MasterUpgradeController(
                     lastUpdatedMs = System.currentTimeMillis()
                 )
             )
+
+            // Auto-save full test record, score %, right/wrong breakdown & red-pen feedback to Exam Vault!
+            val vaultQuestions = report.gradedItems.map { item ->
+                val userAnswerStr = when {
+                    item.question.options.isNotEmpty() -> {
+                        item.selectedOption?.let { idx -> item.question.options.getOrElse(idx) { "উত্তর দেওয়া হয়নি" } }
+                            ?: "উত্তর দেওয়া হয়নি"
+                    }
+                    item.typedAnswer.isNotBlank() && !item.attachedPhotoPath.isNullOrBlank() ->
+                        "${item.typedAnswer}\n[📷 হাতে লেখা খাতার ছবি সংযুক্ত]"
+                    item.typedAnswer.isNotBlank() -> item.typedAnswer
+                    !item.attachedPhotoPath.isNullOrBlank() -> "📷 হাতে লেখা খাতার ছবি আপলোড করা হয়েছে"
+                    else -> "উত্তর দেওয়া হয়নি"
+                }
+                ExamVaultQuestionItem(
+                    questionText = "${item.question.questionText} (${item.question.marks} নম্বর)",
+                    options = item.question.options,
+                    userSelectedAnswer = userAnswerStr,
+                    correctAnswer = item.topperModelAnswerBn.ifBlank { item.question.modelAnswer },
+                    isCorrect = item.isCorrect,
+                    explanation = buildString {
+                        appendLine("প্রাপ্ত নম্বর: ${item.obtainedMarks}/${item.maxMarks} | ${report.verdictBadgeBn}")
+                        item.redPenDeductions.forEach { appendLine(it) }
+                        item.unitOrGrammarAudit.forEach { appendLine(it) }
+                    }.trim()
+                )
+            }
+            ExamVaultManager.saveExamRecord(
+                context = appContext,
+                examTitle = "ব্রহ্মাস্ত্র: ${current.selectedTrack.pillLabelBn} (${report.verdictBadgeBn})",
+                sourceChannel = "ব্রহ্মাস্ত্র",
+                subjectNameBn = current.selectedTrack.pillLabelBn,
+                chapterName = current.generationLabelBn.ifBlank { "ব্রহ্মাস্ত্র শিওর-শট (${report.gradedItems.size}টি প্রশ্ন)" },
+                score = report.obtainedMarks,
+                maxMarks = report.maxMarks.coerceAtLeast(1f),
+                correctCount = report.correctCount,
+                wrongCount = report.wrongCount,
+                questions = vaultQuestions
+            )
+
             // Send wrong Brahmastram items to Spaced Repetition + Mistake Notebook
-            val wrongItems = report.gradedItems.filter { it.obtainedMarks < it.maxMarks * 0.7f }
-            val track = TopperSubjectTrack.entries.firstOrNull { it.linkedSubject == report.subject }
-                ?: TopperSubjectTrack.PHYSICAL_SCIENCE
+            val wrongItems = report.gradedItems.filter { !it.isCorrect }
+            val topperTrack = current.selectedTrack.linkedTopperTrack
             val mistakes = wrongItems.map { item ->
                 studyRepository.scheduleOrTouchSpacedRevision(
                     subjectId = report.subject.id,
@@ -487,7 +715,7 @@ class MasterUpgradeController(
                     makeImmediatelyDue = true
                 )
                 TopperMistakeEntity(
-                    trackId = track.id,
+                    trackId = topperTrack.id,
                     questionId = item.question.id,
                     sectionCode = if (item.question.options.isNotEmpty()) {
                         TopperSectionType.SECTION_A_MCQ.name
@@ -501,16 +729,93 @@ class MasterUpgradeController(
                     correctOptionIndex = item.question.correctOptionIndex,
                     isTwisted = item.question.trapKeywords.isNotEmpty(),
                     simpleMeaningBn = item.redPenDeductions.joinToString(" "),
-                    modelAnswer = item.question.modelAnswer,
-                    presentationTip = "ব্রহ্মাস্ত্রম পরীক্ষায় ভুল হয়েছিল — লাল-কালির মন্তব্য দেখে নাও।",
+                    modelAnswer = item.topperModelAnswerBn.ifBlank { item.question.modelAnswer },
+                    presentationTip = "ব্রহ্মাস্ত্র পরীক্ষায় ভুল হয়েছিল — লাল-কালির মন্তব্য ও ১০০/১০০ আদর্শ উত্তর দেখে নাও।",
                     keyTermsCsv = item.question.chapter,
-                    mistakeNote = "ব্রহ্মাস্ত্রম প্রশ্নপত্রে নম্বর কাটা গেছে"
+                    mistakeNote = "ব্রহ্মাস্ত্র প্রশ্নপত্রে নম্বর কাটা গেছে"
                 )
             }
             if (mistakes.isNotEmpty()) {
                 studyRepository.saveTopperMistakes(mistakes)
             }
         }
+    }
+
+    fun relaunchBrahmastramFromVault(record: ExamVaultRecord) {
+        val matchedTrack = BrahmastramTrack.entries.firstOrNull {
+            it.pillLabelBn.equals(record.subjectNameBn, ignoreCase = true) ||
+                it.examCategory.titleBn.equals(record.subjectNameBn, ignoreCase = true) ||
+                record.examTitle.contains(it.pillLabelBn, ignoreCase = true) ||
+                record.examTitle.contains(it.examCategory.titleBn, ignoreCase = true)
+        } ?: when {
+            record.subjectNameBn.contains("সিরাজ") -> BrahmastramTrack.BENGALI_SIRAJ
+            record.subjectNameBn.contains("কোনি") -> BrahmastramTrack.BENGALI_KONI
+            record.subjectNameBn.contains("বঙ্গানুবাদ") -> BrahmastramTrack.BENGALI_BONGANUBAD
+            record.subjectNameBn.contains("প্রবন্ধ") -> BrahmastramTrack.BENGALI_PRABANDHA
+            record.subjectNameBn.contains("ব্যাকরণ") -> BrahmastramTrack.BENGALI_GRAMMAR
+            record.subjectNameBn.contains("বাংলা") -> BrahmastramTrack.BENGALI_LITERATURE
+            record.subjectNameBn.contains("Vocabulary", ignoreCase = true) -> BrahmastramTrack.ENGLISH_VOCABULARY
+            record.subjectNameBn.contains("Writing", ignoreCase = true) -> BrahmastramTrack.ENGLISH_WRITING
+            record.subjectNameBn.contains("Grammar", ignoreCase = true) -> BrahmastramTrack.ENGLISH_GRAMMAR
+            record.subjectNameBn.contains("Unseen", ignoreCase = true) -> BrahmastramTrack.ENGLISH_UNSEEN
+            record.subjectNameBn.contains("English", ignoreCase = true) || record.subjectNameBn.contains("ইংরেজি") -> BrahmastramTrack.ENGLISH_SEEN
+            record.subjectNameBn.contains("গণিত") -> BrahmastramTrack.MATHEMATICS
+            record.subjectNameBn.contains("জীবন") -> BrahmastramTrack.LIFE_SCIENCE
+            record.subjectNameBn.contains("ইতিহাস") || record.subjectNameBn.contains("ভূগোল") -> BrahmastramTrack.HISTORY_AND_GEOGRAPHY
+            else -> BrahmastramTrack.PHYSICAL_SCIENCE
+        }
+
+        val restoredQuestions = record.questions.mapIndexed { idx, q ->
+            val opts = q.options
+            val correctIdx = if (opts.isNotEmpty()) {
+                opts.indexOfFirst { opt ->
+                    q.correctAnswer.startsWith(opt, ignoreCase = true) || opt.equals(q.correctAnswer, ignoreCase = true)
+                }.coerceAtLeast(0)
+            } else -1
+            val marksMatch = Regex("""\((\d+)\s*নম্বর\)""").find(q.questionText)
+            val parsedMarks = marksMatch?.groupValues?.getOrNull(1)?.toIntOrNull() ?: if (opts.isNotEmpty()) 1 else 3
+            val cleanPrompt = q.questionText.replace(Regex("""\s*\(\d+\s*নম্বর\)\s*$"""), "").trim()
+            BrahmastramExamQuestion(
+                id = "vault_re_${idx + 1}",
+                sourceNoteId = "vault_${record.id}_$idx",
+                chapter = record.subjectNameBn,
+                questionText = cleanPrompt,
+                marks = parsedMarks,
+                options = opts,
+                correctOptionIndex = correctIdx,
+                modelAnswer = q.correctAnswer,
+                trapKeywords = StrictWbbsePrecisionEngine.detectQuestionTraps(cleanPrompt).detectedTraps
+            )
+        }
+
+        val notes = BrahmastramTrackBank.getCuratedTrackNotes(
+            track = matchedTrack,
+            completedIds = emptySet(),
+            masterNotes = getMasterNotes(),
+            targetCount = 20
+        )
+
+        _brahmastramState.update {
+            it.copy(
+                isOpen = true,
+                selectedTrack = matchedTrack,
+                selectedSubject = matchedTrack.linkedSubject,
+                currentStep = BrahmastramStep.EXAM,
+                notes = notes,
+                examQuestions = restoredQuestions.ifEmpty {
+                    brahmastramService.buildExamPaperStrictlyFromNotes(notes, matchedTrack)
+                },
+                selectedOptions = emptyMap(),
+                typedAnswers = emptyMap(),
+                attachedPhotoPaths = emptyMap(),
+                remainingSeconds = (restoredQuestions.size.coerceAtLeast(15) * 60).coerceIn(15 * 60, 60 * 60),
+                isTimerRunning = true,
+                latestReport = null,
+                sourceBadge = "📊 পরীক্ষার ভল্ট থেকে পুনরায় চালু",
+                generationLabelBn = record.chapterName
+            )
+        }
+        startBrahmastramTimer()
     }
 
     fun returnToBrahmastramNotes() {

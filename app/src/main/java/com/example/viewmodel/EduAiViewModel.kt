@@ -69,6 +69,9 @@ import com.example.data.master.StrictWbbsePrecisionEngine
 import com.example.data.pdf.SavedPdfItem
 import com.example.model.AiVivaUiState
 import com.example.model.BoardExaminerUiState
+import com.example.model.BrahmastramGenerateType
+import com.example.model.BrahmastramStep
+import com.example.model.BrahmastramTrack
 import com.example.model.BrahmastramUiState
 import com.example.model.ChatSection
 import com.example.model.ConfusionCleanerUiState
@@ -78,6 +81,7 @@ import com.example.model.CraftingUiState
 import com.example.model.DateStudyHubUiState
 import com.example.model.DateStudyMode
 import com.example.model.DiagramLabUiState
+import com.example.model.ExamVaultRecord
 import com.example.model.FastLearningChapterItem
 import com.example.model.FastLearningContextHelper
 import com.example.model.FastLearningUiState
@@ -116,6 +120,7 @@ import com.example.model.TopperSectionType
 import com.example.model.TopperSubjectTrack
 import com.example.model.TtsVoiceSettings
 import com.example.model.VaultMediaType
+import com.example.model.WbbseExamCategory
 import com.example.model.WbbseSubject
 import com.example.model.WritingFormatType
 import com.example.model.WritingLanguage
@@ -1501,6 +1506,26 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
     fun start15MinOfflineCapsule(track: TopperSubjectTrack) =
         topperController.start15MinOfflineCapsule(track)
 
+    fun openTopperForCategory(category: WbbseExamCategory, isCapsule: Boolean) {
+        ttsManager.stop()
+        setDailyPlannerSheetOpen(false)
+        closeMindMap()
+        closeAllOverlaysForShortcut()
+        val track = TopperSubjectTrack.fromCategory(category)
+        topperController.selectTrack(track)
+        selectTab(AppTab.TOPPER)
+        if (isCapsule) {
+            topperController.start15MinOfflineCapsule(track)
+        } else {
+            val snap = uiState.value
+            topperController.startDailyTopperSet(
+                track = track,
+                inferenceMode = snap.inferenceMode,
+                llamaConfig = snap.llamaConfig
+            )
+        }
+    }
+
     fun startMistakeRecoveryTest(trackFilter: TopperSubjectTrack? = null) =
         topperController.startMistakeRecoveryTest(trackFilter)
 
@@ -1674,10 +1699,24 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
         topperExtrasController.openRapidFire(subject)
     }
 
+    fun openRapidFireCategory(category: WbbseExamCategory) {
+        ttsManager.stop()
+        topperExtrasController.openRapidFire(category = category)
+    }
+
     fun closeRapidFire() = topperExtrasController.closeRapidFire()
 
     fun selectRapidFireSubject(subject: WbbseSubject?) =
-        topperExtrasController.updateRapidFireSetup(subject = subject)
+        topperExtrasController.updateRapidFireSetup(
+            subject = subject,
+            category = subject?.let { WbbseExamCategory.defaultForSubject(it) }
+        )
+
+    fun selectRapidFireCategory(category: WbbseExamCategory?) =
+        topperExtrasController.updateRapidFireSetup(
+            subject = category?.linkedSubject,
+            category = category
+        )
 
     fun selectRapidFireQuestionType(questionType: RapidFireQuestionType) =
         topperExtrasController.updateRapidFireSetup(questionType = questionType)
@@ -2060,16 +2099,33 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
     // 4. Brahmastram
     fun openBrahmastram(subject: WbbseSubject = WbbseSubject.PHYSICAL_SCIENCE) =
         masterUpgradeController.openBrahmastram(subject)
+    fun openBrahmastramForCategory(category: WbbseExamCategory) {
+        ttsManager.stop()
+        setDailyPlannerSheetOpen(false)
+        closeMindMap()
+        closeAllOverlaysForShortcut()
+        masterUpgradeController.openBrahmastramTrack(BrahmastramTrack.fromCategory(category))
+    }
     fun closeBrahmastram() = masterUpgradeController.closeBrahmastram()
     fun selectBrahmastramSubject(subject: WbbseSubject) = masterUpgradeController.selectBrahmastramSubject(subject)
+    fun selectBrahmastramTrack(track: BrahmastramTrack) = masterUpgradeController.selectBrahmastramTrack(track)
+    fun switchBrahmastramStep(step: BrahmastramStep) = masterUpgradeController.switchBrahmastramStep(step)
     fun regenerateBrahmastramNotes() = masterUpgradeController.generateBrahmastramNotes()
+    fun generateCustomBrahmastramSet(generateType: BrahmastramGenerateType, requestedCount: Int) =
+        masterUpgradeController.generateCustomBrahmastramSet(generateType, requestedCount)
     fun toggleBrahmastramNoteCompleted(noteId: String) = masterUpgradeController.toggleBrahmastramNoteCompleted(noteId)
     fun startBrahmastramExam() = masterUpgradeController.startBrahmastramExam()
     fun selectBrahmastramMcqOption(questionId: String, optionIdx: Int) =
         masterUpgradeController.selectBrahmastramMcqOption(questionId, optionIdx)
     fun updateBrahmastramTypedAnswer(questionId: String, text: String) =
         masterUpgradeController.updateBrahmastramTypedAnswer(questionId, text)
+    fun attachBrahmastramPhoto(questionId: String, uri: Uri) =
+        masterUpgradeController.attachBrahmastramPhoto(questionId, uri)
+    fun removeBrahmastramPhoto(questionId: String) =
+        masterUpgradeController.removeBrahmastramPhoto(questionId)
     fun submitBrahmastramExam() = masterUpgradeController.submitBrahmastramExam()
+    fun relaunchBrahmastramFromVault(record: ExamVaultRecord) =
+        masterUpgradeController.relaunchBrahmastramFromVault(record)
     fun returnToBrahmastramNotes() = masterUpgradeController.returnToBrahmastramNotes()
 
     // 5. Pocket Book
@@ -3012,6 +3068,18 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
 
     fun selectOnlineExamSubject(subject: WbbseSubject) =
         onlineExamStudioController.selectSubject(subject)
+
+    fun selectOnlineExamCategory(category: WbbseExamCategory) =
+        onlineExamStudioController.selectCategory(category)
+
+    fun openOnlineExamForCategory(category: WbbseExamCategory) {
+        ttsManager.stop()
+        setDailyPlannerSheetOpen(false)
+        closeMindMap()
+        closeAllOverlaysForShortcut()
+        onlineExamStudioController.open()
+        onlineExamStudioController.selectCategory(category)
+    }
 
     fun selectOnlineExamFullSyllabus() =
         onlineExamStudioController.selectFullSyllabus()

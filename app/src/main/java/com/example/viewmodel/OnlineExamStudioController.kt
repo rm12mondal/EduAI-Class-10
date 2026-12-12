@@ -4,20 +4,25 @@ import android.content.Context
 import android.net.Uri
 import com.example.data.ai.MultiProviderOnlineAiClient
 import com.example.data.ai.OnlineApiKeyStore
+import com.example.data.exam.ExamVaultManager
 import com.example.data.exam.OnlineExamStudioService
 import com.example.data.exam.ShortMasterLocalBank
 import com.example.data.local.ExamAttemptEntity
 import com.example.data.local.MasterDataEntity
 import com.example.data.local.StudyRepository
 import com.example.data.local.TopperMistakeEntity
+import com.example.data.master.WbbseCategoryQuestionEngine
 import com.example.data.media.NotebookImageHelper
+import com.example.model.ExamVaultQuestionItem
 import com.example.model.OnlineExamQuestionType
 import com.example.model.OnlineExamResultReport
 import com.example.model.OnlineExamStudioStage
 import com.example.model.OnlineExamStudioUiState
 import com.example.model.TopperSubjectTrack
+import com.example.model.WbbseExamCategory
 import com.example.model.WbbseMarkDistribution
 import com.example.model.WbbseSubject
+import com.example.ui.master.HundredSetRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -106,14 +111,20 @@ class OnlineExamStudioController(
     }
 
     fun selectSubject(subject: WbbseSubject) {
+        selectCategory(WbbseExamCategory.defaultForSubject(subject))
+    }
+
+    fun selectCategory(category: WbbseExamCategory) {
         scope.launch {
             val chapters = withContext(Dispatchers.Default) {
-                ShortMasterLocalBank.getChaptersForSubject(subject, getMasterNotes()).map { it.chapterName }
+                getChaptersForCategory(category)
             }
             _state.update {
-                val normalizedType = WbbseMarkDistribution.normalizeType(subject, it.selectedType)
+                val normalizedType = WbbseMarkDistribution.normalizeType(category, it.selectedType)
                 it.copy(
-                    selectedSubject = subject,
+                    isOpen = true,
+                    selectedSubject = category.linkedSubject,
+                    selectedCategory = category,
                     availableChapters = chapters,
                     isFullSyllabus = true,
                     selectedChapters = emptySet(),
@@ -123,6 +134,72 @@ class OnlineExamStudioController(
                 )
             }
         }
+    }
+
+    private fun getChaptersForCategory(category: WbbseExamCategory): List<String> = when (category) {
+        WbbseExamCategory.BENGALI_LITERATURE ->
+            HundredSetRepository.getChapterTitlesForSubject(WbbseSubject.BENGALI).take(12)
+        WbbseExamCategory.BENGALI_PRABANDHA -> listOf(
+            "১. হারিয়ে যাওয়া কালি কলম (শ্রীপান্থ)",
+            "২. বাংলা ভাষায় বিজ্ঞান (রাজশেখর বসু)"
+        )
+        WbbseExamCategory.BENGALI_SIRAJ -> listOf(
+            "সিরাজদ্দৌলা (শচীন্দ্রনাথ সেনগুপ্ত — ৪ নম্বর)"
+        )
+        WbbseExamCategory.BENGALI_KONI -> listOf(
+            "কোনি (মতি নন্দী — সম্পূর্ণ সহায়ক পাঠ • ৫ নম্বর)"
+        )
+        WbbseExamCategory.BENGALI_GRAMMAR -> listOf(
+            "১. কারক ও অকারক সম্পর্ক",
+            "২. সমাস ও ব্যাসবাক্য",
+            "৩. বাক্য পরিবর্তন (সরল, জটিল, যৌগিক)",
+            "৪. বাচ্য পরিবর্তন (কর্তৃ, কর্ম, ভাব, কর্মকর্তৃ)"
+        )
+        WbbseExamCategory.BENGALI_BONGANUBAD -> listOf(
+            "ইংরেজি অনুচ্ছেদ থেকে বাংলা ভাবানুবাদ (৪ নম্বর)"
+        )
+        WbbseExamCategory.BENGALI_WRITING -> listOf(
+            "১. কাল্পনিক সংলাপ (৫ নম্বর)",
+            "২. সংবাদ প্রতিবেদন রচনা (৫ নম্বর)",
+            "৩. প্রবন্ধ রচনা (৪০০ শব্দ — ১০ নম্বর)"
+        )
+        WbbseExamCategory.ENGLISH_SEEN ->
+            HundredSetRepository.getChapterTitlesForSubject(WbbseSubject.ENGLISH).take(8)
+        WbbseExamCategory.ENGLISH_UNSEEN -> listOf(
+            "Newspaper Report & Current Affairs Unseen",
+            "Science, Environment & Biography Unseen",
+            "True/False + Supporting Statement Practice"
+        )
+        WbbseExamCategory.ENGLISH_GRAMMAR -> listOf(
+            "Proper Form of Verbs / Tense",
+            "Articles & Prepositions",
+            "Voice & Narration Change",
+            "Phrasal Verbs (Group Verbs)",
+            "Joining, Splitting & Transformation"
+        )
+        WbbseExamCategory.ENGLISH_VOCABULARY -> listOf(
+            "Unseen Synonym Finding (4 × 2 = 8 Marks)"
+        )
+        WbbseExamCategory.ENGLISH_WRITING -> listOf(
+            "Paragraph Writing (10m)",
+            "School Notice Writing (10m)",
+            "Editorial / Formal Letter (10m)",
+            "Personal Letter (10m)",
+            "Newspaper Report (10m)",
+            "Story Writing with Moral (10m)",
+            "Biography Writing (10m)",
+            "Process Writing (10m)"
+        )
+        WbbseExamCategory.MATHEMATICS,
+        WbbseExamCategory.PHYSICAL_SCIENCE,
+        WbbseExamCategory.LIFE_SCIENCE ->
+            HundredSetRepository.getChapterTitlesForSubject(category.linkedSubject)
+                .ifEmpty {
+                    ShortMasterLocalBank.getChaptersForSubject(category.linkedSubject, getMasterNotes()).map { it.chapterName }
+                }
+        WbbseExamCategory.HISTORY_AND_GEOGRAPHY ->
+            HundredSetRepository.getChapterTitlesForSubject(WbbseSubject.HISTORY).map { "ইতিহাস: $it" } +
+                HundredSetRepository.getChapterTitlesForSubject(WbbseSubject.GEOGRAPHY).map { "ভূগোল: $it" }
     }
 
     fun selectFullSyllabus() {
@@ -156,15 +233,7 @@ class OnlineExamStudioController(
     fun startFreshExamGeneration() {
         val current = _state.value
         val subject = current.selectedSubject ?: return
-
-        if (!OnlineApiKeyStore.hasActiveApiKey()) {
-            _state.update {
-                it.copy(
-                    errorMessage = "অনলাইন পরীক্ষা তৈরি করতে প্রথমে 'মডেল' সেটিংস থেকে Gemini, ChatGPT বা Claude-এর API Key সেভ করো।"
-                )
-            }
-            return
-        }
+        val activeCategory = current.selectedCategory ?: WbbseExamCategory.defaultForSubject(subject)
 
         val targetChapters = if (current.isFullSyllabus || current.selectedChapters.isEmpty()) {
             current.availableChapters
@@ -176,10 +245,15 @@ class OnlineExamStudioController(
         activeJob?.cancel()
         _state.update {
             it.copy(
+                selectedCategory = activeCategory,
                 stage = OnlineExamStudioStage.GENERATING,
                 generationProgressCurrent = 0,
                 generationProgressTotal = current.selectedCount,
-                generationStatusBn = "১০০% নতুন ও ইউনিক প্রশ্নপত্র তৈরি শুরু হচ্ছে...",
+                generationStatusBn = if (OnlineApiKeyStore.hasActiveApiKey()) {
+                    "অনলাইন AI (${activeCategory.shortPillBn}) থেকে ইউনিক প্রশ্নপত্র তৈরি হচ্ছে..."
+                } else {
+                    "WBBSE যাচাইকৃত অফলাইন ব্যাংক (${activeCategory.shortPillBn}) থেকে সেট লোড হচ্ছে..."
+                },
                 questions = emptyList(),
                 currentQuestionIndex = 0,
                 mcqAnswers = emptyMap(),
@@ -191,38 +265,56 @@ class OnlineExamStudioController(
         }
 
         activeJob = scope.launch {
-            val result = service.generateUniqueExamPaper(
-                subject = subject,
-                chapters = targetChapters,
-                isFullSyllabus = current.isFullSyllabus || current.selectedChapters.isEmpty(),
-                questionType = current.selectedType,
-                requestedCount = current.selectedCount,
-                onProgress = { done, total, statusBn ->
-                    _state.update { s ->
-                        s.copy(
-                            generationProgressCurrent = done,
-                            generationProgressTotal = total,
-                            generationStatusBn = statusBn
-                        )
+            val onlineQuestions = if (OnlineApiKeyStore.hasActiveApiKey()) {
+                service.generateUniqueExamPaper(
+                    subject = subject,
+                    category = activeCategory,
+                    chapters = targetChapters,
+                    isFullSyllabus = current.isFullSyllabus || current.selectedChapters.isEmpty(),
+                    questionType = current.selectedType,
+                    requestedCount = current.selectedCount,
+                    onProgress = { done, total, statusBn ->
+                        _state.update { s ->
+                            s.copy(
+                                generationProgressCurrent = done,
+                                generationProgressTotal = total,
+                                generationStatusBn = statusBn
+                            )
+                        }
                     }
-                }
-            )
+                ).getOrNull()
+            } else {
+                null
+            }
 
-            result.onSuccess { generatedQuestions ->
+            val finalQuestions = if (!onlineQuestions.isNullOrEmpty()) {
+                onlineQuestions
+            } else {
+                withContext(Dispatchers.Default) {
+                    WbbseCategoryQuestionEngine.buildOnlineQuestions(
+                        category = activeCategory,
+                        questionType = current.selectedType,
+                        count = current.selectedCount,
+                        chaptersFilter = if (current.isFullSyllabus) emptyList() else targetChapters,
+                        masterNotes = getMasterNotes()
+                    )
+                }
+            }
+
+            if (finalQuestions.isNotEmpty()) {
                 _state.update {
                     it.copy(
                         stage = OnlineExamStudioStage.ACTIVE_EXAM,
-                        questions = generatedQuestions,
+                        questions = finalQuestions,
                         currentQuestionIndex = 0,
                         errorMessage = null
                     )
                 }
-            }.onFailure { err ->
-                if (err is CancellationException) return@onFailure
+            } else {
                 _state.update {
                     it.copy(
                         stage = OnlineExamStudioStage.CONFIG,
-                        errorMessage = MultiProviderOnlineAiClient.toCleanBengaliErrorMessage(err)
+                        errorMessage = "প্রশ্নপত্র লোড করা যায়নি। আবার চেষ্টা করো।"
                     )
                 }
             }
@@ -296,17 +388,11 @@ class OnlineExamStudioController(
     fun submitExam() {
         val current = _state.value
         val subject = current.selectedSubject ?: return
+        val activeCategory = current.selectedCategory ?: WbbseExamCategory.defaultForSubject(subject)
         if (current.questions.isEmpty()) return
 
-        if (current.selectedType != OnlineExamQuestionType.MCQ && !OnlineApiKeyStore.hasActiveApiKey()) {
-            _state.update {
-                it.copy(errorMessage = "লিখিত খাতা AI মূল্যায়নের জন্য 'মডেল' সেটিংসে API Key সেভ থাকা প্রয়োজন।")
-            }
-            return
-        }
-
         val chaptersLabel = if (current.isFullSyllabus || current.selectedChapters.isEmpty()) {
-            "সম্পূর্ণ সিলেবাস"
+            activeCategory.shortPillBn
         } else {
             current.selectedChapters.take(3).joinToString(", ") +
                 if (current.selectedChapters.size > 3) " +${current.selectedChapters.size - 3}" else ""
@@ -316,10 +402,10 @@ class OnlineExamStudioController(
         _state.update {
             it.copy(
                 stage = OnlineExamStudioStage.EVALUATING,
-                evaluationProgressBn = if (current.selectedType == OnlineExamQuestionType.MCQ) {
-                    "MCQ উত্তর ও ব্যাখ্যা মেলানো হচ্ছে..."
-                } else {
-                    "AI পরীক্ষক তোমার উত্তর ও খাতার ছবি মূল্যায়ন করছে..."
+                evaluationProgressBn = when {
+                    current.selectedType == OnlineExamQuestionType.MCQ -> "MCQ উত্তর ও ব্যাখ্যা মেলানো হচ্ছে..."
+                    OnlineApiKeyStore.hasActiveApiKey() -> "AI পরীক্ষক তোমার উত্তর ও খাতার ছবি মূল্যায়ন করছে..."
+                    else -> "WBBSE অফলাইন রুব্রিকে উত্তর ও কীওয়ার্ড যাচাই হচ্ছে..."
                 },
                 errorMessage = null
             )
@@ -327,37 +413,46 @@ class OnlineExamStudioController(
 
         activeJob = scope.launch {
             val sessionId = "online_exam_${System.currentTimeMillis()}"
-            val evalResult = service.evaluateExamSubmission(
-                sessionId = sessionId,
-                subject = subject,
-                questionType = current.selectedType,
-                chaptersLabelBn = chaptersLabel,
-                questions = current.questions,
-                mcqAnswers = current.mcqAnswers,
-                typedAnswers = current.typedAnswers,
-                attachedPhotoPaths = current.attachedPhotoPaths,
-                onProgress = { msg ->
-                    _state.update { it.copy(evaluationProgressBn = msg) }
-                }
-            )
+            val useOnlineEval = current.selectedType == OnlineExamQuestionType.MCQ || OnlineApiKeyStore.hasActiveApiKey()
+            val onlineReport = if (useOnlineEval) {
+                service.evaluateExamSubmission(
+                    sessionId = sessionId,
+                    subject = subject,
+                    category = activeCategory,
+                    questionType = current.selectedType,
+                    chaptersLabelBn = chaptersLabel,
+                    questions = current.questions,
+                    mcqAnswers = current.mcqAnswers,
+                    typedAnswers = current.typedAnswers,
+                    attachedPhotoPaths = current.attachedPhotoPaths,
+                    onProgress = { msg ->
+                        _state.update { it.copy(evaluationProgressBn = msg) }
+                    }
+                ).getOrNull()
+            } else {
+                null
+            }
 
-            evalResult.onSuccess { report ->
-                syncReportToResultsMistakesAndXp(report, current)
-                _state.update {
-                    it.copy(
-                        stage = OnlineExamStudioStage.RESULT,
-                        resultReport = report,
-                        errorMessage = null
-                    )
-                }
-            }.onFailure { err ->
-                if (err is CancellationException) return@onFailure
-                _state.update {
-                    it.copy(
-                        stage = OnlineExamStudioStage.ACTIVE_EXAM,
-                        errorMessage = MultiProviderOnlineAiClient.toCleanBengaliErrorMessage(err)
-                    )
-                }
+            val finalReport = onlineReport ?: withContext(Dispatchers.Default) {
+                WbbseCategoryQuestionEngine.gradeOnlineQuestionsOffline(
+                    sessionId = sessionId,
+                    category = activeCategory,
+                    questionType = current.selectedType,
+                    chaptersLabelBn = chaptersLabel,
+                    questions = current.questions,
+                    mcqAnswers = current.mcqAnswers,
+                    typedAnswers = current.typedAnswers,
+                    attachedPhotoPaths = current.attachedPhotoPaths
+                )
+            }
+
+            syncReportToResultsMistakesAndXp(finalReport, current)
+            _state.update {
+                it.copy(
+                    stage = OnlineExamStudioStage.RESULT,
+                    resultReport = finalReport,
+                    errorMessage = null
+                )
             }
         }
     }
@@ -366,8 +461,8 @@ class OnlineExamStudioController(
         report: OnlineExamResultReport,
         snapshot: OnlineExamStudioUiState
     ) = withContext(Dispatchers.IO) {
-        // 1. Save full report directly into "ফলাফল" (Results) tab via ExamAttemptEntity
-        val typeSpec = WbbseMarkDistribution.getSpec(report.subject, report.questionType)
+        val activeCategory = report.category ?: snapshot.selectedCategory ?: WbbseExamCategory.defaultForSubject(report.subject)
+        val typeSpec = WbbseMarkDistribution.getSpec(activeCategory, report.questionType)
         val examTypeTag = when (report.questionType) {
             OnlineExamQuestionType.MCQ -> "ONLINE_MCQ"
             OnlineExamQuestionType.SAQ -> "ONLINE_SAQ"
@@ -390,7 +485,7 @@ class OnlineExamStudioController(
             ExamAttemptEntity(
                 subjectId = report.subject.id,
                 examType = examTypeTag,
-                questionSummary = "অনলাইন ${typeSpec.labelBn} (${typeSpec.marksBadgeBn} • ${snapshot.questions.size} প্রশ্ন) • ${report.chaptersLabelBn}",
+                questionSummary = "${activeCategory.shortPillBn} • ${typeSpec.labelBn} (${typeSpec.marksBadgeBn} • ${snapshot.questions.size} প্রশ্ন) • ${report.chaptersLabelBn}",
                 scoreObtained = report.totalObtained,
                 maxMarks = report.totalMaxMarks,
                 accuracyPercent = report.accuracyPercent,
@@ -398,10 +493,46 @@ class OnlineExamStudioController(
             )
         )
 
-        // 2. Save all wrong / low-scoring questions into "ভুলের খাতা" (TopperMistakeEntity) + Spaced Revision
-        val trackId = mapSubjectToTopperTrackId(report.subject)
-        val todayStamp = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+        // Save full report to Exam Vault
         val questionById = snapshot.questions.associateBy { it.id }
+        val vaultItems = report.questionResults.map { eval ->
+            val q = questionById[eval.questionId]
+            val userAns = if (q != null && q.options.size >= 4) {
+                snapshot.mcqAnswers[q.id]?.let { idx -> q.options.getOrNull(idx) } ?: "উত্তর দেওয়া হয়নি"
+            } else {
+                val typed = q?.let { snapshot.typedAnswers[it.id] }.orEmpty().trim()
+                val photo = q?.let { snapshot.attachedPhotoPaths[it.id] }.orEmpty()
+                when {
+                    typed.isNotBlank() -> typed
+                    photo.isNotBlank() -> "📷 খাতার ছবি আপলোড"
+                    else -> "উত্তর দেওয়া হয়নি"
+                }
+            }
+            ExamVaultQuestionItem(
+                questionText = q?.questionText ?: "প্রশ্ন ${eval.questionNumber}",
+                options = q?.options ?: emptyList(),
+                userSelectedAnswer = userAns,
+                correctAnswer = eval.modelAnswerBn.ifBlank { q?.modelAnswerBn.orEmpty() },
+                isCorrect = eval.isCorrect,
+                explanation = "${eval.mistakeSummaryBn} | ${eval.feedbackBn}"
+            )
+        }
+        ExamVaultManager.saveExamRecord(
+            context = appContext,
+            examTitle = "${activeCategory.shortPillBn} (${typeSpec.labelBn} • ${snapshot.questions.size}টি)",
+            sourceChannel = "অনলাইন স্টুডিও",
+            subjectNameBn = activeCategory.titleBn,
+            chapterName = report.chaptersLabelBn,
+            score = report.totalObtained,
+            maxMarks = report.totalMaxMarks,
+            correctCount = report.correctCount,
+            wrongCount = report.wrongCount,
+            questions = vaultItems
+        )
+
+        // Save wrong / low-scoring questions into Mistake Book + Spaced Revision
+        val trackId = mapSubjectToTopperTrackId(activeCategory)
+        val todayStamp = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
 
         val mistakeEntities = mutableListOf<TopperMistakeEntity>()
         report.questionResults.filter { !it.isCorrect }.forEach { eval ->
@@ -438,16 +569,15 @@ class OnlineExamStudioController(
             studyRepository.saveTopperMistakes(mistakeEntities)
         }
 
-        // 3. Award XP & update Daily Study Streak in GamificationController
+        // Award XP & update Daily Study Streak in GamificationController
         gamificationController.recordExternalQuizSolved(
             correctCount = report.correctCount,
             totalQuestions = snapshot.questions.size
         )
     }
 
-    private fun mapSubjectToTopperTrackId(subject: WbbseSubject): String {
-        return TopperSubjectTrack.entries.firstOrNull { it.linkedSubject == subject }?.id
-            ?: "topper_${subject.id}"
+    private fun mapSubjectToTopperTrackId(category: WbbseExamCategory): String {
+        return TopperSubjectTrack.fromCategory(category).id
     }
 
     fun dismissError() {

@@ -705,15 +705,8 @@ class ReadingLearningController(
         readingPrefs.edit().putStringSet(KEY_READ_CHAPTER_KEYS, updated).apply()
     }
 
-    private fun mapSubjectToTopperTrack(subject: WbbseSubject): TopperSubjectTrack = when (subject) {
-        WbbseSubject.BENGALI -> TopperSubjectTrack.BENGALI
-        WbbseSubject.ENGLISH -> TopperSubjectTrack.ENGLISH
-        WbbseSubject.MATHEMATICS -> TopperSubjectTrack.MATHEMATICS
-        WbbseSubject.PHYSICAL_SCIENCE -> TopperSubjectTrack.PHYSICAL_SCIENCE
-        WbbseSubject.LIFE_SCIENCE -> TopperSubjectTrack.LIFE_SCIENCE
-        WbbseSubject.HISTORY -> TopperSubjectTrack.HISTORY
-        WbbseSubject.GEOGRAPHY -> TopperSubjectTrack.GEOGRAPHY
-    }
+    private fun mapSubjectToTopperTrack(subject: WbbseSubject): TopperSubjectTrack =
+        TopperSubjectTrack.fromSubject(subject)
 
     companion object {
         private const val READING_PROGRESS_PREFS = "eduai_reading_progress_prefs"

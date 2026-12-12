@@ -34,6 +34,7 @@ import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Spellcheck
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -42,9 +43,11 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -64,9 +67,11 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.local.MasterDataEntity
 import com.example.data.local.TopicImportance
+import com.example.model.ALL_WBBSE_EXAM_CATEGORIES
 import com.example.model.LanguageLabMode
 import com.example.model.MapBoardDomain
 import com.example.model.MathSolverModule
+import com.example.model.WbbseExamCategory
 import com.example.model.WbbseSubject
 import com.example.model.WritingLanguage
 import com.example.ui.common.PixelArtSubjectIcon
@@ -112,6 +117,10 @@ fun SubjectsScreen(
     onToggleBookmark: (MasterDataEntity) -> Unit,
     onAddCustomNote: (WbbseSubject, String, String, String, String) -> Unit,
     onDeleteCustomNote: (Long) -> Unit,
+    onOpenOnlineExamCategory: (WbbseExamCategory) -> Unit = {},
+    onOpenBrahmastramCategory: (WbbseExamCategory) -> Unit = {},
+    onOpenTopperCategory: (WbbseExamCategory, Boolean) -> Unit = { _, _ -> },
+    onOpenRapidFireCategory: (WbbseExamCategory) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var showAddNoteDialog by remember { mutableStateOf(false) }
@@ -173,6 +182,10 @@ fun SubjectsScreen(
             onOpenFeynmanForNote = onOpenFeynmanForNote,
             onExportPdf = onExportPdf,
             onToggleBookmark = onToggleBookmark,
+            onOpenOnlineExamCategory = onOpenOnlineExamCategory,
+            onOpenBrahmastramCategory = onOpenBrahmastramCategory,
+            onOpenTopperCategory = onOpenTopperCategory,
+            onOpenRapidFireCategory = onOpenRapidFireCategory,
             modifier = modifier
         )
     }
@@ -190,8 +203,13 @@ private fun SubjectsOverviewList(
     onOpenFeynmanForNote: (MasterDataEntity) -> Unit = {},
     onExportPdf: (String, String, String, String) -> Unit,
     onToggleBookmark: (MasterDataEntity) -> Unit,
+    onOpenOnlineExamCategory: (WbbseExamCategory) -> Unit = {},
+    onOpenBrahmastramCategory: (WbbseExamCategory) -> Unit = {},
+    onOpenTopperCategory: (WbbseExamCategory, Boolean) -> Unit = { _, _ -> },
+    onOpenRapidFireCategory: (WbbseExamCategory) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    var activeCategoryForDialog by remember { mutableStateOf<WbbseExamCategory?>(null) }
     val totalDistinctChapters = remember(masterNotes) {
         masterNotes.map { "${it.subjectId}|${it.chapterName}" }.distinct().size
     }
@@ -379,7 +397,197 @@ private fun SubjectsOverviewList(
                         onSmartLearningClick = { onOpenSmartLearningForSubject(subject) }
                     )
                 }
+
+                item(key = "subjects_all_16_categories_header") {
+                    Card(
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = OnlineCobalt.copy(alpha = 0.12f)),
+                        border = BorderStroke(1.dp, OnlineCobalt.copy(alpha = 0.4f)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = "📚 সম্পূর্ণ ১৬টি WBBSE পরীক্ষার বিভাগ (All 16 Exam Sections)",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = OnlineCobalt
+                            )
+                            Text(
+                                text = "যেকোনো বিভাগ বেছে সরাসরি অনলাইন MCQ/SAQ/LAQ, ব্রহ্মাস্ত্র, টপার চ্যালেঞ্জ, ১৫-মিনিট ক্যাপসুল বা র্যাপিড ফায়ার শুরু করো।",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+
+                items(ALL_WBBSE_EXAM_CATEGORIES, key = { "subj_cat_${it.id}" }) { category ->
+                    Card(
+                        onClick = { activeCategoryForDialog = category },
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = BorderStroke(1.dp, category.accentColor.copy(alpha = 0.4f)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("subjects_category_${category.id}")
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(category.accentColor.copy(alpha = 0.16f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = category.icon,
+                                    contentDescription = null,
+                                    tint = category.accentColor,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                Text(
+                                    text = "${category.orderNumber}. ${category.titleBn}",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = category.marksSummaryBn,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = category.accentColor
+                                )
+                                Text(
+                                    text = category.focusHintBn,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+                }
             }
+        }
+
+        activeCategoryForDialog?.let { cat ->
+            AlertDialog(
+                onDismissRequest = { activeCategoryForDialog = null },
+                title = {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            text = "${cat.orderNumber}. ${cat.titleBn}",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = cat.marksSummaryBn,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = cat.accentColor
+                        )
+                    }
+                },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = cat.blueprintSummaryBn,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Button(
+                            onClick = {
+                                activeCategoryForDialog = null
+                                onOpenOnlineExamCategory(cat)
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .minimumInteractiveComponentSize()
+                                .testTag("subj_cat_launch_online_${cat.id}")
+                        ) {
+                            Text("অনলাইন MCQ, SAQ ও বড় প্রশ্ন")
+                        }
+                        FilledTonalButton(
+                            onClick = {
+                                activeCategoryForDialog = null
+                                onOpenBrahmastramCategory(cat)
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .minimumInteractiveComponentSize()
+                                .testTag("subj_cat_launch_brahma_${cat.id}")
+                        ) {
+                            Text("ব্রহ্মাস্ত্র (সাজেশন ও লাল-কালি)")
+                        }
+                        FilledTonalButton(
+                            onClick = {
+                                activeCategoryForDialog = null
+                                onOpenTopperCategory(cat, false)
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .minimumInteractiveComponentSize()
+                                .testTag("subj_cat_launch_topper_${cat.id}")
+                        ) {
+                            Text("টপার সেট ১ / ঘোরানো প্রশ্ন চ্যালেঞ্জ")
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                activeCategoryForDialog = null
+                                onOpenTopperCategory(cat, true)
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .minimumInteractiveComponentSize()
+                                .testTag("subj_cat_launch_capsule_${cat.id}")
+                        ) {
+                            Text("১৫-মিনিট টপার ক্যাপসুল")
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                activeCategoryForDialog = null
+                                onOpenRapidFireCategory(cat)
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .minimumInteractiveComponentSize()
+                                .testTag("subj_cat_launch_rapid_${cat.id}")
+                        ) {
+                            Text("র্যাপিড ফায়ার")
+                        }
+                        TextButton(
+                            onClick = {
+                                activeCategoryForDialog = null
+                                onOpenSubject(cat.linkedSubject)
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .minimumInteractiveComponentSize()
+                        ) {
+                            Text("${cat.linkedSubject.bengaliName} সম্পূর্ণ অধ্যায় দেখো")
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { activeCategoryForDialog = null }) {
+                        Text("বন্ধ করো")
+                    }
+                }
+            )
         }
     }
 }

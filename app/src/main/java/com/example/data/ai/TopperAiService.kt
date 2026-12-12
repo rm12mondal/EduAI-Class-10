@@ -82,7 +82,7 @@ class TopperAiService {
         isCapsule15Min: Boolean,
         excludeStems: Set<String>
     ): TopperPaper {
-        val safeCount = questionCount.coerceIn(20, 60)
+        val safeCount = questionCount.coerceIn(10, 60)
         val questions = generateBatchedOnlineQuestions(
             track = track,
             filter = filter,
@@ -204,22 +204,15 @@ class TopperAiService {
         excludeStems: Set<String>,
         setSeed: Int
     ): List<TopperQuestion> {
-        val laqMarks = WbbseMarkDistribution.getSpec(subj, OnlineExamQuestionType.LAQ).marksBadgeBn
-        val subjectRule = WbbseMarkDistribution.buildSubjectDistributionRule(subj)
+        val cat = track.examCategory
+        val laqMarks = WbbseMarkDistribution.getSpec(cat, OnlineExamQuestionType.LAQ).marksBadgeBn
+        val subjectRule = WbbseMarkDistribution.buildCategoryDistributionRule(cat)
         val twistedInstruction = if (twistedChallengeMode) {
             "TWISTED MODE ON: At least 75% of questions MUST be Twisted / Indirect / Conceptual ('ঘুরিয়ে আসা প্রশ্ন')."
         } else {
             "Include 30–40% Twisted / Indirect Questions ('ঘুরিয়ে আসা প্রশ্ন') mixed with direct board questions."
         }
-        val focusNote = when (track) {
-            TopperSubjectTrack.BENGALI_GRAMMAR -> "FOCUS STRICTLY ON WBBSE Bengali Grammar: কারক ও অকারক সম্পর্ক, সমাস, বাক্য পরিবর্তন ও বাচ্য পরিবর্তন."
-            TopperSubjectTrack.BENGALI_WRITING -> "FOCUS STRICTLY ON WBBSE Bengali Writing: বঙ্গানুবাদ, কাল্পনিক সংলাপ, প্রতিবেদন ও প্রবন্ধ রচনা."
-            TopperSubjectTrack.ENGLISH_GRAMMAR -> "FOCUS STRICTLY ON WBBSE English Grammar: Tense, Articles & Prepositions, Voice, Narration, Phrasal Verbs, Joining & Transformation."
-            TopperSubjectTrack.ENGLISH_SEEN_UNSEEN -> "FOCUS STRICTLY ON WBBSE English Seen Prose/Poetry (Father's Help, Fable, Bapu, My Own True Family, Runaway Kite, Sea Fever, Cat, Snail) and Unseen Passage Solving (include short excerpt in questionText)."
-            TopperSubjectTrack.ENGLISH_WRITING -> "FOCUS STRICTLY ON WBBSE English Writing Skills (10 Marks each for LAQ, format tips for MCQ/SAQ): Paragraph, School Notice, Editorial Letter, Newspaper Report, Story, Biography."
-            TopperSubjectTrack.KONI_GRAMMAR -> "FOCUS STRICTLY ON WBBSE 'কোনি (মতি নন্দী)' ও বাংলা ব্যাকরণ (কারক, সমাস, বাক্য, বাচ্য)."
-            else -> "Cover diverse official WBBSE Class 10 chapters across the full syllabus of ${track.bengaliName}."
-        }
+        val focusNote = cat.aiPromptScopeRule
         val composition = buildString {
             append("Batch ${batchIndex + 1}/$totalBatches (Seed $setSeed). Generate EXACTLY ${mcqTarget + saqTarget + laqTarget} unique questions: ")
             if (mcqTarget > 0) append("$mcqTarget Section A MCQs (1m each, 4 distinct options), ")
@@ -289,7 +282,7 @@ class TopperAiService {
                 TopperSectionType.SECTION_A_MCQ, TopperSectionType.SECTION_B_VSAQ -> 1
                 TopperSectionType.SECTION_C_SAQ_2M -> WbbseMarkDistribution.enforceMarks(
                     rawMarks = rawMarks,
-                    subject = subj,
+                    category = cat,
                     type = if ((subj == WbbseSubject.HISTORY && rawMarks >= 4) || (subj == WbbseSubject.GEOGRAPHY && rawMarks == 3)) {
                         OnlineExamQuestionType.ANALYTICAL
                     } else {
@@ -299,13 +292,13 @@ class TopperAiService {
                 )
                 TopperSectionType.SECTION_D_BROAD -> WbbseMarkDistribution.enforceMarks(
                     rawMarks = rawMarks,
-                    subject = subj,
+                    category = cat,
                     type = OnlineExamQuestionType.LAQ,
                     questionText = qText
                 )
                 TopperSectionType.SECTION_E_SPECIAL -> WbbseMarkDistribution.enforceMarks(
                     rawMarks = rawMarks,
-                    subject = subj,
+                    category = cat,
                     type = OnlineExamQuestionType.LAQ,
                     questionText = qText
                 )

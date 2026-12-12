@@ -642,8 +642,8 @@ private fun TopperMasteryDashboard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                val defaultMapDomain = if (topperState.selectedTrack == TopperSubjectTrack.HISTORY) {
-                    MapBoardDomain.HISTORY
+                val defaultMapDomain = if (topperState.selectedTrack == TopperSubjectTrack.HISTORY_AND_GEOGRAPHY) {
+                    MapBoardDomain.MIXED
                 } else {
                     MapBoardDomain.GEOGRAPHY
                 }

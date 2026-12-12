@@ -57,9 +57,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.ai.OnlineAiConfigState
+import com.example.model.ALL_WBBSE_EXAM_CATEGORIES
 import com.example.model.OnlineExamQuestionType
 import com.example.model.OnlineExamStudioStage
 import com.example.model.OnlineExamStudioUiState
+import com.example.model.WbbseExamCategory
 import com.example.model.WbbseMarkDistribution
 import com.example.model.WbbseSubject
 import com.example.ui.common.PixelArtSubjectIcon
@@ -87,6 +89,7 @@ fun OnlineExamStudioScreen(
     onlineAiConfig: OnlineAiConfigState,
     onBack: () -> Unit,
     onSelectSubject: (WbbseSubject) -> Unit,
+    onSelectCategory: (WbbseExamCategory) -> Unit = {},
     onSelectFullSyllabus: () -> Unit,
     onToggleChapter: (String) -> Unit,
     onSelectQuestionType: (OnlineExamQuestionType) -> Unit,
@@ -107,6 +110,7 @@ fun OnlineExamStudioScreen(
     modifier: Modifier = Modifier
 ) {
     BackHandler(enabled = true) { onBack() }
+    val activeCategory = state.selectedCategory ?: state.selectedSubject?.let { WbbseExamCategory.defaultForSubject(it) }
 
     Box(
         modifier = modifier
@@ -162,23 +166,22 @@ fun OnlineExamStudioScreen(
                             )
                             val subLine = when (state.stage) {
                                 OnlineExamStudioStage.SUBJECT_SELECT ->
-                                    "ধাপ ১/৩ • বিষয় বাছাই করো (প্রতিবার ১০০% নতুন প্রশ্ন)"
+                                    "ধাপ ১/৩ • সম্পূর্ণ ১৬টি WBBSE বিভাগ বাছাই করো"
                                 OnlineExamStudioStage.CONFIG ->
-                                    "${state.selectedSubject?.bengaliName.orEmpty()} • অধ্যায়, ধরন ও প্রশ্ন সংখ্যা"
+                                    "${activeCategory?.shortPillBn ?: state.selectedSubject?.bengaliName.orEmpty()} • অধ্যায়, ধরন ও প্রশ্ন সংখ্যা"
                                 OnlineExamStudioStage.GENERATING ->
-                                    "অনলাইন AI ইউনিক প্রশ্নপত্র তৈরি করছে..."
+                                    "${activeCategory?.shortPillBn ?: "WBBSE"} প্রশ্নপত্র তৈরি হচ্ছে..."
                                 OnlineExamStudioStage.ACTIVE_EXAM -> {
-                                    val subj = state.selectedSubject
-                                    val typeLabel = if (subj != null) {
-                                        val s = WbbseMarkDistribution.getSpec(subj, state.selectedType)
+                                    val typeLabel = if (activeCategory != null) {
+                                        val s = WbbseMarkDistribution.getSpec(activeCategory, state.selectedType)
                                         "${s.labelBn} (${s.marksBadgeBn})"
                                     } else {
                                         state.selectedType.labelBn
                                     }
-                                    "${subj?.bengaliName.orEmpty()} • $typeLabel (${state.answeredCount}/${state.questions.size} উত্তর দেওয়া)"
+                                    "${activeCategory?.shortPillBn.orEmpty()} • $typeLabel (${state.answeredCount}/${state.questions.size} উত্তর দেওয়া)"
                                 }
                                 OnlineExamStudioStage.EVALUATING ->
-                                    "AI পরীক্ষক খাতা মূল্যায়ন করছে..."
+                                    "পরীক্ষক খাতা মূল্যায়ন করছে..."
                                 OnlineExamStudioStage.RESULT ->
                                     "পরীক্ষার পূর্ণাঙ্গ ফলাফল ও মডেল উত্তর"
                             }
@@ -232,7 +235,7 @@ fun OnlineExamStudioScreen(
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Text(
-                                    text = "প্রতিবার নতুন অনলাইন পরীক্ষা ও খাতা যাচাইয়ের জন্য 'মডেল' সেটিংসে Gemini, ChatGPT বা Claude-এর API Key সেভ করো।",
+                                    text = "লাইভ অনলাইন AI প্রশ্ন ও খাতার ছবি যাচাইয়ের জন্য 'মডেল' সেটিংসে API Key দাও (না দিলেও অফলাইন WBBSE ব্যাংক চালু আছে)।",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = OffWhiteText,
                                     modifier = Modifier.weight(1f)
@@ -314,6 +317,9 @@ fun OnlineExamStudioScreen(
                     OnlineExamStudioStage.SUBJECT_SELECT -> {
                         OnlineExamSubjectSelectionView(
                             onlineAiConfig = onlineAiConfig,
+                            onSelectCategory = { cat ->
+                                onSelectCategory(cat)
+                            },
                             onSelectSubject = onSelectSubject
                         )
                     }
@@ -385,6 +391,7 @@ fun OnlineExamStudioScreen(
 @Composable
 private fun OnlineExamSubjectSelectionView(
     onlineAiConfig: OnlineAiConfigState,
+    onSelectCategory: (WbbseExamCategory) -> Unit,
     onSelectSubject: (WbbseSubject) -> Unit
 ) {
     LazyColumn(
@@ -427,49 +434,53 @@ private fun OnlineExamSubjectSelectionView(
                             modifier = Modifier.size(20.dp)
                         )
                         Text(
-                            text = "জিরো-চ্যাটিং ইউনিক পরীক্ষা স্টুডিও",
+                            text = "জিরো-চ্যাটিং ১৬-বিভাগ WBBSE পরীক্ষা স্টুডিও",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.ExtraBold,
                             color = Color.White
                         )
                     }
                     Text(
-                        text = "কোনো প্রম্পট লিখতে হবে না! শুধু বিষয়, অধ্যায়, MCQ/SAQ/বড় প্রশ্ন ও সংখ্যা (১০–১২০) বেছে নাও — প্রতিবার ১০০% নতুন, রিপিট-মুক্ত বোর্ড প্রশ্নপত্র তৈরি হবে।",
+                        text = "সাহিত্য, প্রবন্ধ, সিরাজদ্দৌলা (৪), কোনি (৫), বঙ্গানুবাদ (৪), বাংলা-ইংরেজি রাইটিং (১০), Seen/Unseen/Grammar/Vocab সহ ১৬টি WBBSE বিভাগ থেকেই ১০–১২০টি নতুন প্রশ্ন!",
                         style = MaterialTheme.typography.bodySmall,
                         color = Color(0xFFE2E8F0)
                     )
-                    if (onlineAiConfig.hasActiveApiKey) {
-                        Text(
-                            text = "সক্রিয় ইঞ্জিন: ${onlineAiConfig.activeProviderBadge} • WBBSE স্টাডি-অনলি মোড",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFF86EFAC)
-                        )
-                    }
+                    Text(
+                        text = if (onlineAiConfig.hasActiveApiKey) {
+                            "সক্রিয় ইঞ্জিন: ${onlineAiConfig.activeProviderBadge} • অনলাইন ও অফলাইন হাইব্রিড"
+                        } else {
+                            "⚡ অফলাইন যাচাইকৃত WBBSE ব্যাংক রেডি • চাইলে API Key যুক্ত করে অনলাইন AI চালাও"
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF86EFAC)
+                    )
                 }
             }
         }
 
         item {
             Text(
-                text = "ধাপ ১: মাধ্যমিকের বিষয় বাছাই করো (৭টি বিষয়)",
+                text = "ধাপ ১: সম্পূর্ণ ১৬টি WBBSE পরীক্ষার বিভাগ বাছাই করো",
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.ExtraBold,
                 color = OffWhiteText
             )
         }
 
-        items(WbbseSubject.entries.size, key = { WbbseSubject.entries[it].id }) { idx ->
-            val subject = WbbseSubject.entries[idx]
+        items(ALL_WBBSE_EXAM_CATEGORIES.size, key = { ALL_WBBSE_EXAM_CATEGORIES[it].id }) { idx ->
+            val category = ALL_WBBSE_EXAM_CATEGORIES[idx]
             Surface(
-                onClick = { onSelectSubject(subject) },
+                onClick = {
+                    onSelectCategory(category)
+                },
                 shape = RoundedCornerShape(16.dp),
                 color = DarkSlateCard,
-                border = BorderStroke(1.2.dp, subject.accentColor.copy(alpha = 0.55f)),
+                border = BorderStroke(1.2.dp, category.accentColor.copy(alpha = 0.55f)),
                 modifier = Modifier
                     .fillMaxWidth()
                     .minimumInteractiveComponentSize()
-                    .testTag("online_exam_subject_${subject.id}")
+                    .testTag("online_exam_category_${category.id}")
             ) {
                 Row(
                     modifier = Modifier
@@ -482,36 +493,49 @@ private fun OnlineExamSubjectSelectionView(
                         modifier = Modifier
                             .size(44.dp)
                             .background(
-                                subject.accentColor.copy(alpha = 0.16f),
+                                category.accentColor.copy(alpha = 0.18f),
                                 RoundedCornerShape(12.dp)
                             ),
                         contentAlignment = Alignment.Center
                     ) {
-                        PixelArtSubjectIcon(
-                            subject = subject,
-                            size = 30.dp
+                        Icon(
+                            imageVector = category.icon,
+                            contentDescription = category.shortPillBn,
+                            tint = category.accentColor,
+                            modifier = Modifier.size(24.dp)
                         )
                     }
-                    Column(modifier = Modifier.weight(1f)) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
                         Text(
-                            text = subject.bengaliName,
-                            style = MaterialTheme.typography.titleMedium,
+                            text = "${category.orderNumber}. ${category.titleBn}",
+                            style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.ExtraBold,
-                            color = OffWhiteText
+                            color = OffWhiteText,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
-                        val typeSummary = WbbseMarkDistribution.getTypesForSubject(subject)
-                            .joinToString(" • ") { "${it.labelBn.substringBefore(" /")} (${it.marksBadgeBn})" }
                         Text(
-                            text = typeSummary,
+                            text = category.marksSummaryBn,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = WarmAmberQuiz,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = category.focusHintBn,
                             style = MaterialTheme.typography.labelSmall,
                             color = MutedSlateText,
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
                     }
                     Surface(
                         shape = RoundedCornerShape(9.dp),
-                        color = subject.accentColor.copy(alpha = 0.22f)
+                        color = category.accentColor.copy(alpha = 0.24f)
                     ) {
                         Text(
                             text = "বাছাই →",
@@ -540,6 +564,7 @@ private fun OnlineExamConfigView(
     onOpenModelSettings: () -> Unit
 ) {
     val subject = state.selectedSubject ?: return
+    val activeCategory = state.selectedCategory ?: WbbseExamCategory.defaultForSubject(subject)
 
     LazyColumn(
         contentPadding = PaddingValues(16.dp),
@@ -548,12 +573,12 @@ private fun OnlineExamConfigView(
             .fillMaxSize()
             .testTag("online_exam_config_list")
     ) {
-        // Selected Subject Header Card
+        // Selected Category Header Card
         item {
             Card(
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(containerColor = DarkSlateCard),
-                border = BorderStroke(1.dp, subject.accentColor.copy(alpha = 0.55f))
+                border = BorderStroke(1.dp, activeCategory.accentColor.copy(alpha = 0.55f))
             ) {
                 Row(
                     modifier = Modifier
@@ -562,16 +587,28 @@ private fun OnlineExamConfigView(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    PixelArtSubjectIcon(subject = subject, size = 34.dp)
-                    Column(modifier = Modifier.weight(1f)) {
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .background(activeCategory.accentColor.copy(alpha = 0.2f), RoundedCornerShape(11.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = activeCategory.icon,
+                            contentDescription = activeCategory.shortPillBn,
+                            tint = activeCategory.accentColor,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
-                            text = "${subject.bengaliName} (${subject.englishName})",
+                            text = "${activeCategory.orderNumber}. ${activeCategory.titleBn}",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.ExtraBold,
                             color = OffWhiteText
                         )
                         Text(
-                            text = "অ্যান্টি-রিপিট ইঞ্জিন চালু • প্রতিবার ১০০% নতুন প্রশ্নপত্র",
+                            text = activeCategory.blueprintSummaryBn,
                             style = MaterialTheme.typography.labelSmall,
                             color = EmeraldGreenProgress
                         )
@@ -580,10 +617,10 @@ private fun OnlineExamConfigView(
             }
         }
 
-        // Step 2A: Subject-Wise Authentic WBBSE Question Type Selector
+        // Step 2A: Category-Wise Authentic WBBSE Question Type Selector
         item {
-            val typeSpecs = WbbseMarkDistribution.getTypesForSubject(subject)
-            val activeSpec = WbbseMarkDistribution.getSpec(subject, state.selectedType)
+            val typeSpecs = WbbseMarkDistribution.getTypesForCategory(activeCategory)
+            val activeSpec = WbbseMarkDistribution.getSpec(activeCategory, state.selectedType)
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = "ধাপ ২: প্রশ্নের ধরন ও WBBSE পূর্ণমান বেছে নাও",
@@ -798,9 +835,10 @@ private fun OnlineExamConfigView(
             }
         }
 
-        // Start Exam CTA Button
+        // Start Exam CTA Button (Works both Online AI & Offline Verified Bank)
         item {
-            if (hasApiKey) {
+            val activeSpec = WbbseMarkDistribution.getSpec(activeCategory, state.selectedType)
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Button(
                     onClick = onStartFreshExam,
                     shape = RoundedCornerShape(16.dp),
@@ -819,39 +857,45 @@ private fun OnlineExamConfigView(
                         modifier = Modifier.size(24.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    val activeSpec = WbbseMarkDistribution.getSpec(subject, state.selectedType)
                     Text(
-                        text = "পরীক্ষা শুরু করুন (${state.selectedCount}টি ${activeSpec.labelBn} • ${activeSpec.marksBadgeBn})",
+                        text = if (hasApiKey) {
+                            "অনলাইন পরীক্ষা শুরু (${state.selectedCount}টি ${activeSpec.labelBn} • ${activeSpec.marksBadgeBn})"
+                        } else {
+                            "পরীক্ষা শুরু করুন (${state.selectedCount}টি ${activeSpec.labelBn} • ${activeSpec.marksBadgeBn})"
+                        },
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.ExtraBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-            } else {
-                Button(
-                    onClick = onOpenModelSettings,
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = WarmAmberQuiz,
-                        contentColor = DeepNavyBackground
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(54.dp)
-                        .testTag("online_exam_setup_key_cta_btn")
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Key,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "মডেল সেটিংসে API Key সেটআপ করুন",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.ExtraBold
-                    )
+
+                if (!hasApiKey) {
+                    OutlinedButton(
+                        onClick = onOpenModelSettings,
+                        shape = RoundedCornerShape(14.dp),
+                        border = BorderStroke(1.dp, WarmAmberQuiz.copy(alpha = 0.7f)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .minimumInteractiveComponentSize()
+                            .testTag("online_exam_setup_key_cta_btn")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Key,
+                            contentDescription = null,
+                            tint = WarmAmberQuiz,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "অনলাইন AI ও খাতার ছবি যাচাইয়ের জন্য API Key সেটআপ করুন (ঐচ্ছিক)",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = WarmAmberQuiz,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
             }
             Spacer(modifier = Modifier.height(16.dp))

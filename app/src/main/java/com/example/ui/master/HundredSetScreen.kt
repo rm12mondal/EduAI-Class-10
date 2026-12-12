@@ -64,6 +64,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.model.ALL_WBBSE_EXAM_CATEGORIES
+import com.example.model.WbbseExamCategory
 import com.example.model.WbbseMarkDistribution
 import com.example.model.WbbseSubject
 import com.example.ui.common.PixelArtSubjectIcon
@@ -82,6 +84,7 @@ fun HundredSetScreen(
     val scope = rememberCoroutineScope()
     var selectedSubject by remember { mutableStateOf<WbbseSubject?>(null) }
     var selectedChapter by remember { mutableStateOf<HundredSetChapterData?>(null) }
+    var selectedCategory by remember { mutableStateOf<WbbseExamCategory?>(null) }
     var activeTab by remember { mutableStateOf(0) } // 0: Suggestions, 1: QBank, 2: AI Chat
     var isBlueprintExpanded by remember { mutableStateOf(false) }
 
@@ -99,6 +102,7 @@ fun HundredSetScreen(
             showEvaluatorDialog -> showEvaluatorDialog = false
             selectedChapter != null -> selectedChapter = null
             selectedSubject != null -> selectedSubject = null
+            selectedCategory != null -> selectedCategory = null
             else -> onBack()
         }
     }
@@ -127,6 +131,7 @@ fun HundredSetScreen(
                         onClick = {
                             if (selectedChapter != null) selectedChapter = null
                             else if (selectedSubject != null) selectedSubject = null
+                            else if (selectedCategory != null) selectedCategory = null
                             else onBack()
                         },
                         modifier = Modifier
@@ -148,9 +153,10 @@ fun HundredSetScreen(
                         )
                         Text(
                             text = when {
+                                selectedCategory != null -> "${selectedCategory?.titleBn} • ${selectedCategory?.marksSummaryBn}"
                                 selectedChapter != null -> "${selectedSubject?.bengaliName} • ${selectedChapter?.chapterTitle}"
                                 selectedSubject != null -> "${selectedSubject?.bengaliName} • সম্পূর্ণ WBBSE সিলেবাস (${HundredSetRepository.getChaptersForSubject(selectedSubject!!).size}টি অধ্যায়)"
-                                else -> "মাধ্যমিক ২০২৬ শতভাগ নিশ্চিতকরণ সেট (৭টি বিষয় • ৮৩টি অধ্যায়)"
+                                else -> "মাধ্যমিক ২০২৬ শতভাগ নিশ্চিতকরণ সেট (৭টি বিষয় • ৮৩টি অধ্যায় • ১৬টি পরীক্ষার বিভাগ)"
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -163,6 +169,13 @@ fun HundredSetScreen(
 
             // Content Flow
             when {
+                selectedCategory != null -> {
+                    HundredCategoryPracticeView(
+                        category = selectedCategory!!,
+                        onShowMessage = onShowMessage,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
                 selectedChapter != null -> {
                     val subj = selectedSubject ?: WbbseSubject.BENGALI
                     val chapter = selectedChapter!!
@@ -805,6 +818,92 @@ fun HundredSetScreen(
                                             fontWeight = FontWeight.Bold,
                                             color = EmeraldGreenProgress,
                                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        item(key = "hundred_all_16_categories_header") {
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Surface(
+                                color = OnlineCobalt.copy(alpha = 0.12f),
+                                shape = RoundedCornerShape(16.dp),
+                                border = BorderStroke(1.dp, OnlineCobalt.copy(alpha = 0.4f)),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(14.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Text(
+                                        text = "🎯 সম্পূর্ণ ১৬টি WBBSE পরীক্ষার বিভাগ (প্রশ্ন জেনারেটর ও প্র্যাকটিস)",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = OnlineCobalt
+                                    )
+                                    Text(
+                                        text = "সিরাজদ্দৌলা (৪), কোনি (৫), বঙ্গানুবাদ (৪), সংলাপ/প্রতিবেদন/প্রবন্ধ (৫/১০), English Seen/Unseen/Grammar/Vocab (৮)/Writing (১০) সহ সব ১৬টি বিভাগের প্র্যাকটিস।",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
+
+                        items(ALL_WBBSE_EXAM_CATEGORIES, key = { "hundred_cat_${it.id}" }) { cat ->
+                            Card(
+                                shape = RoundedCornerShape(16.dp),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                border = BorderStroke(1.dp, cat.accentColor.copy(alpha = 0.4f)),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { selectedCategory = cat }
+                                    .testTag("hundred_category_card_${cat.id}")
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(14.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(44.dp)
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .background(cat.accentColor.copy(alpha = 0.16f)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = cat.icon,
+                                            contentDescription = null,
+                                            tint = cat.accentColor,
+                                            modifier = Modifier.size(24.dp)
+                                        )
+                                    }
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                                    ) {
+                                        Text(
+                                            text = "${cat.orderNumber}. ${cat.titleBn}",
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                        Text(
+                                            text = cat.marksSummaryBn,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = cat.accentColor
+                                        )
+                                        Text(
+                                            text = cat.focusHintBn,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis
                                         )
                                     }
                                 }
