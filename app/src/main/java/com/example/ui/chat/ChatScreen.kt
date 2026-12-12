@@ -194,6 +194,7 @@ fun ChatScreen(
     voiceInjectedText: String? = null,
     onConsumeVoiceInjectedText: () -> Unit = {},
     onOpenHundredSet: () -> Unit = {},
+    onOpenVault: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var inputText by rememberSaveable { mutableStateOf("") }
@@ -424,6 +425,7 @@ fun ChatScreen(
                 onOpenFeynmanMode = onOpenFeynmanMode,
                 onOpenBoardExaminer = onOpenBoardExaminer,
                 onOpenShortMaster = onOpenShortMaster,
+                onOpenVault = onOpenVault,
                 onQuickPromptClick = { prompt ->
                     isPopupChatOpen = true
                     onSendQuestion(prompt)
@@ -863,6 +865,7 @@ private fun ChatWelcomeState(
     onOpenFeynmanMode: () -> Unit = {},
     onOpenBoardExaminer: () -> Unit = {},
     onOpenShortMaster: () -> Unit = {},
+    onOpenVault: () -> Unit = {},
     onQuickPromptClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -1223,6 +1226,47 @@ private fun ChatWelcomeState(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
+                    }
+                }
+            }
+        }
+
+        // Exam Vault Entry Card
+        item(key = "home_exam_vault_entry_card") {
+            Surface(
+                onClick = onOpenVault,
+                shape = RoundedCornerShape(16.dp),
+                color = OnlineCobalt.copy(alpha = 0.12f),
+                border = BorderStroke(1.2.dp, OnlineCobalt.copy(alpha = 0.5f)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .minimumInteractiveComponentSize()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "📊 আমার পরীক্ষার ইতিহাস ও ভল্ট",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = OnlineCobalt
+                        )
+                        Text(
+                            text = "সকল মক টেস্ট, কাস্টম প্রশ্ন জেনারেটর, ম্যাপ পয়েন্টিং ও ভুল সংশোধনের পূর্ণাঙ্গ আর্কাইভ",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    FilledTonalButton(
+                        onClick = onOpenVault,
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("খুলুন →")
                     }
                 }
             }

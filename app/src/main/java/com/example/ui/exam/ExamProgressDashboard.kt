@@ -109,6 +109,7 @@ fun ExamProgressDashboard(
     onOpenReadingForSubject: ((WbbseSubject) -> Unit)? = null,
     onPracticeSubject: (WbbseSubject) -> Unit,
     onClearHistory: () -> Unit,
+    onOpenVault: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val reportSummary = remember(stats, attempts, readChapterKeys, gamificationState.boardReadinessPercent) {
@@ -127,6 +128,45 @@ fun ExamProgressDashboard(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        // 0. Vault Entry Card Button
+        item(key = "exam_vault_entry_dashboard_card") {
+            Card(
+                onClick = onOpenVault,
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = OnlineCobalt.copy(alpha = 0.12f)),
+                border = BorderStroke(1.2.dp, OnlineCobalt.copy(alpha = 0.5f)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "📊 আমার পরীক্ষার ইতিহাস ও ভল্ট",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = OnlineCobalt
+                        )
+                        Text(
+                            text = "সকল মক টেস্ট, কাস্টম প্রশ্ন জেনারেটর, ম্যাপ পয়েন্টিং ও ভুল সংশোধনের পূর্ণাঙ্গ আর্কাইভ",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    FilledTonalButton(
+                        onClick = onOpenVault,
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("খুলুন →")
+                    }
+                }
+            }
+        }
+
         // 1. মাধ্যমিক পরীক্ষার কাউন্টডাউন ও সামগ্রিক প্রস্তুতি কার্ড
         item(key = "madhyamik_countdown_report_card") {
             MadhyamikCountdownAndReadinessCard(

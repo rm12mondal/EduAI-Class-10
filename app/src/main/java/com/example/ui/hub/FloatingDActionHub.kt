@@ -166,6 +166,8 @@ fun FloatingDActionHub(
     onShortcutGrammarLab: () -> Unit,
     onShortcutExportPdf: () -> Unit,
     onShortcutSettings: () -> Unit,
+    onShortcutHundredSet: () -> Unit = {},
+    onShortcutExamVault: () -> Unit = {},
     isAnyExternalModalOpen: Boolean = false,
     onTriggerRajTextbookAction: (RajTextbookActionPayload) -> Unit = {},
     personalAssistantState: com.example.viewmodel.PersonalAiAssistantUiState = com.example.viewmodel.PersonalAiAssistantUiState(),
@@ -447,6 +449,14 @@ fun FloatingDActionHub(
                         onShortcutSettings = {
                             isMenuOpen = false
                             onShortcutSettings()
+                        },
+                        onShortcutHundredSet = {
+                            isMenuOpen = false
+                            onShortcutHundredSet()
+                        },
+                        onShortcutExamVault = {
+                            isMenuOpen = false
+                            onShortcutExamVault()
                         }
                     )
                 }
@@ -1012,7 +1022,9 @@ private fun DHubPopupMenuCard(
     onShortcutBrahmastram: () -> Unit,
     onShortcutGrammarLab: () -> Unit,
     onShortcutExportPdf: () -> Unit,
-    onShortcutSettings: () -> Unit
+    onShortcutSettings: () -> Unit,
+    onShortcutHundredSet: () -> Unit,
+    onShortcutExamVault: () -> Unit
 ) {
     Surface(
         shape = RoundedCornerShape(24.dp),

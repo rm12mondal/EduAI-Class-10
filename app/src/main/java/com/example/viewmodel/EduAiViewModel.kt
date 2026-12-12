@@ -194,6 +194,7 @@ data class EduAiUiState(
     val showFloatingRaj: Boolean = true,
     val showFloatingD: Boolean = true,
     val isHundredSetOpen: Boolean = false,
+    val isExamVaultOpen: Boolean = false,
     val universalApiEnabled: Boolean = false,
     val universalApiKey: String = "",
     val universalApiBaseUrl: String = "https://api.openai.com/v1",
@@ -220,7 +221,8 @@ private data class LocalUiNavigationState(
     val pendingExamPhoto: PendingPhotoAttachment? = null,
     val examChat: ExamChatUiState = ExamChatUiState(),
     val errorMessage: String? = null,
-    val isHundredSetOpen: Boolean = false
+    val isHundredSetOpen: Boolean = false,
+    val isExamVaultOpen: Boolean = false
 )
 
 private data class FastLearningLocalNav(
@@ -2858,6 +2860,17 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
 
     fun closeHundredSetWorkspace() {
         localState.update { it.copy(isHundredSetOpen = false) }
+    }
+
+    fun openExamVault() {
+        setDailyPlannerSheetOpen(false)
+        closeMindMap()
+        closeAllOverlaysForShortcut()
+        localState.update { it.copy(isExamVaultOpen = true) }
+    }
+
+    fun closeExamVault() {
+        localState.update { it.copy(isExamVaultOpen = false) }
     }
 
     fun saveUniversalApiSettings(enabled: Boolean, apiKey: String, baseUrl: String, modelName: String) {

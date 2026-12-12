@@ -136,6 +136,7 @@ fun ExamScreen(
     readChapterKeys: Set<String> = emptySet(),
     onChangeExamDate: (() -> Unit)? = null,
     onOpenReadingForSubject: ((WbbseSubject) -> Unit)? = null,
+    onOpenVault: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     // 0 = 3-in-1 Smart Exam Chat, 1 = Offline 252+ Question Bank, 2 = Score & Progress Dashboard
@@ -299,6 +300,7 @@ fun ExamScreen(
                         activeSubTab = 1
                     },
                     onClearHistory = onClearExamHistory,
+                    onOpenVault = onOpenVault,
                     modifier = Modifier.weight(1f)
                 )
             }

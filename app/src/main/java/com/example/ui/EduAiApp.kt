@@ -72,6 +72,7 @@ import com.example.ui.branding.ResolvedAppBranding
 import com.example.ui.chat.ChatScreen
 import com.example.ui.crafting.CraftingScreen
 import com.example.ui.exam.ExamScreen
+import com.example.ui.exam.ExamVaultScreen
 import com.example.ui.exam.OnlineExamStudioScreen
 import com.example.ui.exam.ShortMasterScreen
 import com.example.ui.exam.TenYearsExamScreen
@@ -930,7 +931,24 @@ fun EduAiApp(
                 uiState.isHundredSetOpen -> {
                     HundredSetScreen(
                         onBack = viewModel::closeHundredSetWorkspace,
-                        onShowMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } }
+                        onShowMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } },
+                        onPrepareSystemPicker = viewModel::suppressNextStartLockForSystemPicker,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding)
+                    )
+                }
+
+                uiState.isExamVaultOpen -> {
+                    ExamVaultScreen(
+                        onBack = viewModel::closeExamVault,
+                        onRelaunchExam = { record ->
+                            viewModel.closeExamVault()
+                            scope.launch { snackbarHostState.showSnackbar("পরীক্ষা পুনরায় শুরু করার জন্য প্রশ্ন সেট প্রস্তুত: ${record.examTitle}") }
+                        },
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding)
                     )
                 }
 
@@ -1210,6 +1228,8 @@ private fun IsolatedFloatingDHubHost(
         onShortcutGrammarLab = viewModel::shortcutOpenGrammarLab,
         onShortcutExportPdf = viewModel::exportLatestToPdfFromDHub,
         onShortcutSettings = viewModel::shortcutOpenSettings,
+        onShortcutHundredSet = viewModel::openHundredSetWorkspace,
+        onShortcutExamVault = viewModel::openExamVault,
         isAnyExternalModalOpen = isAnyExternalModalOpen,
         onTriggerRajTextbookAction = viewModel::handleRajTextbookPageAction,
         personalAssistantState = personalAssistantState,
@@ -1294,7 +1314,8 @@ private fun ActiveScreenHost(
             onShowToast = onShowSnackbar,
             voiceInjectedText = voiceInjectedText,
             onConsumeVoiceInjectedText = viewModel::consumeVoiceInjectedText,
-            onOpenHundredSet = viewModel::openHundredSetWorkspace
+            onOpenHundredSet = viewModel::openHundredSetWorkspace,
+            onOpenVault = viewModel::openExamVault
         )
 
         AppTab.SUBJECTS -> SubjectsScreen(
@@ -1356,7 +1377,8 @@ private fun ActiveScreenHost(
             gamificationState = gamificationState,
             readChapterKeys = readChapterKeys,
             onChangeExamDate = viewModel::openDateStudyChangeDate,
-            onOpenReadingForSubject = { subj -> viewModel.openUnifiedReadingLearning(subject = subj) }
+            onOpenReadingForSubject = { subj -> viewModel.openUnifiedReadingLearning(subject = subj) },
+            onOpenVault = viewModel::openExamVault
         )
 
         AppTab.TOPPER -> TopperScreen(
