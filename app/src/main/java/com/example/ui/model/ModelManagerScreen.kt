@@ -170,6 +170,8 @@ fun ModelManagerScreen(
     onToggleFloatingAiHelp: (Boolean) -> Unit = {},
     onToggleFloatingRaj: (Boolean) -> Unit = {},
     onToggleFloatingD: (Boolean) -> Unit = {},
+    onSaveUniversalApi: (Boolean, String, String, String) -> Unit = { _, _, _, _ -> },
+    onTestUniversalApi: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     // Zero-permission Android Storage Access Framework (SAF) file picker
@@ -1684,6 +1686,137 @@ fun ModelManagerScreen(
                                 onCheckedChange = onToggleFloatingD,
                                 modifier = Modifier.testTag("switch_floating_d")
                             )
+                        }
+                    }
+                }
+            }
+
+            // 1b. Universal All-Rounder API Engine Card
+            item(key = "universal_all_rounder_api_card") {
+                Card(
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.2.dp, OnlineCobalt.copy(alpha = 0.45f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("universal_all_rounder_api_card")
+                ) {
+                    var universalEnabled by rememberSaveable { mutableStateOf(uiState.universalApiEnabled) }
+                    var universalKeyInput by rememberSaveable { mutableStateOf(uiState.universalApiKey) }
+                    var universalBaseUrlInput by rememberSaveable { mutableStateOf(uiState.universalApiBaseUrl) }
+                    var universalModelNameInput by rememberSaveable { mutableStateOf(uiState.universalApiModelName) }
+                    var showUniversalKey by remember { mutableStateOf(false) }
+
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.DeveloperBoard,
+                                    contentDescription = null,
+                                    tint = OnlineCobalt,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                                Column {
+                                    Text(
+                                        text = "অলরাউন্ডার API (Universal All-Rounder API)",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = "যেকোনো OpenAI-compatible বা কাস্টম Base URL মডেল ব্যবহার করুন",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                            Switch(
+                                checked = universalEnabled,
+                                onCheckedChange = { en ->
+                                    universalEnabled = en
+                                    onSaveUniversalApi(en, universalKeyInput, universalBaseUrlInput, universalModelNameInput)
+                                },
+                                modifier = Modifier.testTag("switch_universal_api_enabled")
+                            )
+                        }
+
+                        if (universalEnabled) {
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+                            OutlinedTextField(
+                                value = universalBaseUrlInput,
+                                onValueChange = {
+                                    universalBaseUrlInput = it
+                                    onSaveUniversalApi(universalEnabled, universalKeyInput, it, universalModelNameInput)
+                                },
+                                label = { Text("Base URL (যেমন: https://api.openai.com/v1)") },
+                                singleLine = true,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("universal_api_base_url_input")
+                            )
+
+                            OutlinedTextField(
+                                value = universalKeyInput,
+                                onValueChange = {
+                                    universalKeyInput = it
+                                    onSaveUniversalApi(universalEnabled, it, universalBaseUrlInput, universalModelNameInput)
+                                },
+                                label = { Text("API Key / Bearer Token") },
+                                singleLine = true,
+                                visualTransformation = if (showUniversalKey) VisualTransformation.None else PasswordVisualTransformation(),
+                                trailingIcon = {
+                                    IconButton(onClick = { showUniversalKey = !showUniversalKey }) {
+                                        Icon(
+                                            imageVector = if (showUniversalKey) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                                            contentDescription = "Toggle visibility"
+                                        )
+                                    }
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("universal_api_key_input")
+                            )
+
+                            OutlinedTextField(
+                                value = universalModelNameInput,
+                                onValueChange = {
+                                    universalModelNameInput = it
+                                    onSaveUniversalApi(universalEnabled, universalKeyInput, universalBaseUrlInput, it)
+                                },
+                                label = { Text("মডেল নাম (যেমন: gpt-4o, claude-3-5-sonnet বা ফাঁকা রাখলে auto-discovery)") },
+                                singleLine = true,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("universal_api_model_name_input")
+                            )
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                OutlinedButton(
+                                    onClick = onTestUniversalApi,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .testTag("test_universal_api_btn")
+                                ) {
+                                    Icon(imageVector = Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text("টেস্ট সংযোগ ও /models আবিষ্কার")
+                                }
+                            }
                         }
                     }
                 }

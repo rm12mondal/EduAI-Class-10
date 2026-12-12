@@ -120,6 +120,7 @@ fun TopperScreen(
     onOpenSavedPdfs: () -> Unit,
     onFocusSubject: (WbbseSubject) -> Unit,
     onShowSnackbar: (String) -> Unit,
+    onOpenHundredSet: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -179,7 +180,8 @@ fun TopperScreen(
                         onOpenBrahmastram = onOpenBrahmastram,
                         onOpenPocketBook = onOpenPocketBook,
                         onOpenSavedPdfs = onOpenSavedPdfs,
-                        onFocusSubject = onFocusSubject
+                        onFocusSubject = onFocusSubject,
+                        onOpenHundredSet = onOpenHundredSet
                     )
                 }
             }
@@ -204,7 +206,8 @@ private fun TopperMasteryDashboard(
     onOpenBrahmastram: () -> Unit,
     onOpenPocketBook: () -> Unit,
     onOpenSavedPdfs: () -> Unit,
-    onFocusSubject: (WbbseSubject) -> Unit
+    onFocusSubject: (WbbseSubject) -> Unit,
+    onOpenHundredSet: () -> Unit
 ) {
     var subjectPickerMode by remember { mutableStateOf<TopperPickerMode?>(null) }
 
@@ -332,6 +335,24 @@ private fun TopperMasteryDashboard(
                             ) {
                                 Text(
                                     text = "✨ আজকের টপার মক টেস্ট শুরু করুন →",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.ExtraBold
+                                )
+                            }
+
+                            Button(
+                                onClick = onOpenHundredSet,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = EmeraldGreenProgress,
+                                    contentColor = Color.White
+                                ),
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("topper_hundred_set_badge_btn")
+                            ) {
+                                Text(
+                                    text = "১০০-তে ১০০ সেট ✔ (100/100 Master Hub) →",
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.ExtraBold
                                 )

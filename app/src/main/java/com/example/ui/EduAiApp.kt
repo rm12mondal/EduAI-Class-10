@@ -100,6 +100,7 @@ import com.example.ui.master.PdfExportDialog
 import com.example.ui.master.PocketBookScreen
 import com.example.ui.master.SavedPdfLibraryScreen
 import com.example.ui.master.WritingStudioScreen
+import com.example.ui.master.HundredSetScreen
 import com.example.ui.model.ModelManagerScreen
 import com.example.ui.reading.ReadingLearningScreen
 import com.example.ui.security.AppLockScreen
@@ -293,7 +294,8 @@ fun EduAiApp(
         craftingState.isOpen ||
         onlineExamStudioState.isOpen ||
         readingLearningState.isOpen ||
-        tenYearsExamState.isOpen
+        tenYearsExamState.isOpen ||
+        uiState.isHundredSetOpen
 
     LaunchedEffect(uiState.errorMessage) {
         val error = uiState.errorMessage
@@ -925,6 +927,13 @@ fun EduAiApp(
                     )
                 }
 
+                uiState.isHundredSetOpen -> {
+                    HundredSetScreen(
+                        onBack = viewModel::closeHundredSetWorkspace,
+                        onShowMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } }
+                    )
+                }
+
                 smartLearningState.isOpen -> {
                     SmartLearningScreen(
                         state = smartLearningState,
@@ -1284,7 +1293,8 @@ private fun ActiveScreenHost(
             onExportPdf = viewModel::requestPdfExport,
             onShowToast = onShowSnackbar,
             voiceInjectedText = voiceInjectedText,
-            onConsumeVoiceInjectedText = viewModel::consumeVoiceInjectedText
+            onConsumeVoiceInjectedText = viewModel::consumeVoiceInjectedText,
+            onOpenHundredSet = viewModel::openHundredSetWorkspace
         )
 
         AppTab.SUBJECTS -> SubjectsScreen(
@@ -1379,7 +1389,8 @@ private fun ActiveScreenHost(
                 viewModel.selectTab(AppTab.SUBJECTS)
                 viewModel.openSubjectDetail(subj)
             },
-            onShowSnackbar = onShowSnackbar
+            onShowSnackbar = onShowSnackbar,
+            onOpenHundredSet = viewModel::openHundredSetWorkspace
         )
 
         AppTab.MODEL_HUB -> ModelManagerScreen(
@@ -1437,7 +1448,9 @@ private fun ActiveScreenHost(
             onDismissPersonalAssistantStatus = viewModel::dismissPersonalAssistantStatus,
             onToggleFloatingAiHelp = viewModel::toggleFloatingAiHelp,
             onToggleFloatingRaj = viewModel::toggleFloatingRaj,
-            onToggleFloatingD = viewModel::toggleFloatingD
+            onToggleFloatingD = viewModel::toggleFloatingD,
+            onSaveUniversalApi = viewModel::saveUniversalApiSettings,
+            onTestUniversalApi = viewModel::testUniversalApiConnection
         )
     }
 }

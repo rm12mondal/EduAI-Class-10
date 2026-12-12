@@ -62,6 +62,7 @@ import androidx.compose.material.icons.rounded.OfflineBolt
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.PictureAsPdf
 import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material.icons.rounded.StopCircle
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.Whatshot
@@ -192,6 +193,7 @@ fun ChatScreen(
     onShowToast: (String) -> Unit,
     voiceInjectedText: String? = null,
     onConsumeVoiceInjectedText: () -> Unit = {},
+    onOpenHundredSet: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var inputText by rememberSaveable { mutableStateOf("") }
@@ -302,7 +304,8 @@ fun ChatScreen(
             onOpenPopupChat = { isPopupChatOpen = true },
             onOpenModelHub = onOpenModelHub,
             onOpenSmartLearning = { onOpenSmartLearning(uiState.selectedChatSubject) },
-            onOpenPlannerSheet = onOpenPlannerSheet
+            onOpenPlannerSheet = onOpenPlannerSheet,
+            onOpenHundredSet = onOpenHundredSet
         )
 
         // 1c. Clear Bengali Prompt Card if Online Mode is ON without a saved API Key
@@ -592,7 +595,8 @@ private fun HybridChatHeader(
     onOpenPopupChat: () -> Unit,
     onOpenModelHub: () -> Unit,
     onOpenSmartLearning: () -> Unit,
-    onOpenPlannerSheet: () -> Unit
+    onOpenPlannerSheet: () -> Unit,
+    onOpenHundredSet: () -> Unit
 ) {
     val isOnlineMode = uiState.inferenceMode == InferenceMode.ONLINE
     val pillColor by animateColorAsState(
@@ -702,6 +706,44 @@ private fun HybridChatHeader(
                                 color = if (isOnlineMode) OnlineCobalt else SageOffline,
                                 fontWeight = FontWeight.Bold
                             )
+                        }
+                    }
+
+                    Surface(
+                        onClick = onOpenHundredSet,
+                        shape = RoundedCornerShape(14.dp),
+                        color = EmeraldGreenProgress.copy(alpha = 0.15f),
+                        border = BorderStroke(1.5.dp, EmeraldGreenProgress.copy(alpha = 0.5f)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("home_hundred_set_badge_btn")
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Verified,
+                                contentDescription = null,
+                                tint = EmeraldGreenProgress,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "১০০-তে ১০০ সেট ✔ (100/100 Master Hub)",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = EmeraldGreenProgress
+                                )
+                                Text(
+                                    text = "মাধ্যমিক ২০২৬ শতভাগ নিশ্চিতকরণ সাজেশন ও চ্যাপ্টার চ্যাট",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
                     }
 

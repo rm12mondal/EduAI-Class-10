@@ -38,7 +38,11 @@ data class StoredAppSettings(
     val launcherDisguiseId: String = "",
     val showFloatingAiHelp: Boolean = true,
     val showFloatingRaj: Boolean = true,
-    val showFloatingD: Boolean = true
+    val showFloatingD: Boolean = true,
+    val universalApiEnabled: Boolean = false,
+    val universalApiKey: String = "",
+    val universalApiBaseUrl: String = "https://api.openai.com/v1",
+    val universalApiModelName: String = ""
 )
 
 class SettingsDataStore(private val context: Context) {
@@ -67,6 +71,11 @@ class SettingsDataStore(private val context: Context) {
         val SHOW_FLOATING_AI_HELP = booleanPreferencesKey("show_floating_ai_help")
         val SHOW_FLOATING_RAJ = booleanPreferencesKey("show_floating_raj")
         val SHOW_FLOATING_D = booleanPreferencesKey("show_floating_d")
+
+        val UNIVERSAL_API_ENABLED = booleanPreferencesKey("universal_api_enabled")
+        val UNIVERSAL_API_KEY = stringPreferencesKey("universal_api_key")
+        val UNIVERSAL_API_BASE_URL = stringPreferencesKey("universal_api_base_url")
+        val UNIVERSAL_API_MODEL_NAME = stringPreferencesKey("universal_api_model_name")
     }
 
     val settingsFlow: Flow<StoredAppSettings> = context.eduAiDataStore.data.map { prefs ->
@@ -97,7 +106,11 @@ class SettingsDataStore(private val context: Context) {
             launcherDisguiseId = prefs[Keys.LAUNCHER_DISGUISE_ID] ?: "",
             showFloatingAiHelp = prefs[Keys.SHOW_FLOATING_AI_HELP] ?: true,
             showFloatingRaj = prefs[Keys.SHOW_FLOATING_RAJ] ?: true,
-            showFloatingD = prefs[Keys.SHOW_FLOATING_D] ?: true
+            showFloatingD = prefs[Keys.SHOW_FLOATING_D] ?: true,
+            universalApiEnabled = prefs[Keys.UNIVERSAL_API_ENABLED] ?: false,
+            universalApiKey = prefs[Keys.UNIVERSAL_API_KEY] ?: "",
+            universalApiBaseUrl = prefs[Keys.UNIVERSAL_API_BASE_URL] ?: "https://api.openai.com/v1",
+            universalApiModelName = prefs[Keys.UNIVERSAL_API_MODEL_NAME] ?: ""
         )
     }
 
@@ -242,6 +255,20 @@ class SettingsDataStore(private val context: Context) {
     suspend fun setFloatingD(show: Boolean) {
         context.eduAiDataStore.edit { prefs ->
             prefs[Keys.SHOW_FLOATING_D] = show
+        }
+    }
+
+    suspend fun setUniversalAllRounderApiSettings(
+        enabled: Boolean,
+        apiKey: String,
+        baseUrl: String,
+        modelName: String
+    ) {
+        context.eduAiDataStore.edit { prefs ->
+            prefs[Keys.UNIVERSAL_API_ENABLED] = enabled
+            prefs[Keys.UNIVERSAL_API_KEY] = apiKey.trim()
+            prefs[Keys.UNIVERSAL_API_BASE_URL] = baseUrl.trim().ifBlank { "https://api.openai.com/v1" }
+            prefs[Keys.UNIVERSAL_API_MODEL_NAME] = modelName.trim()
         }
     }
 

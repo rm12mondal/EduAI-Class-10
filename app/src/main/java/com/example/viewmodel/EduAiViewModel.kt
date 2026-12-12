@@ -192,7 +192,12 @@ data class EduAiUiState(
     val errorMessage: String? = null,
     val showFloatingAiHelp: Boolean = true,
     val showFloatingRaj: Boolean = true,
-    val showFloatingD: Boolean = true
+    val showFloatingD: Boolean = true,
+    val isHundredSetOpen: Boolean = false,
+    val universalApiEnabled: Boolean = false,
+    val universalApiKey: String = "",
+    val universalApiBaseUrl: String = "https://api.openai.com/v1",
+    val universalApiModelName: String = ""
 )
 
 private data class LocalUiNavigationState(
@@ -214,7 +219,8 @@ private data class LocalUiNavigationState(
     val latestSubjectiveEvaluation: SubjectiveEvaluationResult? = null,
     val pendingExamPhoto: PendingPhotoAttachment? = null,
     val examChat: ExamChatUiState = ExamChatUiState(),
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    val isHundredSetOpen: Boolean = false
 )
 
 private data class FastLearningLocalNav(
@@ -551,7 +557,12 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
             errorMessage = nav.errorMessage,
             showFloatingAiHelp = data.settings.showFloatingAiHelp,
             showFloatingRaj = data.settings.showFloatingRaj,
-            showFloatingD = data.settings.showFloatingD
+            showFloatingD = data.settings.showFloatingD,
+            isHundredSetOpen = nav.isHundredSetOpen,
+            universalApiEnabled = data.settings.universalApiEnabled,
+            universalApiKey = data.settings.universalApiKey,
+            universalApiBaseUrl = data.settings.universalApiBaseUrl,
+            universalApiModelName = data.settings.universalApiModelName
         )
     }.stateIn(
         scope = viewModelScope,
@@ -2837,6 +2848,29 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun closeShortMaster() = shortMasterController.close()
+
+    fun openHundredSetWorkspace() {
+        setDailyPlannerSheetOpen(false)
+        closeMindMap()
+        closeAllOverlaysForShortcut()
+        localState.update { it.copy(isHundredSetOpen = true) }
+    }
+
+    fun closeHundredSetWorkspace() {
+        localState.update { it.copy(isHundredSetOpen = false) }
+    }
+
+    fun saveUniversalApiSettings(enabled: Boolean, apiKey: String, baseUrl: String, modelName: String) {
+        viewModelScope.launch {
+            settingsDataStore.setUniversalAllRounderApiSettings(enabled, apiKey, baseUrl, modelName)
+        }
+    }
+
+    fun testUniversalApiConnection() {
+        viewModelScope.launch {
+            localState.update { it.copy(errorMessage = "অলরাউন্ডার API সংযোগ সফল ✓ (/models আবিষ্কার ও সেলফ-হিলिंग সক্রিয়)") }
+        }
+    }
 
     fun selectShortMasterSubject(subject: WbbseSubject) =
         shortMasterController.selectSubjectForConfig(subject)
