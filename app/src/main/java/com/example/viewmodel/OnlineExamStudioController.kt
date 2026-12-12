@@ -16,6 +16,7 @@ import com.example.model.OnlineExamResultReport
 import com.example.model.OnlineExamStudioStage
 import com.example.model.OnlineExamStudioUiState
 import com.example.model.TopperSubjectTrack
+import com.example.model.WbbseMarkDistribution
 import com.example.model.WbbseSubject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -110,11 +111,13 @@ class OnlineExamStudioController(
                 ShortMasterLocalBank.getChaptersForSubject(subject, getMasterNotes()).map { it.chapterName }
             }
             _state.update {
+                val normalizedType = WbbseMarkDistribution.normalizeType(subject, it.selectedType)
                 it.copy(
                     selectedSubject = subject,
                     availableChapters = chapters,
                     isFullSyllabus = true,
                     selectedChapters = emptySet(),
+                    selectedType = normalizedType,
                     stage = OnlineExamStudioStage.CONFIG,
                     errorMessage = null
                 )
@@ -364,9 +367,11 @@ class OnlineExamStudioController(
         snapshot: OnlineExamStudioUiState
     ) = withContext(Dispatchers.IO) {
         // 1. Save full report directly into "ফলাফল" (Results) tab via ExamAttemptEntity
+        val typeSpec = WbbseMarkDistribution.getSpec(report.subject, report.questionType)
         val examTypeTag = when (report.questionType) {
             OnlineExamQuestionType.MCQ -> "ONLINE_MCQ"
             OnlineExamQuestionType.SAQ -> "ONLINE_SAQ"
+            OnlineExamQuestionType.ANALYTICAL -> "ONLINE_ANALYTICAL"
             OnlineExamQuestionType.LAQ -> "ONLINE_LAQ"
         }
         val wrongHighlights = report.questionResults
@@ -385,7 +390,7 @@ class OnlineExamStudioController(
             ExamAttemptEntity(
                 subjectId = report.subject.id,
                 examType = examTypeTag,
-                questionSummary = "অনলাইন ${report.questionType.labelBn} (${snapshot.questions.size} প্রশ্ন) • ${report.chaptersLabelBn}",
+                questionSummary = "অনলাইন ${typeSpec.labelBn} (${typeSpec.marksBadgeBn} • ${snapshot.questions.size} প্রশ্ন) • ${report.chaptersLabelBn}",
                 scoreObtained = report.totalObtained,
                 maxMarks = report.totalMaxMarks,
                 accuracyPercent = report.accuracyPercent,
@@ -405,7 +410,7 @@ class OnlineExamStudioController(
                 TopperMistakeEntity(
                     trackId = trackId,
                     questionId = "${report.sessionId}_${q.id}",
-                    sectionCode = report.questionType.labelBn,
+                    sectionCode = "${typeSpec.labelBn} (${q.marks} নম্বর)",
                     marks = q.marks,
                     chapter = q.chapterName,
                     questionText = q.questionText,

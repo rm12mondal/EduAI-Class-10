@@ -19,6 +19,7 @@ import com.example.model.GgufModelStatus
 import com.example.model.InferenceMode
 import com.example.model.LlamaInferenceConfig
 import com.example.model.SubjectiveEvaluationResult
+import com.example.model.WbbseMarkDistribution
 import com.example.model.WbbseSubject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
@@ -643,7 +644,8 @@ class HybridEduAiRepository(
         4 -> "TARGET WEIGHTAGE: 4 Marks (Strict limit: 90–110 words, 4 structured bold sub-headings + dates/names)."
         5 -> "TARGET WEIGHTAGE: 5 Marks (Strict limit: 120–150 words, 1-line intro + 4–5 bold sub-headed points + diagram/formula note + 1-line conclusion)."
         8 -> "TARGET WEIGHTAGE: 8 Marks (Strict limit: 220–260 words, crisp intro + 6 bold analytical sub-headings with historical dates/names + crisp conclusion)."
-        else -> "Auto-match WBBSE Madhyamik mark weightage (2/3/4/5/8 marks) with strict concise word limit."
+        10 -> "TARGET WEIGHTAGE: 10 Marks (WBBSE Bengali Essay 400 words / English Writing Skill 100–120 words with proper format, heading, and structure)."
+        else -> "Auto-match WBBSE Madhyamik mark weightage (1/2/3/4/5/8/10 marks per subject rules) with strict concise word limit."
     }
 
     private fun buildNotebookEvaluationPrompt(
@@ -821,24 +823,30 @@ class HybridEduAiRepository(
             }
 
             ExamChatIntent.NORMAL_TEST -> {
+                val distRule = subject?.let { WbbseMarkDistribution.buildSubjectDistributionRule(it) }
+                    ?: "Follow authentic WBBSE subject-wise marks (History LAQ=8m, Physical Science LAQ=3m, English Writing=10m)."
                 append("[INTENT B — NORMAL TEST MODE (UNTIMED RELAXED PRACTICE)]\n")
-                append("- If the student is requesting a test, create a friendly, untimed chapter/page-focused WBBSE practice test (3 MCQs + 2 SAQs of 2 marks + 1 Broad question of 3/5 marks) strictly matching the requested subject, chapter (${analysis.chapterHint ?: "syllabus"}), and textbook page (${analysis.pageHint ?: "relevant pages"}).\n")
+                append("- MANDATORY WBBSE MARK RULE: $distRule\n")
+                append("- If the student is requesting a test, create a friendly, untimed chapter/page-focused WBBSE practice test (3 MCQs + 2 SAQs + 1 Broad/Analytical question using exact subject marks) strictly matching the requested subject, chapter (${analysis.chapterHint ?: "syllabus"}), and textbook page (${analysis.pageHint ?: "relevant pages"}).\n")
                 append("- If the student is submitting answers to the active Normal Test, grade each answer warmly, show correct answers with simple explanations, and write 'প্রাপ্ত নম্বর: X/Y' clearly on its own line.\n")
             }
 
             ExamChatIntent.MADHYAMIK_TEST -> {
+                val distRule = subject?.let { WbbseMarkDistribution.buildSubjectDistributionRule(it) }
+                    ?: "Follow authentic WBBSE subject-wise marks (History LAQ=8m, Physical Science LAQ=3m, English Writing=10m)."
                 append("[INTENT C — OFFICIAL WBBSE MADHYAMIK EXAM HALL SIMULATOR]\n")
+                append("- MANDATORY WBBSE MARK RULE: $distRule\n")
                 append("- Use official West Bengal Board of Secondary Education (WBBSE) Madhyamik paper structure:\n")
                 append("  • বিভাগ ‘ক’ (MCQ — ১ নম্বর)\n")
                 append("  • বিভাগ ‘খ’ (VSAQ — ১ নম্বর)\n")
-                append("  • বিভাগ ‘গ’ (SAQ — ২ নম্বর)\n")
-                append("  • বিভাগ ‘ঘ’ (বড় প্রশ্ন — ৩/৪/৫/৮ নম্বর)\n")
+                append("  • বিভাগ ‘গ’ (SAQ — ২ বা ৩ নম্বর বিষয় অনুযায়ী)\n")
+                append("  • বিভাগ ‘ঘ’ (বিশ্লেষণধর্মী / বড় প্রশ্ন — বিষয় অনুযায়ী: ইতিহাস ৪ ও ৮, ভৌত বিজ্ঞান ৩, ভূগোল ৩ ও ৫, জীবন বিজ্ঞান ৫, গণিত ৩/৪/৫, বাংলা ৫ ও ১০, ইংরেজি Writing ১০ নম্বর)\n")
                 append("- If the student is starting the test, print a formal, realistic Madhyamik board question set (with previous-year pattern questions) and instruct them to reply with typed answers or upload a handwritten sheet photo.\n")
                 append("- If the student is submitting answers (typed or photo), grade strictly like a WBBSE Head Examiner, deduct marks for missing keywords/formulas/diagrams, and output 'প্রাপ্ত নম্বর: X/Y' clearly.\n")
             }
 
             ExamChatIntent.HANDWRITTEN_GRADING -> {
-                val marks = analysis.detectedMarks ?: 5
+                val marks = analysis.detectedMarks ?: subject?.let { WbbseMarkDistribution.defaultEvaluatorMark(it) } ?: 5
                 append("[CAMERA HANDWRITTEN BROAD ANSWER SHEET GRADING — $marks MARKS]\n")
                 append("Evaluate the attached handwritten WBBSE Class 10 broad answer sheet strictly out of $marks marks.\n")
                 append("Format clearly in Bengali (or English for English subject):\n")

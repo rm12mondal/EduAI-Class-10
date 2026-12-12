@@ -228,15 +228,23 @@ object HundredSetRepository {
         title: String
     ): List<HundredQBankItem> {
         return when (subject) {
-            WbbseSubject.BENGALI -> listOf(
-                HundredQBankItem(5, "‘$title’ থেকে একটি ৫ নম্বরের বিশ্লেষণধর্মী প্রশ্ন লেখো ও মূল তাৎপর্য ব্যাখ্যা করো।", "উৎস, প্রসঙ্গ, চরিত্র/মূলভাব বিশ্লেষণ ও উপসংহার পয়েন্ট আকারে লিখলে পূর্ণ ৫ নম্বর পাবে।"),
-                HundredQBankItem(3, "‘$title’ অধ্যায়ের গুরুত্বপূর্ণ লাইন বা ব্যাকরণগত নিয়ম ৩ নম্বরের উপযোগী করে লেখো।", "কমবেশি ৬০ শব্দে মূল প্রসঙ্গ ও প্রাসঙ্গিক উদাহরণসহ উত্তর।"),
-                HundredQBankItem(1, "‘$title’ থেকে মাধ্যমিকে আসা অতি-গুরুত্বপূর্ণ ১ নম্বরের সংক্ষিপ্ত প্রশ্ন।", "পূর্ণবাক্যে নির্ভুল উত্তর।")
-            )
+            WbbseSubject.BENGALI -> if (title.contains("প্রবন্ধ")) {
+                listOf(
+                    HundredQBankItem(10, "‘$title’ থেকে একটি ১০ নম্বরের পূর্ণাঙ্গ প্রবন্ধ রচনা করো (৪০০ শব্দ)।", "ভূমিকা + ৫-৬টি উপশিরোনামসহ অনুচ্ছেদ + উদ্ধৃতি + উপসংহার লিখলে ৯-১০ নিশ্চিত।"),
+                    HundredQBankItem(5, "‘$title’ ও নির্মিতি অংশ থেকে একটি ৫ নম্বরের প্রতিবেদন বা কাল্পনিক সংলাপ রচনা করো।", "শিরোনাম, স্থান, তারিখ ও প্রাসঙ্গিক যুক্তিপূর্ণ বিন্যাস।"),
+                    HundredQBankItem(3, "নির্মিতি অংশের প্রাসঙ্গিক উদ্ধৃতি ও বানান শুদ্ধি নিয়ম লেখো।", "কমবেশি ৬০ শব্দে প্রাসঙ্গিক দৃষ্টান্ত।")
+                )
+            } else {
+                listOf(
+                    HundredQBankItem(5, "‘$title’ থেকে একটি ৫ নম্বরের বিশ্লেষণধর্মী প্রশ্ন লেখো ও মূল তাৎপর্য ব্যাখ্যা করো।", "উৎস, প্রসঙ্গ, চরিত্র/মূলভাব বিশ্লেষণ ও উপসংহার পয়েন্ট আকারে লিখলে পূর্ণ ৫ নম্বর পাবে।"),
+                    HundredQBankItem(3, "‘$title’ অধ্যায়ের গুরুত্বপূর্ণ লাইন বা ব্যাকরণগত নিয়ম ৩ নম্বরের উপযোগী করে লেখো।", "কমবেশি ৬০ শব্দে মূল প্রসঙ্গ ও প্রাসঙ্গিক উদাহরণসহ উত্তর।"),
+                    HundredQBankItem(1, "‘$title’ থেকে মাধ্যমিকে আসা অতি-গুরুত্বপূর্ণ ১ নম্বরের সংক্ষিপ্ত প্রশ্ন।", "পূর্ণবাক্যে নির্ভুল উত্তর।")
+                )
+            }
             WbbseSubject.ENGLISH -> listOf(
-                HundredQBankItem(10, "Practice high-scoring WBBSE Madhyamik task from '$title' with accurate format and tense.", "Follow strict WBBSE rubric: direct answer, proper grammar structure, and neat presentation."),
-                HundredQBankItem(3, "Explain or solve a key 2/3-mark board question from '$title'.", "Write concise factual answer using keywords from the syllabus."),
-                HundredQBankItem(2, "Solve a 2-mark vocabulary / grammar / comprehension question from '$title'.", "Check spelling, tense, and preposition carefully.")
+                HundredQBankItem(10, "Practice high-scoring 10-mark WBBSE Madhyamik Writing Skill / Comprehensive Task from '$title'.", "Follow strict WBBSE rubric: proper Heading/Box/Salutation, cohesive content, and accurate tense (10 Marks)."),
+                HundredQBankItem(2, "Explain or solve a key 2-mark Comprehension / Grammar question from '$title'.", "Write concise factual answer in 25 words using keywords from the syllabus."),
+                HundredQBankItem(1, "Solve a 1-mark vocabulary / phrasal verb / transformation question from '$title'.", "Check spelling, tense, and preposition carefully.")
             )
             WbbseSubject.MATHEMATICS -> listOf(
                 HundredQBankItem(5, "‘$title’ অধ্যায়ের একটি ৫ নম্বরের বোর্ড-স্ট্যান্ডার্ড উপপাদ্য/সম্পাদ্য/দীর্ঘ সমস্যা সমাধান করো।", "প্রদত্ত তথ্য, সঠিক সূত্র বা প্রমাণ, পরিষ্কার চিত্র ও শেষে এককসহ উত্তর।"),

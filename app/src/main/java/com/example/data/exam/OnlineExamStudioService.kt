@@ -11,6 +11,7 @@ import com.example.model.OnlineExamQuestion
 import com.example.model.OnlineExamQuestionEvaluation
 import com.example.model.OnlineExamQuestionType
 import com.example.model.OnlineExamResultReport
+import com.example.model.WbbseMarkDistribution
 import com.example.model.WbbseSubject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -320,6 +321,9 @@ class OnlineExamStudioService(
             "Write questions, options, explanations, and model answers in pure, natural WBBSE Class 10 Bengali (use clean Unicode symbols ², ³, ₂, ₄, ×, ÷, √, π, Δ instead of LaTeX)."
         }
 
+        val typeSpec = WbbseMarkDistribution.getSpec(subject, questionType)
+        val distributionRule = WbbseMarkDistribution.buildSubjectDistributionRule(subject)
+
         val schemaDescription = when (questionType) {
             OnlineExamQuestionType.MCQ -> """
                 {
@@ -341,10 +345,24 @@ class OnlineExamStudioService(
                   "questions": [
                     {
                       "chapter": "Chapter name",
-                      "question": "Unique WBBSE Class 10 Short Answer Question (1 or 2 marks)",
-                      "marks": 2,
-                      "modelAnswerBn": "Crisp WBBSE board-standard full-marks answer (2-4 lines)",
+                      "question": "Unique WBBSE Class 10 Short Answer Question (${typeSpec.marksBadgeBn})",
+                      "marks": ${typeSpec.defaultMarks},
+                      "modelAnswerBn": "Crisp WBBSE board-standard full-marks answer matching ${typeSpec.marksBadgeBn}",
                       "keyTerms": ["keyword1", "keyword2", "keyword3"]
+                    }
+                  ]
+                }
+            """.trimIndent()
+
+            OnlineExamQuestionType.ANALYTICAL -> """
+                {
+                  "questions": [
+                    {
+                      "chapter": "Chapter name",
+                      "question": "Unique WBBSE Class 10 Analytical/Explanatory Question (strictly ${typeSpec.defaultMarks} marks)",
+                      "marks": ${typeSpec.defaultMarks},
+                      "modelAnswerBn": "Structured ${typeSpec.defaultMarks}-mark WBBSE board model answer with clear points, dates/examples or sketch-diagram notes",
+                      "keyTerms": ["keyword1", "keyword2", "keyword3", "keyword4"]
                     }
                   ]
                 }
@@ -355,9 +373,9 @@ class OnlineExamStudioService(
                   "questions": [
                     {
                       "chapter": "Chapter name",
-                      "question": "Unique WBBSE Class 10 Long/Descriptive Question (3 or 5 marks)",
-                      "marks": 5,
-                      "modelAnswerBn": "Structured WBBSE full-marks model answer with points, formula/date/diagram notes",
+                      "question": "Unique WBBSE Class 10 Long/Writing Question (${typeSpec.marksBadgeBn})",
+                      "marks": ${typeSpec.defaultMarks},
+                      "modelAnswerBn": "Structured WBBSE full-marks model answer (${typeSpec.marksBadgeBn}) with sub-headings, formula/date/diagram/format notes",
                       "keyTerms": ["keyword1", "keyword2", "keyword3", "keyword4"]
                     }
                   ]
@@ -375,7 +393,10 @@ class OnlineExamStudioService(
             - Board: West Bengal Board of Secondary Education (WBBSE Madhyamik Class 10)
             - Subject: ${subject.bengaliName} (${subject.englishName})
             - Chapters Scope: $chapterScopeText
-            - Question Type: ${questionType.labelBn} (${questionType.shortBadgeBn})
+            - Question Type: ${typeSpec.labelBn} (${typeSpec.marksBadgeBn})
+            - MANDATORY SUBJECT MARK RULE: $distributionRule
+            - STRICT QUESTION TYPE RULE: ${typeSpec.aiGenerationRule}
+            - Allowed numeric values for "marks" in JSON: ${typeSpec.allowedMarks.joinToString(", ")} (NEVER output wrong board marks like 5 for History LAQ or 5 for Physical Science LAQ).
             - Exact Number of Questions in THIS batch: $count
             - $languageRule
             - Every single question inside this batch MUST cover a distinct concept/sub-topic with zero duplication.
@@ -387,23 +408,25 @@ class OnlineExamStudioService(
         val maxTokens = when (questionType) {
             OnlineExamQuestionType.MCQ -> 3600
             OnlineExamQuestionType.SAQ -> 3600
+            OnlineExamQuestionType.ANALYTICAL -> 3800
             OnlineExamQuestionType.LAQ -> 4096
         }
 
         val rawJson = withTimeout(BATCH_TIMEOUT_MS) {
             MultiProviderOnlineAiClient.generateJsonObject(
                 userPrompt = prompt,
-                roleInstruction = "You are a veteran WBBSE Class 10 Madhyamik Question Paper Setter generating strictly non-repeating unique board questions.",
+                roleInstruction = "You are a veteran WBBSE Class 10 Madhyamik Question Paper Setter strictly following authentic subject-wise WBBSE mark distributions.",
                 temperature = 0.85,
                 maxTokens = maxTokens
             )
         }
 
-        return parseGeneratedQuestions(rawJson, questionType, chapterScopeText)
+        return parseGeneratedQuestions(rawJson, subject, questionType, chapterScopeText)
     }
 
     private fun parseGeneratedQuestions(
         rawJson: String,
+        subject: WbbseSubject,
         questionType: OnlineExamQuestionType,
         fallbackChapter: String
     ): List<OnlineExamQuestion> {
@@ -417,7 +440,9 @@ class OnlineExamStudioService(
             if (qText.length < 6) continue
 
             val chapter = item.optString("chapter").trim().ifBlank { fallbackChapter.take(40) }
-            val marks = item.optInt("marks", questionType.defaultMarks).coerceIn(1, 8)
+            val typeSpec = WbbseMarkDistribution.getSpec(subject, questionType)
+            val rawMarks = item.optInt("marks", typeSpec.defaultMarks).coerceIn(1, 10)
+            val marks = WbbseMarkDistribution.enforceMarks(rawMarks, subject, questionType, qText)
 
             if (questionType == OnlineExamQuestionType.MCQ) {
                 val optsArr = item.optJSONArray("options") ?: continue
@@ -641,7 +666,7 @@ class OnlineExamStudioService(
                     wrongCount = wrongCount,
                     xpAwarded = xp,
                     providerBadge = MultiProviderOnlineAiClient.activeProviderBadge(),
-                    overallVerdictBn = buildOverallVerdict(accuracy, questionType),
+                    overallVerdictBn = buildOverallVerdict(accuracy, subject, questionType),
                     questionResults = orderedResults,
                     savedToResultsAndMistakeBook = true
                 )
@@ -666,9 +691,11 @@ class OnlineExamStudioService(
         promptBody: String,
         images: List<Bitmap>
     ): List<OnlineExamQuestionEvaluation> {
+        val subjectRule = WbbseMarkDistribution.buildSubjectDistributionRule(subject)
         val prompt = """
             You are a strict, encouraging WBBSE (West Bengal Board of Secondary Education, Madhyamik Class 10) Board Examiner.
-            Grade each student answer below strictly according to WBBSE marking rubrics (0.5 mark increments, from 0.0 to maxMarks).
+            Grade each student answer below strictly out of its exact Max Marks shown per question (0.5 mark increments, from 0.0 to Max Marks).
+            MANDATORY WBBSE SUBJECT MARKING RULE: $subjectRule
             ${if (images.isNotEmpty()) "Carefully read the attached handwritten answer sheet image(s) for the corresponding question IDs." else ""}
 
             Subject: ${subject.bengaliName} (${subject.englishName})
@@ -680,9 +707,9 @@ class OnlineExamStudioService(
               "evaluations": [
                 {
                   "questionId": "exact questionId from above",
-                  "obtainedMarks": 1.5,
-                  "mistakeSummaryBn": "Exact mistakes, missing keywords, spelling/unit/formula gaps in Bengali (or 'কোনো বড় ভুল নেই' if full marks)",
-                  "modelAnswerBn": "Concise board-ready full-marks model answer",
+                  "obtainedMarks": 0.0 to Max Marks (e.g., out of 8 for History LAQ, 3 for Physical Science LAQ, 10 for English Writing),
+                  "mistakeSummaryBn": "Exact mistakes, missing keywords, spelling/unit/formula/diagram gaps in Bengali (or 'কোনো বড় ভুল নেই' if full marks)",
+                  "modelAnswerBn": "Concise board-ready full-marks model answer matching that question's exact WBBSE Max Marks",
                   "feedbackBn": "1-2 line constructive Bengali feedback for Madhyamik full marks"
                 }
               ]
@@ -795,15 +822,16 @@ class OnlineExamStudioService(
             wrongCount = total - correctCount,
             xpAwarded = xp,
             providerBadge = MultiProviderOnlineAiClient.activeProviderBadge(),
-            overallVerdictBn = buildOverallVerdict(accuracy, OnlineExamQuestionType.MCQ),
+            overallVerdictBn = buildOverallVerdict(accuracy, subject, OnlineExamQuestionType.MCQ),
             questionResults = results,
             savedToResultsAndMistakeBook = true
         )
     }
 
-    private fun buildOverallVerdict(accuracy: Int, type: OnlineExamQuestionType): String {
+    private fun buildOverallVerdict(accuracy: Int, subject: WbbseSubject, type: OnlineExamQuestionType): String {
+        val spec = WbbseMarkDistribution.getSpec(subject, type)
         return when {
-            accuracy >= 90 -> "🏆 অসাধারণ! ${type.labelBn} পরীক্ষায় তুমি মাধ্যমিক টপার মানের পারফরম্যান্স দেখিয়েছ!"
+            accuracy >= 90 -> "🏆 অসাধারণ! ${spec.labelBn} (${spec.marksBadgeBn}) পরীক্ষায় তুমি মাধ্যমিক টপার মানের পারফরম্যান্স দেখিয়েছ!"
             accuracy >= 75 -> "🌟 দারুণ প্রস্তুতি! আর কয়েকটি ভুল শুধরে নিলেই বোর্ডে ৯৫%+ নিশ্চিত।"
             accuracy >= 55 -> "📘 ভালো চেষ্টা! ভুল প্রশ্নগুলো 'ভুলের খাতা' থেকে রিভিশন করলে নম্বর দ্রুত বাড়বে।"
             else -> "🔁 হতাশ হয়ো না! নিচের মডেল উত্তর ও ভুলের ব্যাখ্যা পড়ে নতুন আরেকটি সেটে পরীক্ষা দাও।"

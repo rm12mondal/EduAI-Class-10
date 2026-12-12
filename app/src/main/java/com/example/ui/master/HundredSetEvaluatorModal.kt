@@ -75,6 +75,7 @@ import com.example.data.exam.ExamVaultManager
 import com.example.data.master.MathUnicodeFormatter
 import com.example.data.media.NotebookImageHelper
 import com.example.model.ExamVaultQuestionItem
+import com.example.model.WbbseMarkDistribution
 import com.example.model.WbbseSubject
 import com.example.ui.theme.CoralRedVvi
 import com.example.ui.theme.EmeraldGreenProgress
@@ -104,6 +105,17 @@ object HundredSetAiEngine {
         subject: WbbseSubject,
         chapterTitle: String
     ): Pair<List<HundredQBankItem>, String> = withContext(Dispatchers.IO) {
+        val targetMarks = when (subject) {
+            WbbseSubject.HISTORY -> listOf(8, 4, 2)
+            WbbseSubject.GEOGRAPHY -> listOf(5, 3, 2)
+            WbbseSubject.PHYSICAL_SCIENCE -> listOf(3, 2, 1)
+            WbbseSubject.LIFE_SCIENCE -> listOf(5, 3, 2)
+            WbbseSubject.MATHEMATICS -> listOf(5, 3, 2)
+            WbbseSubject.BENGALI -> if (chapterTitle.contains("প্রবন্ধ")) listOf(10, 5, 3) else listOf(5, 3, 1)
+            WbbseSubject.ENGLISH -> listOf(10, 2, 1)
+        }
+        val subjectRule = WbbseMarkDistribution.buildSubjectDistributionRule(subject)
+
         if (OnlineApiKeyStore.hasActiveApiKey()) {
             val onlineList = runCatching {
                 withTimeout(40_000L) {
@@ -111,29 +123,33 @@ object HundredSetAiEngine {
                         Generate 3 authentic, high-probability WBBSE Class 10 Madhyamik exam questions with crisp 100/100 model answers in Bengali (or English if Subject is ইংরেজি):
                         - Subject: ${subject.bengaliName} (${subject.englishName})
                         - Chapter: $chapterTitle
-                        Include one 5-mark (or 10-mark for English writing), one 3-mark, and one 2-mark/1-mark question.
+                        - MANDATORY WBBSE MARK RULE: $subjectRule
+                        Generate EXACTLY these 3 mark values: ${targetMarks[0]} marks, ${targetMarks[1]} marks, and ${targetMarks[2]} mark(s).
                         Respond strictly as a valid JSON object:
                         {
                           "questions": [
-                            {"mark": 5, "question": "...", "answer": "..."},
-                            {"mark": 3, "question": "...", "answer": "..."},
-                            {"mark": 2, "question": "...", "answer": "..."}
+                            {"mark": ${targetMarks[0]}, "question": "...", "answer": "..."},
+                            {"mark": ${targetMarks[1]}, "question": "...", "answer": "..."},
+                            {"mark": ${targetMarks[2]}, "question": "...", "answer": "..."}
                           ]
                         }
                     """.trimIndent()
                     val rawJson = MultiProviderOnlineAiClient.generateJsonObject(
                         userPrompt = prompt,
-                        roleInstruction = "You are a WBBSE Class 10 Madhyamik question setter.",
+                        roleInstruction = "You are a WBBSE Class 10 Madhyamik question setter strictly following subject-wise board marks.",
                         temperature = 0.35,
                         maxTokens = 2048
                     )
                     val arr = JSONObject(rawJson).optJSONArray("questions") ?: JSONArray()
+                    val validMarks = WbbseMarkDistribution.getEvaluatorMarkChoices(subject)
                     buildList {
                         for (i in 0 until arr.length()) {
                             val obj = arr.optJSONObject(i) ?: continue
                             val q = obj.optString("question").trim()
                             val a = obj.optString("answer").trim()
-                            val m = obj.optInt("mark", 3).coerceIn(1, 10)
+                            val fallbackMark = targetMarks.getOrElse(i) { validMarks.last() }
+                            val rawM = obj.optInt("mark", fallbackMark).coerceIn(1, 10)
+                            val m = if (rawM in validMarks) rawM else fallbackMark
                             if (q.isNotBlank() && a.isNotBlank()) {
                                 add(HundredQBankItem(m, MathUnicodeFormatter.format(q), MathUnicodeFormatter.format(a)))
                             }
@@ -149,18 +165,23 @@ object HundredSetAiEngine {
 
         val offlineExtra = listOf(
             HundredQBankItem(
-                5,
-                "[$chapterTitle] বোর্ড স্পেশাল: মাধ্যমিকে সম্পূর্ণ ৫ নম্বর পাওয়ার উপযোগী পয়েন্টভিত্তিক বিশ্লেষণধর্মী প্রশ্ন লেখো ও ব্যাখ্যা করো।",
-                "উৎস/ভূমিকা + ৪টি মূল পয়েন্ট + প্রাসঙ্গিক উদাহরণ/চিত্র + উপসংহার।"
+                targetMarks[0],
+                "[$chapterTitle] বোর্ড স্পেশাল (${targetMarks[0]} নম্বর): মাধ্যমিকে সম্পূর্ণ ${targetMarks[0]} নম্বর পাওয়ার উপযোগী পয়েন্টভিত্তিক বিশ্লেষণধর্মী প্রশ্ন লেখো ও ব্যাখ্যা করো।",
+                when (subject) {
+                    WbbseSubject.HISTORY -> "ভূমিকা + ৬-৮টি উপশিরোনাম ও সাল-ব্যক্তির নাম + মূল্যায়ন (৮ নম্বর)।"
+                    WbbseSubject.PHYSICAL_SCIENCE -> "সংজ্ঞা/শর্ত + গাণিতিক সমীকরণ বা রশ্মিচিত্র + SI/CGS একক (৩ নম্বর)।"
+                    WbbseSubject.ENGLISH -> "Proper WBBSE Writing format (Heading/Date/Salutation), 100-120 words, and error-free grammar (10 Marks)."
+                    else -> "উৎস/ভূমিকা + মূল পয়েন্ট + প্রাসঙ্গিক উদাহরণ/চিত্র + উপসংহার (${targetMarks[0]} নম্বর)।"
+                }
             ),
             HundredQBankItem(
-                3,
-                "[$chapterTitle] ৩ নম্বরের VVI প্রশ্ন: এই অধ্যায়ের মূল কারণ, নীতি বা পার্থক্যগুলি লেখো।",
-                "কমপক্ষে ৩টি স্পষ্ট ও পাঠ্যবই-সম্মত পয়েন্ট আন্ডারলাইন করে লিখবে।"
+                targetMarks[1],
+                "[$chapterTitle] ${targetMarks[1]} নম্বরের VVI প্রশ্ন: এই অধ্যায়ের মূল কারণ, নীতি বা পার্থক্যগুলি লেখো।",
+                "কমপক্ষে ${targetMarks[1]}টি স্পষ্ট ও পাঠ্যবই-সম্মত পয়েন্ট আন্ডারলাইন করে লিখবে।"
             ),
             HundredQBankItem(
-                2,
-                "[$chapterTitle] ২ নম্বরের শর্ট প্রশ্ন: মূল সংজ্ঞা, শর্ত বা লেখক/সালের নামসহ ২ বাক্যে উত্তর দাও।",
+                targetMarks[2],
+                "[$chapterTitle] ${targetMarks[2]} নম্বরের শর্ট প্রশ্ন: মূল সংজ্ঞা, শর্ত বা সঠিক তথ্যসহ সংক্ষিপ্ত উত্তর দাও।",
                 "অতিরিক্ত কথা না বাড়িয়ে সঠিক কীওয়ার্ড ও একক/সাল উল্লেখ করবে।"
             )
         )
@@ -175,17 +196,20 @@ object HundredSetAiEngine {
         maxMarks: Int,
         attachedBitmap: Bitmap?
     ): HundredAnswerEvalResult = withContext(Dispatchers.IO) {
-        val safeMax = maxMarks.coerceIn(1, 10)
+        val validMarks = WbbseMarkDistribution.getEvaluatorMarkChoices(subject)
+        val safeMax = if (maxMarks in validMarks) maxMarks else maxMarks.coerceIn(1, 10)
+        val subjectRule = WbbseMarkDistribution.buildSubjectDistributionRule(subject)
         if (OnlineApiKeyStore.hasActiveApiKey()) {
             val onlineResult = runCatching {
                 withTimeout(45_000L) {
                     val prompt = """
                         You are a strict WBBSE Class 10 Madhyamik 100/100 Answer Evaluator.
-                        Evaluate the student's answer strictly to see if it deserves 100% full marks in the Madhyamik board exam.
+                        Evaluate the student's answer strictly out of $safeMax full marks to see if it deserves 100% in the Madhyamik board exam.
                         - Subject: ${subject.bengaliName} (${subject.englishName})
+                        - WBBSE Subject Mark Distribution Rule: $subjectRule
                         - Chapter: $chapterTitle
                         - Question: ${questionText.ifBlank { "Chapter 100/100 Practice Answer" }}
-                        - Full Marks: $safeMax
+                        - Full Marks (STRICTLY grade out of this): $safeMax
                         - Student Typed Answer: ${studentAnswer.ifBlank { "(See attached handwritten photo)" }}
 
                         Respond strictly as a valid JSON object:
@@ -195,7 +219,7 @@ object HundredSetAiEngine {
                           "verdictBn": "Crisp Bengali 1-line verdict on 100/100 readiness",
                           "strongPointsBn": ["strength 1", "strength 2"],
                           "missingBoardPointsBn": ["exact missing keyword/unit/diagram/step 1", "missing point 2"],
-                          "modelUpgradeBn": "Short improved 100/100 board-perfect sample answer in Bengali (or English for English subject)"
+                          "modelUpgradeBn": "Short improved $safeMax/$safeMax board-perfect sample answer in Bengali (or English for English subject)"
                         }
                     """.trimIndent()
                     val jsonText = MultiProviderOnlineAiClient.generateJsonObject(
@@ -323,9 +347,13 @@ fun HundredSetAnswerEvaluatorDialog(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
+    val markChoices = remember(subject) { WbbseMarkDistribution.getEvaluatorMarkChoices(subject) }
     var questionText by remember(initialQuestion) { mutableStateOf(initialQuestion) }
     var studentAnswer by remember { mutableStateOf("") }
-    var selectedMarks by remember(initialMarks) { mutableStateOf(initialMarks.coerceIn(2, 10)) }
+    var selectedMarks by remember(subject, initialMarks) {
+        val validInitial = if (initialMarks in markChoices) initialMarks else WbbseMarkDistribution.defaultEvaluatorMark(subject)
+        mutableStateOf(validInitial)
+    }
     var attachedBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var tempCameraUri by remember { mutableStateOf<Uri?>(null) }
     var isEvaluating by remember { mutableStateOf(false) }
@@ -436,7 +464,7 @@ fun HundredSetAnswerEvaluatorDialog(
                 ) {
                     item {
                         Text(
-                            text = "পূর্ণমান নির্বাচন করো:",
+                            text = "পূর্ণমান নির্বাচন করো (${subject.bengaliName} WBBSE মার্কস):",
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold
                         )
@@ -445,11 +473,11 @@ fun HundredSetAnswerEvaluatorDialog(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            listOf(2, 3, 5, 8, 10).forEach { m ->
+                            markChoices.forEach { m ->
                                 FilterChip(
                                     selected = selectedMarks == m,
                                     onClick = { selectedMarks = m },
-                                    label = { Text("$m", fontWeight = FontWeight.Bold) },
+                                    label = { Text("$m নম্বর", fontWeight = FontWeight.Bold) },
                                     colors = FilterChipDefaults.filterChipColors(
                                         selectedContainerColor = EmeraldGreenProgress,
                                         selectedLabelColor = Color.White

@@ -84,6 +84,7 @@ import com.example.ui.chat.rememberVoiceInputLauncher
 import com.example.model.BoardExaminerUiState
 import com.example.model.FeynmanUiState
 import com.example.model.InferenceMode
+import com.example.model.WbbseMarkDistribution
 import com.example.model.WbbseSubject
 import com.example.ui.common.PixelArtSubjectIcon
 import com.example.ui.common.PixelArtToolIcon
@@ -838,11 +839,12 @@ fun BoardExaminerScreen(
                                 fontWeight = FontWeight.Bold,
                                 color = OffWhiteText
                             )
+                            val markChoices = WbbseMarkDistribution.getEvaluatorMarkChoices(state.subject)
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                listOf(2, 3, 5, 10).forEach { m ->
+                                markChoices.forEach { m ->
                                     val selected = state.maxMarks == m
                                     FilterChip(
                                         selected = selected,

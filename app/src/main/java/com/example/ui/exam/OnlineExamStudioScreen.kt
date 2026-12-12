@@ -60,6 +60,7 @@ import com.example.data.ai.OnlineAiConfigState
 import com.example.model.OnlineExamQuestionType
 import com.example.model.OnlineExamStudioStage
 import com.example.model.OnlineExamStudioUiState
+import com.example.model.WbbseMarkDistribution
 import com.example.model.WbbseSubject
 import com.example.ui.common.PixelArtSubjectIcon
 import com.example.ui.common.PixelArtToolIcon
@@ -74,6 +75,7 @@ import com.example.ui.theme.EmeraldGreenContainer
 import com.example.ui.theme.EmeraldGreenProgress
 import com.example.ui.theme.MutedSlateText
 import com.example.ui.theme.OffWhiteText
+import com.example.ui.theme.OnlineCobalt
 import com.example.ui.theme.RoyalBlueContainer
 import com.example.ui.theme.RoyalBlueStudy
 import com.example.ui.theme.WarmAmberContainer
@@ -165,8 +167,16 @@ fun OnlineExamStudioScreen(
                                     "${state.selectedSubject?.bengaliName.orEmpty()} • অধ্যায়, ধরন ও প্রশ্ন সংখ্যা"
                                 OnlineExamStudioStage.GENERATING ->
                                     "অনলাইন AI ইউনিক প্রশ্নপত্র তৈরি করছে..."
-                                OnlineExamStudioStage.ACTIVE_EXAM ->
-                                    "${state.selectedSubject?.bengaliName.orEmpty()} • ${state.selectedType.labelBn} (${state.answeredCount}/${state.questions.size} উত্তর দেওয়া)"
+                                OnlineExamStudioStage.ACTIVE_EXAM -> {
+                                    val subj = state.selectedSubject
+                                    val typeLabel = if (subj != null) {
+                                        val s = WbbseMarkDistribution.getSpec(subj, state.selectedType)
+                                        "${s.labelBn} (${s.marksBadgeBn})"
+                                    } else {
+                                        state.selectedType.labelBn
+                                    }
+                                    "${subj?.bengaliName.orEmpty()} • $typeLabel (${state.answeredCount}/${state.questions.size} উত্তর দেওয়া)"
+                                }
                                 OnlineExamStudioStage.EVALUATING ->
                                     "AI পরীক্ষক খাতা মূল্যায়ন করছে..."
                                 OnlineExamStudioStage.RESULT ->
@@ -489,8 +499,10 @@ private fun OnlineExamSubjectSelectionView(
                             fontWeight = FontWeight.ExtraBold,
                             color = OffWhiteText
                         )
+                        val typeSummary = WbbseMarkDistribution.getTypesForSubject(subject)
+                            .joinToString(" • ") { "${it.labelBn.substringBefore(" /")} (${it.marksBadgeBn})" }
                         Text(
-                            text = "${subject.englishName} • MCQ, SAQ ও বড় প্রশ্ন (১০–১২০)",
+                            text = typeSummary,
                             style = MaterialTheme.typography.labelSmall,
                             color = MutedSlateText,
                             maxLines = 1,
@@ -568,65 +580,76 @@ private fun OnlineExamConfigView(
             }
         }
 
-        // Step 2A: Question Type Selector (MCQ / SAQ / LAQ)
+        // Step 2A: Subject-Wise Authentic WBBSE Question Type Selector
         item {
+            val typeSpecs = WbbseMarkDistribution.getTypesForSubject(subject)
+            val activeSpec = WbbseMarkDistribution.getSpec(subject, state.selectedType)
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "ধাপ ২: প্রশ্নের ধরন বেছে নাও",
+                    text = "ধাপ ২: প্রশ্নের ধরন ও WBBSE পূর্ণমান বেছে নাও",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.ExtraBold,
                     color = OffWhiteText
                 )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    OnlineExamQuestionType.entries.forEach { type ->
-                        val selected = state.selectedType == type
-                        val accent = when (type) {
-                            OnlineExamQuestionType.MCQ -> RoyalBlueStudy
-                            OnlineExamQuestionType.SAQ -> EmeraldGreenProgress
-                            OnlineExamQuestionType.LAQ -> WarmAmberQuiz
-                        }
-                        Surface(
-                            onClick = { onSelectType(type) },
-                            shape = RoundedCornerShape(14.dp),
-                            color = if (selected) accent.copy(alpha = 0.22f) else DarkSlateCard,
-                            border = BorderStroke(
-                                width = if (selected) 1.8.dp else 1.dp,
-                                color = if (selected) accent else DarkSlateBorder
-                            ),
-                            modifier = Modifier
-                                .weight(1f)
-                                .minimumInteractiveComponentSize()
-                                .testTag("online_exam_type_${type.id}")
+                val rows = if (typeSpecs.size == 4) typeSpecs.chunked(2) else listOf(typeSpecs)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    rows.forEach { rowSpecs ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Column(
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(3.dp)
-                            ) {
-                                Text(
-                                    text = type.labelBn,
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = if (selected) OffWhiteText else MutedSlateText,
-                                    textAlign = TextAlign.Center,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    text = type.shortBadgeBn,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = if (selected) accent else MutedSlateText,
-                                    textAlign = TextAlign.Center
-                                )
+                            rowSpecs.forEach { spec ->
+                                val selected = state.selectedType == spec.type
+                                val accent = when (spec.type) {
+                                    OnlineExamQuestionType.MCQ -> RoyalBlueStudy
+                                    OnlineExamQuestionType.SAQ -> EmeraldGreenProgress
+                                    OnlineExamQuestionType.ANALYTICAL -> OnlineCobalt
+                                    OnlineExamQuestionType.LAQ -> WarmAmberQuiz
+                                }
+                                Surface(
+                                    onClick = { onSelectType(spec.type) },
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = if (selected) accent.copy(alpha = 0.22f) else DarkSlateCard,
+                                    border = BorderStroke(
+                                        width = if (selected) 1.8.dp else 1.dp,
+                                        color = if (selected) accent else DarkSlateBorder
+                                    ),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .minimumInteractiveComponentSize()
+                                        .testTag("online_exam_type_${spec.type.id}")
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                                    ) {
+                                        Text(
+                                            text = spec.labelBn,
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = if (selected) OffWhiteText else MutedSlateText,
+                                            textAlign = TextAlign.Center,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            text = spec.marksBadgeBn,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (selected) accent else MutedSlateText,
+                                            textAlign = TextAlign.Center,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
                 }
                 Text(
-                    text = state.selectedType.subtitleBn,
+                    text = activeSpec.subtitleBn,
                     style = MaterialTheme.typography.labelSmall,
                     color = MutedSlateText
                 )
@@ -796,10 +819,13 @@ private fun OnlineExamConfigView(
                         modifier = Modifier.size(24.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
+                    val activeSpec = WbbseMarkDistribution.getSpec(subject, state.selectedType)
                     Text(
-                        text = "পরীক্ষা শুরু করুন (${state.selectedCount}টি ${state.selectedType.labelBn})",
+                        text = "পরীক্ষা শুরু করুন (${state.selectedCount}টি ${activeSpec.labelBn} • ${activeSpec.marksBadgeBn})",
                         style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.ExtraBold
+                        fontWeight = FontWeight.ExtraBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             } else {

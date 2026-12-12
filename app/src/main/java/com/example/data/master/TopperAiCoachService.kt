@@ -7,6 +7,7 @@ import com.example.model.BoardExaminerResult
 import com.example.model.BoardRubricCriterion
 import com.example.model.FeynmanEvaluationResult
 import com.example.model.InferenceMode
+import com.example.model.WbbseMarkDistribution
 import com.example.model.WbbseSubject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -234,8 +235,9 @@ class TopperAiCoachService {
 
                         Context:
                         - Subject: ${subject.bengaliName} (${subject.englishName})
+                        - WBBSE Subject Mark Distribution Rule: ${WbbseMarkDistribution.buildSubjectDistributionRule(subject)}
                         - Question / Topic (if specified by student; otherwise read from image): ${cleanQuestion.ifBlank { "Detect directly from the handwritten sheet" }}
-                        - Full Marks (পূর্ণমান): $safeMax
+                        - Full Marks (পূর্ণমান — STRICTLY grade out of this): $safeMax
                         - Extra note from student: ${studentTypedNotes.ifBlank { "None" }}
 
                         Strict WBBSE Marking Rubric Rules:

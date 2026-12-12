@@ -361,7 +361,7 @@ data class BoardExaminerUiState(
     val isOpen: Boolean = false,
     val subject: WbbseSubject = WbbseSubject.PHYSICAL_SCIENCE,
     val questionOrTopic: String = "",
-    val maxMarks: Int = 5,
+    val maxMarks: Int = 3,
     val photoPath: String? = null,
     val previewBitmap: Bitmap? = null,
     val studentTypedNotes: String = "",

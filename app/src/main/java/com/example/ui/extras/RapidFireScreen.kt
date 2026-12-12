@@ -21,11 +21,14 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.HighlightOff
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -44,6 +47,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -56,8 +61,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.model.RapidFireQuestionType
 import com.example.model.RapidFireResult
 import com.example.model.RapidFireTimerMode
 import com.example.model.RapidFireUiState
@@ -65,6 +72,7 @@ import com.example.model.WbbseSubject
 import com.example.ui.common.PixelArtSubjectIcon
 import com.example.ui.common.PixelArtToolIcon
 import com.example.ui.common.PixelToolIcon
+import com.example.ui.theme.EmeraldGreenProgress
 import com.example.ui.theme.MonoFontFamily
 import com.example.ui.theme.OnlineCobalt
 import com.example.ui.theme.SageOffline
@@ -73,18 +81,21 @@ import com.example.ui.theme.WarmAmberQuiz
 import java.util.Locale
 
 /**
- * Exam Hall Speed Booster — "র্যাপিড ফায়ার (Rapid Fire MCQ)" Screen.
- * Works 100% Offline with 20 or 30 WBBSE 1-mark MCQs, strict countdown timer
- * (30s/question or 15 min total), instant speed analytics, and automatic Mistake Notebook sync.
+ * Exam Hall Speed Booster — "র্যাপিড ফায়ার (Rapid Fire MCQ & SAQ)" Screen.
+ * Works 100% Offline with 20 or 30 WBBSE MCQ / 1-2 mark SAQ / Mixed questions,
+ * strict countdown timer (30s/question or 15 min total), instant checking & Mistake Notebook sync.
  */
 @Composable
 fun RapidFireScreen(
     state: RapidFireUiState,
     onSelectSubject: (WbbseSubject?) -> Unit,
+    onSelectQuestionType: (RapidFireQuestionType) -> Unit = {},
     onSelectQuestionCount: (Int) -> Unit,
     onSelectTimerMode: (RapidFireTimerMode) -> Unit,
     onStartDrill: () -> Unit,
     onAnswerOption: (Int) -> Unit,
+    onUpdateSaqInput: (String) -> Unit = {},
+    onSubmitSaqAnswer: () -> Unit = {},
     onNextQuestion: () -> Unit,
     onFinishEarly: () -> Unit,
     onOpenMistakeRecovery: () -> Unit,
@@ -154,6 +165,8 @@ fun RapidFireScreen(
                 state.isRunning -> RapidFireActiveRunner(
                     state = state,
                     onAnswerOption = onAnswerOption,
+                    onUpdateSaqInput = onUpdateSaqInput,
+                    onSubmitSaqAnswer = onSubmitSaqAnswer,
                     onNextQuestion = onNextQuestion,
                     modifier = Modifier.weight(1f)
                 )
@@ -169,6 +182,7 @@ fun RapidFireScreen(
                 else -> RapidFireSetupView(
                     state = state,
                     onSelectSubject = onSelectSubject,
+                    onSelectQuestionType = onSelectQuestionType,
                     onSelectQuestionCount = onSelectQuestionCount,
                     onSelectTimerMode = onSelectTimerMode,
                     onStartDrill = onStartDrill,
@@ -183,6 +197,7 @@ fun RapidFireScreen(
 private fun RapidFireSetupView(
     state: RapidFireUiState,
     onSelectSubject: (WbbseSubject?) -> Unit,
+    onSelectQuestionType: (RapidFireQuestionType) -> Unit,
     onSelectQuestionCount: (Int) -> Unit,
     onSelectTimerMode: (RapidFireTimerMode) -> Unit,
     onStartDrill: () -> Unit,
@@ -223,7 +238,7 @@ private fun RapidFireSetupView(
                             )
                         }
                         Text(
-                            text = "টাইমারের বিপরীতে ২০ বা ৩০টি ১-নম্বরের WBBSE MCQ সমাধান করো! প্রতিটি ভুল উত্তর স্বয়ংক্রিয়ভাবে ‘ভুলের খাতা’য় সংরক্ষিত হবে।",
+                            text = "টাইমারের বিপরীতে ২০ বা ৩০টি WBBSE MCQ, ১-২ নম্বরের SAQ বা মিক্সড প্রশ্ন সমাধান করো! প্রতিটি ভুল উত্তর স্বয়ংক্রিয়ভাবে ‘ভুলের খাতা’য় সংরক্ষিত হবে।",
                             style = MaterialTheme.typography.bodySmall,
                             color = Color.White.copy(alpha = 0.92f)
                         )
@@ -275,11 +290,69 @@ private fun RapidFireSetupView(
             }
         }
 
+        // Question Type Selector (MCQ / SAQ / Mixed)
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = "২. প্রশ্নের ধরন (MCQ / SAQ / মিক্সড):",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    RapidFireQuestionType.entries.forEach { qType ->
+                        val selected = state.questionType == qType
+                        Card(
+                            onClick = { onSelectQuestionType(qType) },
+                            shape = RoundedCornerShape(14.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = if (selected) TerracottaAccent.copy(alpha = 0.14f)
+                                else MaterialTheme.colorScheme.surface
+                            ),
+                            border = BorderStroke(
+                                width = if (selected) 1.6.dp else 1.dp,
+                                color = if (selected) TerracottaAccent else MaterialTheme.colorScheme.outlineVariant
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .minimumInteractiveComponentSize()
+                                .testTag("rf_type_${qType.name.lowercase()}")
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                RadioButton(
+                                    selected = selected,
+                                    onClick = { onSelectQuestionType(qType) }
+                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = qType.labelBn,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (selected) TerracottaAccent else MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = qType.subtitleBn,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         // Question Count Picker (20 vs 30)
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "২. প্রশ্নের সংখ্যা:",
+                    text = "৩. প্রশ্নের সংখ্যা:",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold
                 )
@@ -294,7 +367,7 @@ private fun RapidFireSetupView(
                             onClick = { onSelectQuestionCount(count) },
                             label = {
                                 Text(
-                                    text = "${count}টি ১-নম্বরের MCQ",
+                                    text = "${count}টি ${state.questionType.shortLabelBn}",
                                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
                                 )
                             },
@@ -312,7 +385,7 @@ private fun RapidFireSetupView(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "৩. কাউন্টডাউন টাইমার মোড:",
+                    text = "৪. কাউন্টডাউন টাইমার মোড:",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold
                 )
@@ -378,7 +451,7 @@ private fun RapidFireSetupView(
                 Icon(Icons.Rounded.PlayArrow, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "⚡ র্যাপিড ফায়ার শুরু করো (${state.questionCountTarget} প্রশ্ন)",
+                    text = "⚡ র্যাপিড ফায়ার শুরু করো (${state.questionCountTarget}টি ${state.questionType.shortLabelBn})",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -391,6 +464,8 @@ private fun RapidFireSetupView(
 private fun RapidFireActiveRunner(
     state: RapidFireUiState,
     onAnswerOption: (Int) -> Unit,
+    onUpdateSaqInput: (String) -> Unit,
+    onSubmitSaqAnswer: () -> Unit,
     onNextQuestion: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -505,7 +580,7 @@ private fun RapidFireActiveRunner(
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Text(
-                            text = "${question.subject.bengaliName} • ${question.chapterLabel}",
+                            text = "${question.subject.bengaliName} • ${question.chapterLabel} • ${if (question.isSaq) "SAQ (${question.marks} নম্বর)" else "MCQ (১ নম্বর)"}",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = question.subject.accentColor,
@@ -522,64 +597,109 @@ private fun RapidFireActiveRunner(
             }
         }
 
-        // 4 Options
-        itemsIndexed(question.options) { idx, optionText ->
-            val labels = listOf("A", "B", "C", "D")
-            val isAnswered = state.showFeedbackForCurrent
-            val isCorrectOption = idx == question.correctIndex
-            val isUserChoice = idx == state.selectedOptionForCurrent
+        // Question Answer Input: 1-Line SAQ Text Box OR 4-Option MCQ Cards
+        if (question.isSaq) {
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(
+                        value = state.currentSaqInput,
+                        onValueChange = onUpdateSaqInput,
+                        enabled = !state.showFeedbackForCurrent,
+                        label = { Text("১-লাইনে অতিসংক্ষিপ্ত উত্তর লেখো (বাংলা বা English)") },
+                        placeholder = { Text("এখানে সংক্ষিপ্ত উত্তর টাইপ করো...") },
+                        minLines = 2,
+                        maxLines = 4,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(
+                            onDone = {
+                                if (!state.showFeedbackForCurrent && state.currentSaqInput.isNotBlank()) {
+                                    onSubmitSaqAnswer()
+                                }
+                            }
+                        ),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("rf_saq_input")
+                    )
 
-            val bgColor = when {
-                !isAnswered -> MaterialTheme.colorScheme.surface
-                isCorrectOption -> Color(0xFF16A34A).copy(alpha = 0.15f)
-                isUserChoice && !isCorrectOption -> Color(0xFFDC2626).copy(alpha = 0.15f)
-                else -> MaterialTheme.colorScheme.surface
-            }
-            val borderColor = when {
-                !isAnswered -> MaterialTheme.colorScheme.outlineVariant
-                isCorrectOption -> Color(0xFF16A34A)
-                isUserChoice && !isCorrectOption -> Color(0xFFDC2626)
-                else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-            }
-
-            Card(
-                onClick = { if (!isAnswered) onAnswerOption(idx) },
-                shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = bgColor),
-                border = BorderStroke(if (isAnswered && (isCorrectOption || isUserChoice)) 1.5.dp else 1.dp, borderColor),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("rf_option_$idx")
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Surface(
-                        color = borderColor.copy(alpha = 0.2f),
-                        shape = RoundedCornerShape(8.dp),
-                        modifier = Modifier.size(30.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Text(
-                                text = labels.getOrElse(idx) { "${idx + 1}" },
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.Bold
-                            )
+                    if (!state.showFeedbackForCurrent) {
+                        Button(
+                            onClick = onSubmitSaqAnswer,
+                            enabled = state.currentSaqInput.isNotBlank(),
+                            colors = ButtonDefaults.buttonColors(containerColor = OnlineCobalt),
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .minimumInteractiveComponentSize()
+                                .testTag("rf_saq_submit_btn")
+                        ) {
+                            Icon(Icons.Rounded.EditNote, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("✔ উত্তর যাচাই করো (Instant Check)", fontWeight = FontWeight.Bold)
                         }
                     }
-                    Text(
-                        text = optionText,
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.weight(1f)
-                    )
-                    if (isAnswered && isCorrectOption) {
-                        Icon(Icons.Rounded.CheckCircle, contentDescription = "Correct", tint = Color(0xFF16A34A))
-                    } else if (isAnswered && isUserChoice) {
-                        Icon(Icons.Rounded.HighlightOff, contentDescription = "Wrong", tint = Color(0xFFDC2626))
+                }
+            }
+        } else {
+            itemsIndexed(question.options) { idx, optionText ->
+                val labels = listOf("A", "B", "C", "D")
+                val isAnswered = state.showFeedbackForCurrent
+                val isCorrectOption = idx == question.correctIndex
+                val isUserChoice = idx == state.selectedOptionForCurrent
+
+                val bgColor = when {
+                    !isAnswered -> MaterialTheme.colorScheme.surface
+                    isCorrectOption -> Color(0xFF16A34A).copy(alpha = 0.15f)
+                    isUserChoice && !isCorrectOption -> Color(0xFFDC2626).copy(alpha = 0.15f)
+                    else -> MaterialTheme.colorScheme.surface
+                }
+                val borderColor = when {
+                    !isAnswered -> MaterialTheme.colorScheme.outlineVariant
+                    isCorrectOption -> Color(0xFF16A34A)
+                    isUserChoice && !isCorrectOption -> Color(0xFFDC2626)
+                    else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                }
+
+                Card(
+                    onClick = { if (!isAnswered) onAnswerOption(idx) },
+                    shape = RoundedCornerShape(14.dp),
+                    colors = CardDefaults.cardColors(containerColor = bgColor),
+                    border = BorderStroke(if (isAnswered && (isCorrectOption || isUserChoice)) 1.5.dp else 1.dp, borderColor),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("rf_option_$idx")
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Surface(
+                            color = borderColor.copy(alpha = 0.2f),
+                            shape = RoundedCornerShape(8.dp),
+                            modifier = Modifier.size(30.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(
+                                    text = labels.getOrElse(idx) { "${idx + 1}" },
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                        Text(
+                            text = optionText,
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f)
+                        )
+                        if (isAnswered && isCorrectOption) {
+                            Icon(Icons.Rounded.CheckCircle, contentDescription = "Correct", tint = Color(0xFF16A34A))
+                        } else if (isAnswered && isUserChoice) {
+                            Icon(Icons.Rounded.HighlightOff, contentDescription = "Wrong", tint = Color(0xFFDC2626))
+                        }
                     }
                 }
             }
@@ -588,8 +708,18 @@ private fun RapidFireActiveRunner(
         // Instant Explanation + Next Button
         if (state.showFeedbackForCurrent) {
             item {
-                val timedOut = state.selectedOptionForCurrent == null
-                val wasCorrect = state.selectedOptionForCurrent == question.correctIndex
+                val latestRecord = state.answeredRecords.lastOrNull { it.question.id == question.id }
+                val wasCorrect = if (question.isSaq) {
+                    latestRecord?.isCorrect == true
+                } else {
+                    state.selectedOptionForCurrent == question.correctIndex
+                }
+                val timedOut = if (question.isSaq) {
+                    latestRecord?.typedSaqAnswer.isNullOrBlank() && !wasCorrect
+                } else {
+                    state.selectedOptionForCurrent == null
+                }
+
                 Card(
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(
@@ -605,15 +735,33 @@ private fun RapidFireActiveRunner(
                             text = when {
                                 wasCorrect -> "✅ দারুণ স্পিড! একদম সঠিক উত্তর।"
                                 timedOut -> "⏱️ সময় শেষ! ভুলের খাতায় যুক্ত হবে।"
+                                question.isSaq -> "❌ উত্তরে মূল শব্দ/তথ্য বাদ পড়েছে — আদর্শ উত্তর দেখে নাও।"
                                 else -> "❌ ভুল উত্তর — ভুলের খাতায় যুক্ত হবে।"
                             },
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold
                         )
-                        Text(
-                            text = "💡 ব্যাখ্যা: ${question.explanation}",
-                            style = MaterialTheme.typography.bodySmall
-                        )
+                        if (question.isSaq) {
+                            Surface(
+                                color = EmeraldGreenProgress.copy(alpha = 0.12f),
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    text = "📌 আদর্শ উত্তর: ${question.modelAnswer}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = EmeraldGreenProgress,
+                                    modifier = Modifier.padding(10.dp)
+                                )
+                            }
+                        }
+                        if (question.explanation.isNotBlank() && question.explanation != question.modelAnswer) {
+                            Text(
+                                text = "💡 ব্যাখ্যা: ${question.explanation}",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
                         Button(
                             onClick = onNextQuestion,
                             shape = RoundedCornerShape(12.dp),
@@ -775,11 +923,25 @@ private fun RapidFireAnalyticsReport(
                         )
                     }
                     Text(text = rec.question.questionText, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
-                    Text(
-                        text = "সঠিক উত্তর: ${rec.question.options.getOrElse(rec.question.correctIndex) { "" }}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = SageOffline
-                    )
+                    if (rec.question.isSaq) {
+                        Text(
+                            text = "তোমার উত্তর: ${rec.typedSaqAnswer.orEmpty().ifBlank { "সময় শেষ / লেখা হয়নি" }}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (rec.isCorrect) SageOffline else TerracottaAccent
+                        )
+                        Text(
+                            text = "আদর্শ উত্তর: ${rec.question.modelAnswer}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = SageOffline,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    } else {
+                        Text(
+                            text = "সঠিক উত্তর: ${rec.question.options.getOrElse(rec.question.correctIndex) { "" }}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = SageOffline
+                        )
+                    }
                 }
             }
         }

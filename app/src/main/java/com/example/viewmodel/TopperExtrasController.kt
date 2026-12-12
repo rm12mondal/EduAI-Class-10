@@ -1,5 +1,8 @@
 package com.example.viewmodel
 
+import android.content.Context
+import com.example.data.exam.ExamVaultManager
+import com.example.data.exam.ShortMasterLocalBank
 import com.example.data.exam.WbbseExamBank
 import com.example.data.gguf.GgufModelManager
 import com.example.data.local.DailyPlanTaskEntity
@@ -14,6 +17,7 @@ import com.example.data.topper.TopperQuestionBank
 import com.example.model.AudioRevisionTrack
 import com.example.model.AudioRevisionUiState
 import com.example.model.DailyPlannerUiState
+import com.example.model.ExamVaultQuestionItem
 import com.example.model.GgufModelStatus
 import com.example.model.InferenceMode
 import com.example.model.MapBoardDomain
@@ -21,9 +25,13 @@ import com.example.model.MapBoardUiState
 import com.example.model.MapPointingLocation
 import com.example.model.RapidFireAnswerRecord
 import com.example.model.RapidFireQuestion
+import com.example.model.RapidFireQuestionType
 import com.example.model.RapidFireResult
 import com.example.model.RapidFireTimerMode
 import com.example.model.RapidFireUiState
+import com.example.model.ShortMasterQuestion
+import com.example.model.ShortMasterQuestionKind
+import com.example.model.ShortMasterTestMode
 import com.example.model.SmartLearningMessage
 import com.example.model.TopperSectionType
 import com.example.model.TopperSubjectTrack
@@ -48,10 +56,11 @@ import kotlin.math.roundToInt
  * Dedicated controller orchestrating the 4 Topper-Making Flagship Upgrades:
  * 1. AI Daily Study Planner & Streak Tracker (Room + Online Gemini / Offline WBBSE)
  * 2. Interactive Map Pointing Practice Board (History 4-mark & Geography 10-mark)
- * 3. Rapid Fire MCQ Speed Booster (20/30 Qs, 30s/Q or 15-min timer, auto-Mistake Notebook)
+ * 3. Rapid Fire MCQ & SAQ Speed Booster (20/30 Qs, 30s/Q or 15-min timer, auto-Mistake Notebook)
  * 4. Hands-Free Voice Tutor & Audio Revision Podcast Player (Continuous Bengali/English TTS)
  */
 class TopperExtrasController(
+    private val appContext: Context,
     private val scope: CoroutineScope,
     private val studyRepository: StudyRepository,
     private val ggufModelManager: GgufModelManager,
@@ -219,11 +228,12 @@ class TopperExtrasController(
         domain: MapBoardDomain,
         location: MapPointingLocation
     ) {
-        val subj = if (domain == MapBoardDomain.HISTORY) WbbseSubject.HISTORY else WbbseSubject.GEOGRAPHY
+        val effectiveDomain = if (domain == MapBoardDomain.MIXED) location.domain else domain
+        val subj = if (effectiveDomain == MapBoardDomain.HISTORY) WbbseSubject.HISTORY else WbbseSubject.GEOGRAPHY
         scope.launch {
             studyRepository.recordWrongAnswerSilently(
                 subjectId = subj.id,
-                chapterName = domain.titleBn,
+                chapterName = effectiveDomain.titleBn,
                 topicTitle = "ম্যাপ: ${location.nameBn}",
                 keySummary = "${location.regionHintBn} • প্রতীক: ${location.symbolType.symbolChar} • ${location.boardTipBn}",
                 sourceType = "MAP_WRONG",
@@ -232,13 +242,14 @@ class TopperExtrasController(
         }
     }
 
-    // ==================== 3. Rapid Fire MCQ Speed Booster ====================
+    // ==================== 3. Rapid Fire MCQ & SAQ Speed Booster ====================
 
     fun openRapidFire(subject: WbbseSubject? = null) {
         stopRapidFireTimer()
         _rapidFireState.value = RapidFireUiState(
             isOpen = true,
             selectedSubject = subject,
+            questionType = RapidFireQuestionType.MCQ,
             questionCountTarget = 20,
             timerMode = RapidFireTimerMode.PER_QUESTION_30S
         )
@@ -251,12 +262,14 @@ class TopperExtrasController(
 
     fun updateRapidFireSetup(
         subject: WbbseSubject? = _rapidFireState.value.selectedSubject,
+        questionType: RapidFireQuestionType = _rapidFireState.value.questionType,
         questionCount: Int = _rapidFireState.value.questionCountTarget,
         timerMode: RapidFireTimerMode = _rapidFireState.value.timerMode
     ) {
         _rapidFireState.update {
             it.copy(
                 selectedSubject = subject,
+                questionType = questionType,
                 questionCountTarget = questionCount.coerceIn(10, 30),
                 timerMode = timerMode,
                 result = null
@@ -268,6 +281,7 @@ class TopperExtrasController(
         val cfg = _rapidFireState.value
         val questions = buildOfflineRapidFirePool(
             subject = cfg.selectedSubject,
+            questionType = cfg.questionType,
             count = cfg.questionCountTarget,
             masterNotes = masterNotes
         )
@@ -292,6 +306,7 @@ class TopperExtrasController(
                 totalElapsedSec = 0,
                 currentQuestionElapsedSec = 0,
                 selectedOptionForCurrent = null,
+                currentSaqInput = "",
                 showFeedbackForCurrent = false,
                 currentStreakCombo = 0,
                 answeredRecords = emptyList(),
@@ -306,11 +321,13 @@ class TopperExtrasController(
         val state = _rapidFireState.value
         if (!state.isRunning || state.showFeedbackForCurrent) return
         val q = state.questions.getOrNull(state.currentIndex) ?: return
+        if (q.isSaq) return
 
         val isCorrect = optionIndex == q.correctIndex
         val record = RapidFireAnswerRecord(
             question = q,
             selectedIndex = optionIndex,
+            typedSaqAnswer = null,
             isCorrect = isCorrect,
             timeTakenSec = state.currentQuestionElapsedSec.coerceAtLeast(1).toFloat()
         )
@@ -323,7 +340,6 @@ class TopperExtrasController(
             )
         }
 
-        // Silently track wrong quiz answers into 1/3/7-day SQLite spaced repetition
         if (!isCorrect) {
             val correctAnswerText = q.options.getOrNull(q.correctIndex).orEmpty()
             scope.launch {
@@ -337,6 +353,66 @@ class TopperExtrasController(
                 )
             }
         }
+    }
+
+    fun updateRapidFireSaqInput(input: String) {
+        val state = _rapidFireState.value
+        if (!state.isRunning || state.showFeedbackForCurrent) return
+        _rapidFireState.update { it.copy(currentSaqInput = input) }
+    }
+
+    fun submitRapidFireSaqAnswer() {
+        val state = _rapidFireState.value
+        if (!state.isRunning || state.showFeedbackForCurrent) return
+        val q = state.questions.getOrNull(state.currentIndex) ?: return
+        if (!q.isSaq) return
+
+        val trimmed = state.currentSaqInput.trim()
+        val isCorrect = evaluateRapidFireSaq(trimmed, q)
+        val record = RapidFireAnswerRecord(
+            question = q,
+            selectedIndex = null,
+            typedSaqAnswer = trimmed,
+            isCorrect = isCorrect,
+            timeTakenSec = state.currentQuestionElapsedSec.coerceAtLeast(1).toFloat()
+        )
+        _rapidFireState.update {
+            it.copy(
+                selectedOptionForCurrent = null,
+                currentSaqInput = trimmed,
+                showFeedbackForCurrent = true,
+                currentStreakCombo = if (isCorrect) it.currentStreakCombo + 1 else 0,
+                answeredRecords = it.answeredRecords + record
+            )
+        }
+
+        if (!isCorrect) {
+            scope.launch {
+                studyRepository.recordWrongAnswerSilently(
+                    subjectId = q.subject.id,
+                    chapterName = q.chapterLabel,
+                    topicTitle = q.questionText.take(78),
+                    keySummary = "আদর্শ উত্তর: ${q.modelAnswer} • ${q.explanation}",
+                    sourceType = "QUIZ_WRONG",
+                    todayDateStamp = todayStamp
+                )
+            }
+        }
+    }
+
+    private fun evaluateRapidFireSaq(userInput: String, q: RapidFireQuestion): Boolean {
+        if (userInput.isBlank()) return false
+        val synthetic = ShortMasterQuestion(
+            id = q.id,
+            subject = q.subject,
+            chapter = q.chapterLabel,
+            kind = ShortMasterQuestionKind.SAQ,
+            questionText = q.questionText,
+            idealAnswer = q.modelAnswer,
+            matchKeywords = q.keyTerms,
+            explanation = q.explanation
+        )
+        return ShortMasterLocalBank.evaluateSaqKeywordMatch(userInput, synthetic)
     }
 
     fun advanceRapidFireNext() {
@@ -354,6 +430,7 @@ class TopperExtrasController(
                 currentIndex = nextIdx,
                 currentQuestionElapsedSec = 0,
                 selectedOptionForCurrent = null,
+                currentSaqInput = "",
                 showFeedbackForCurrent = false,
                 secondsRemaining = if (it.timerMode == RapidFireTimerMode.PER_QUESTION_30S) 30 else it.secondsRemaining
             )
@@ -384,6 +461,7 @@ class TopperExtrasController(
                             val timeoutRecord = RapidFireAnswerRecord(
                                 question = q,
                                 selectedIndex = null,
+                                typedSaqAnswer = if (q.isSaq) state.currentSaqInput.trim().ifBlank { null } else null,
                                 isCorrect = false,
                                 timeTakenSec = 30f
                             )
@@ -398,7 +476,11 @@ class TopperExtrasController(
                                     answeredRecords = it.answeredRecords + timeoutRecord
                                 )
                             }
-                            val correctAnswerText = q.options.getOrNull(q.correctIndex).orEmpty()
+                            val correctAnswerText = if (q.isSaq) {
+                                q.modelAnswer
+                            } else {
+                                q.options.getOrNull(q.correctIndex).orEmpty()
+                            }
                             scope.launch {
                                 studyRepository.recordWrongAnswerSilently(
                                     subjectId = q.subject.id,
@@ -411,7 +493,6 @@ class TopperExtrasController(
                             }
                         }
                     } else {
-                        // 15-minute total timer expired -> finish immediately
                         _rapidFireState.update {
                             it.copy(secondsRemaining = 0, totalElapsedSec = nextTotalElapsed)
                         }
@@ -442,7 +523,10 @@ class TopperExtrasController(
         val records = state.answeredRecords
         val total = records.size.coerceAtLeast(1)
         val correct = records.count { it.isCorrect }
-        val timeouts = records.count { it.selectedIndex == null }
+        val timeouts = records.count {
+            if (it.question.isSaq) it.typedSaqAnswer.isNullOrBlank() && !it.isCorrect
+            else it.selectedIndex == null
+        }
         val wrong = records.count { !it.isCorrect }
         val accuracy = ((correct * 100f) / total).roundToInt()
         val avgSec = if (records.isEmpty()) 0f else {
@@ -459,6 +543,7 @@ class TopperExtrasController(
         val wrongRecords = records.filter { !it.isCorrect }
         val result = RapidFireResult(
             subject = state.selectedSubject,
+            questionType = state.questionType,
             totalQuestions = records.size,
             correctCount = correct,
             wrongCount = wrong,
@@ -475,14 +560,14 @@ class TopperExtrasController(
             it.copy(isRunning = false, result = result)
         }
 
-        // Persist exam score + automatically send all wrong/timed-out answers to Mistake Notebook
         scope.launch {
             val subjectForAttempt = state.selectedSubject ?: WbbseSubject.PHYSICAL_SCIENCE
+            val titleSubject = state.selectedSubject?.bengaliName ?: "সকল ৭ বিষয়"
             studyRepository.saveExamAttempt(
                 ExamAttemptEntity(
                     subjectId = subjectForAttempt.id,
-                    examType = "RAPID_FIRE",
-                    questionSummary = "র্যাপিড ফায়ার (${state.selectedSubject?.bengaliName ?: "সকল বিষয়"} • ${records.size} প্রশ্ন)",
+                    examType = "RAPID_FIRE_${state.questionType.name}",
+                    questionSummary = "র্যাপিড ফায়ার ${state.questionType.shortLabelBn} ($titleSubject • ${records.size} প্রশ্ন)",
                     scoreObtained = correct.toFloat(),
                     maxMarks = records.size.coerceAtLeast(1).toFloat(),
                     accuracyPercent = accuracy,
@@ -490,25 +575,81 @@ class TopperExtrasController(
                 )
             )
 
+            if (records.isNotEmpty()) {
+                val vaultItems = records.map { rec ->
+                    val q = rec.question
+                    val userAns = if (q.isSaq) {
+                        rec.typedSaqAnswer.orEmpty().ifBlank { "সময় শেষ / উত্তর দেওয়া হয়নি" }
+                    } else {
+                        rec.selectedIndex?.let { idx -> q.options.getOrNull(idx) } ?: "সময় শেষ / উত্তর দেওয়া হয়নি"
+                    }
+                    val correctAns = if (q.isSaq) {
+                        q.modelAnswer
+                    } else {
+                        q.options.getOrNull(q.correctIndex).orEmpty()
+                    }
+                    ExamVaultQuestionItem(
+                        questionText = q.questionText,
+                        options = q.options,
+                        userSelectedAnswer = userAns,
+                        correctAnswer = correctAns,
+                        isCorrect = rec.isCorrect,
+                        explanation = q.explanation.ifBlank { q.modelAnswer }
+                    )
+                }
+                ExamVaultManager.saveExamRecord(
+                    context = appContext,
+                    examTitle = "র্যাপিড ফায়ার ${state.questionType.shortLabelBn} ($titleSubject)",
+                    sourceChannel = "র্যাপিড ফায়ার",
+                    subjectNameBn = titleSubject,
+                    chapterName = "${state.questionType.labelBn} • ${state.timerMode.labelBn}",
+                    score = correct.toFloat(),
+                    maxMarks = records.size.toFloat(),
+                    correctCount = correct,
+                    wrongCount = wrong,
+                    questions = vaultItems
+                )
+            }
+
             if (wrongRecords.isNotEmpty()) {
                 val mistakeEntities = wrongRecords.map { rec ->
-                    val track = mapSubjectToTopperTrack(rec.question.subject)
-                    TopperMistakeEntity(
-                        trackId = track.id,
-                        questionId = "rf_${rec.question.id}",
-                        sectionCode = TopperSectionType.SECTION_A_MCQ.name,
-                        marks = 1,
-                        chapter = rec.question.chapterLabel,
-                        questionText = rec.question.questionText,
-                        optionsJoined = rec.question.options.joinToString("|||"),
-                        correctOptionIndex = rec.question.correctIndex,
-                        isTwisted = false,
-                        simpleMeaningBn = rec.question.explanation,
-                        modelAnswer = rec.question.options.getOrElse(rec.question.correctIndex) { "" },
-                        presentationTip = "র্যাপিড ফায়ারে ভুল হয়েছিল (${if (rec.selectedIndex == null) "সময় শেষ" else "ভুল অপশন"}) — সঠিক তথ্য মনে রাখো।",
-                        keyTermsCsv = rec.question.chapterLabel,
-                        mistakeNote = if (rec.selectedIndex == null) "সময় শেষ হয়ে গিয়েছিল" else "র্যাপিড ফায়ারে ভুল উত্তর"
-                    )
+                    val q = rec.question
+                    val track = mapSubjectToTopperTrack(q.subject)
+                    if (q.isSaq) {
+                        TopperMistakeEntity(
+                            trackId = track.id,
+                            questionId = "rf_saq_${q.id}",
+                            sectionCode = TopperSectionType.SECTION_B_VSAQ.name,
+                            marks = q.marks,
+                            chapter = q.chapterLabel,
+                            questionText = q.questionText,
+                            optionsJoined = "",
+                            correctOptionIndex = 0,
+                            isTwisted = false,
+                            simpleMeaningBn = q.explanation.ifBlank { q.modelAnswer },
+                            modelAnswer = q.modelAnswer,
+                            presentationTip = "র্যাপিড ফায়ার SAQ-তে ভুল বা অসম্পূর্ণ উত্তর — মূল শব্দ মনে রাখো।",
+                            keyTermsCsv = q.keyTerms.joinToString(","),
+                            mistakeNote = if (rec.typedSaqAnswer.isNullOrBlank()) "সময় শেষ হয়ে গিয়েছিল" else "SAQ উত্তরে মূল তথ্য বাদ পড়েছিল"
+                        )
+                    } else {
+                        TopperMistakeEntity(
+                            trackId = track.id,
+                            questionId = "rf_${q.id}",
+                            sectionCode = TopperSectionType.SECTION_A_MCQ.name,
+                            marks = 1,
+                            chapter = q.chapterLabel,
+                            questionText = q.questionText,
+                            optionsJoined = q.options.joinToString("|||"),
+                            correctOptionIndex = q.correctIndex,
+                            isTwisted = false,
+                            simpleMeaningBn = q.explanation,
+                            modelAnswer = q.options.getOrElse(q.correctIndex) { "" },
+                            presentationTip = "র্যাপিড ফায়ারে ভুল হয়েছিল (${if (rec.selectedIndex == null) "সময় শেষ" else "ভুল অপশন"}) — সঠিক তথ্য মনে রাখো।",
+                            keyTermsCsv = q.chapterLabel,
+                            mistakeNote = if (rec.selectedIndex == null) "সময় শেষ হয়ে গিয়েছিল" else "র্যাপিড ফায়ারে ভুল উত্তর"
+                        )
+                    }
                 }
                 studyRepository.saveTopperMistakes(mistakeEntities)
             }
@@ -517,6 +658,39 @@ class TopperExtrasController(
 
     private fun buildOfflineRapidFirePool(
         subject: WbbseSubject?,
+        questionType: RapidFireQuestionType,
+        count: Int,
+        masterNotes: List<MasterDataEntity>
+    ): List<RapidFireQuestion> {
+        val mcqPool = if (questionType == RapidFireQuestionType.SAQ) emptyList()
+        else buildMcqRapidFirePool(subject, count, masterNotes)
+
+        val saqPool = if (questionType == RapidFireQuestionType.MCQ) emptyList()
+        else buildSaqRapidFirePool(subject, count, masterNotes)
+
+        return when (questionType) {
+            RapidFireQuestionType.MCQ -> mcqPool.shuffled().take(count)
+            RapidFireQuestionType.SAQ -> saqPool.shuffled().take(count)
+            RapidFireQuestionType.MIXED -> {
+                val saqTarget = (count / 2).coerceAtLeast(1)
+                val mcqTarget = count - saqTarget
+                val chosenMcqs = mcqPool.shuffled().take(mcqTarget)
+                val chosenSaqs = saqPool.shuffled().take(saqTarget)
+                val combined = (chosenMcqs + chosenSaqs).toMutableList()
+                if (combined.size < count) {
+                    val remaining = count - combined.size
+                    val extra = (mcqPool + saqPool).filterNot { item -> combined.any { it.id == item.id } }
+                        .shuffled()
+                        .take(remaining)
+                    combined.addAll(extra)
+                }
+                combined.shuffled().take(count)
+            }
+        }
+    }
+
+    private fun buildMcqRapidFirePool(
+        subject: WbbseSubject?,
         count: Int,
         masterNotes: List<MasterDataEntity>
     ): List<RapidFireQuestion> {
@@ -524,7 +698,6 @@ class TopperExtrasController(
         val pool = mutableListOf<RapidFireQuestion>()
         val seenTexts = mutableSetOf<String>()
 
-        // 1. Primary WbbseExamBank MCQs
         subjects.forEach { subj ->
             WbbseExamBank.getMcqs(subj).forEach { mcq ->
                 val norm = mcq.question.trim()
@@ -537,14 +710,15 @@ class TopperExtrasController(
                             questionText = mcq.question,
                             options = mcq.options,
                             correctIndex = mcq.correctIndex,
-                            explanation = mcq.explanation
+                            explanation = mcq.explanation,
+                            isSaq = false,
+                            marks = 1
                         )
                     )
                 }
             }
         }
 
-        // 2. Topper Twisted MCQs
         val tracks = if (subject != null) {
             TopperSubjectTrack.entries.filter { it.linkedSubject == subject }
         } else {
@@ -564,44 +738,138 @@ class TopperExtrasController(
                                 questionText = tq.questionText,
                                 options = tq.options,
                                 correctIndex = tq.correctOptionIndex,
-                                explanation = tq.simpleMeaningBn.ifBlank { tq.modelAnswer }
+                                explanation = tq.simpleMeaningBn.ifBlank { tq.modelAnswer },
+                                isSaq = false,
+                                marks = 1
                             )
                         )
                     }
                 }
         }
 
-        // 3. If single subject still needs extra unique MCQs to hit 20/30, derive verified fact-recognition MCQs from MasterDataEntity
-        if (pool.size < count && subject != null) {
-            val subjectNotes = masterNotes.filter { it.subjectId == subject.id && it.keyFormulaOrFact.isNotBlank() }
-            val allChapters = subjectNotes.map { it.chapterName }.distinct()
-            if (allChapters.size >= 4) {
-                subjectNotes.shuffled().forEachIndexed { idx, note ->
-                    if (pool.size >= count + 6) return@forEachIndexed
-                    val distractors = allChapters.filter { it != note.chapterName }.shuffled().take(3)
-                    if (distractors.size == 3) {
-                        val opts = (distractors + note.chapterName).shuffled()
-                        val correctIdx = opts.indexOf(note.chapterName)
-                        val qText = "নিম্নলিখিত গুরুত্বপূর্ণ তথ্য/সূত্রটি কোন অধ্যায়ের অন্তর্গত?\n“${note.topicTitle}”"
-                        if (seenTexts.add(qText)) {
-                            pool.add(
-                                RapidFireQuestion(
-                                    id = "derived_${subject.id}_${note.id}_$idx",
-                                    subject = subject,
-                                    chapterLabel = note.chapterName,
-                                    questionText = qText,
-                                    options = opts,
-                                    correctIndex = correctIdx,
-                                    explanation = "${note.chapterName}: ${note.keyFormulaOrFact}"
-                                )
+        if (pool.size < count) {
+            subjects.forEach { subj ->
+                ShortMasterLocalBank.buildTestPaper(
+                    subject = subj,
+                    mode = ShortMasterTestMode.MCQ,
+                    requestedCount = count,
+                    masterNotes = masterNotes
+                ).forEach { smq ->
+                    val norm = smq.questionText.trim()
+                    if (smq.options.size >= 4 &&
+                        smq.correctOptionIndex in smq.options.indices &&
+                        seenTexts.add(norm)
+                    ) {
+                        pool.add(
+                            RapidFireQuestion(
+                                id = "sm_mcq_${smq.id}",
+                                subject = subj,
+                                chapterLabel = smq.chapter,
+                                questionText = smq.questionText,
+                                options = smq.options,
+                                correctIndex = smq.correctOptionIndex,
+                                explanation = smq.explanation,
+                                isSaq = false,
+                                marks = 1
                             )
-                        }
+                        )
                     }
                 }
             }
         }
 
-        return pool.shuffled().take(count)
+        return pool
+    }
+
+    private fun buildSaqRapidFirePool(
+        subject: WbbseSubject?,
+        count: Int,
+        masterNotes: List<MasterDataEntity>
+    ): List<RapidFireQuestion> {
+        val subjects = if (subject != null) listOf(subject) else WbbseSubject.entries
+        val pool = mutableListOf<RapidFireQuestion>()
+        val seenTexts = mutableSetOf<String>()
+
+        // 1. Curated WbbseExamBank SAQs (1-2 marks)
+        subjects.forEach { subj ->
+            WbbseExamBank.getSaqs(subj).forEach { saq ->
+                val norm = saq.question.trim()
+                if (seenTexts.add(norm)) {
+                    pool.add(
+                        RapidFireQuestion(
+                            id = "saq_${saq.id}",
+                            subject = subj,
+                            chapterLabel = subj.bengaliName,
+                            questionText = saq.question,
+                            explanation = saq.modelAnswer,
+                            isSaq = true,
+                            marks = saq.maxMarks.coerceIn(1, 2),
+                            modelAnswer = saq.modelAnswer,
+                            keyTerms = saq.keyTerms
+                        )
+                    )
+                }
+            }
+        }
+
+        // 2. ShortMasterLocalBank rich 1-mark SAQs across chapters
+        val perSubjectTarget = if (subject != null) count + 6 else ((count / subjects.size) + 4)
+        subjects.forEach { subj ->
+            ShortMasterLocalBank.buildTestPaper(
+                subject = subj,
+                mode = ShortMasterTestMode.SAQ,
+                requestedCount = perSubjectTarget,
+                masterNotes = masterNotes
+            ).forEach { smq ->
+                val norm = smq.questionText.trim()
+                if (seenTexts.add(norm)) {
+                    pool.add(
+                        RapidFireQuestion(
+                            id = "sm_saq_${smq.id}",
+                            subject = subj,
+                            chapterLabel = smq.chapter,
+                            questionText = smq.questionText,
+                            explanation = smq.explanation.ifBlank { smq.idealAnswer },
+                            isSaq = true,
+                            marks = 1,
+                            modelAnswer = smq.idealAnswer,
+                            keyTerms = smq.matchKeywords
+                        )
+                    )
+                }
+            }
+        }
+
+        // 3. Topper Twisted 1-2 mark SAQs
+        val tracks = if (subject != null) {
+            TopperSubjectTrack.entries.filter { it.linkedSubject == subject }
+        } else {
+            TopperSubjectTrack.entries
+        }
+        tracks.forEach { track ->
+            TopperQuestionBank.getTwistedQuestions(track)
+                .filter { it.options.isEmpty() && it.marks in 1..2 }
+                .forEach { tq ->
+                    val norm = tq.questionText.trim()
+                    if (seenTexts.add(norm)) {
+                        pool.add(
+                            RapidFireQuestion(
+                                id = "tq_saq_${tq.id}",
+                                subject = track.linkedSubject,
+                                chapterLabel = tq.chapter,
+                                questionText = tq.questionText,
+                                explanation = tq.simpleMeaningBn.ifBlank { tq.modelAnswer },
+                                isSaq = true,
+                                marks = tq.marks,
+                                modelAnswer = tq.modelAnswer,
+                                keyTerms = tq.keyTerms
+                            )
+                        )
+                    }
+                }
+        }
+
+        return pool
     }
 
     // ==================== 4. Hands-Free Voice Tutor & Audio Revision ====================

@@ -6,6 +6,7 @@ import com.example.data.gguf.LlamaNativeBridge
 import com.example.data.local.TopperMistakeEntity
 import com.example.model.GgufModelStatus
 import com.example.model.LlamaInferenceConfig
+import com.example.model.TopperInlineQuestionFilter
 import com.example.model.TopperPaper
 import com.example.model.TopperQuestion
 import com.example.model.TopperSectionType
@@ -41,6 +42,9 @@ object TopperQuestionBank {
             "বিগত WBBSE ট্রেন্ড: ১৮৫৭ মহাবিদ্রোহ, নীল/সাঁওতাল বিদ্রোহ, রামমোহন-বিদ্যাসাগর, নারী ও ছাত্র আন্দোলন (৮ ও ৪ নম্বর) এবং ৪ নম্বরের ম্যাপ পয়েন্টিং (মিরাট, ব্যারাকপুর, সাঁওতাল পরগনা, চম্পারণ) VVI।"
         TopperSubjectTrack.GEOGRAPHY ->
             "বিগত WBBSE ট্রেন্ড: নদী-হিমবাহ-বায়ুর সচিত্র ভূমিরূপ, মৌসুমি বায়ু ও বৃষ্টিচ্ছায়, পূর্ব ভারতে লৌহ-ইস্পাত শিল্প (৫ নম্বর) এবং ১০ নম্বরের ভারতের রেখা মানচিত্র (পর্বত, নদী, হ্রদ, মৃত্তিকা, বন্দর) সর্বাধিক স্কোরিং।"
+        else ->
+            TopperTopicQuestionBank.getTrendSummaryForNewTracks(track)
+                ?: "WBBSE মাধ্যমিক ব্লুপ্রিন্ট ও বিগত বছরের বোর্ড প্রশ্নের ভিত্তিতে এই ট্র্যাকের পূর্ণাঙ্গ প্রস্তুতি।"
     }
 
     /**
@@ -375,11 +379,18 @@ object TopperQuestionBank {
                 keyTerms = listOf("বিন্ধ্য", "লোকটাক", "সুন্দরবন", "মুম্বাই", "জামনগর")
             )
         )
+
+        TopperSubjectTrack.BENGALI_GRAMMAR,
+        TopperSubjectTrack.BENGALI_WRITING,
+        TopperSubjectTrack.ENGLISH_GRAMMAR,
+        TopperSubjectTrack.ENGLISH_SEEN_UNSEEN,
+        TopperSubjectTrack.ENGLISH_WRITING ->
+            TopperTopicQuestionBank.getTopicTwistedQuestions(track)
     }
 
     /**
-     * Generates a zero-repeat daily rotational TOPPER test set offline using board-verified questions
-     * + optional `.gguf` local model enrichment for fresh MCQ/SAQ hints.
+     * Generates a zero-repeat daily rotational TOPPER test set offline (26 WBBSE questions)
+     * using board-verified questions + optional `.gguf` local model enrichment.
      */
     fun buildOfflineRotationalSet(
         track: TopperSubjectTrack,
@@ -392,105 +403,66 @@ object TopperQuestionBank {
         val subject = track.linkedSubject
         val twistedPool = getTwistedQuestions(track)
 
-        // Build standard pool from the 252-question WBBSE bank mapped into TopperQuestion
-        val bankMcqs = WbbseExamBank.getMcqs(subject)
-            .let { list ->
-                if (track == TopperSubjectTrack.KONI_GRAMMAR) {
-                    list.filter {
-                        it.question.contains("কোনি") || it.question.contains("ক্ষিতীশ") ||
-                            it.question.contains("কারক") || it.question.contains("সমাস") ||
-                            it.question.contains("বাক্য") || it.question.contains("বাচ্য")
-                    }.ifEmpty { list }
-                } else {
-                    list
-                }
-            }
-            .map { mcq ->
-                TopperQuestion(
-                    id = "${track.id}_${mcq.id}",
-                    section = TopperSectionType.SECTION_A_MCQ,
-                    marks = 1,
-                    chapter = subject.bengaliName,
-                    questionText = mcq.question,
-                    options = mcq.options,
-                    correctOptionIndex = mcq.correctIndex,
-                    isTwisted = false,
-                    modelAnswer = "${mcq.options.getOrElse(mcq.correctIndex) { "" }} — ${mcq.explanation}",
-                    presentationTip = "MCQ-তে পূর্ণবাক্যে বা সঠিক অপশন নম্বর (ক/খ/গ/ঘ) পরিষ্কারভাবে লিখবে।",
-                    keyTerms = listOf(mcq.options.getOrElse(mcq.correctIndex) { "" })
-                )
-            }
+        val bankMcqs = TopperTopicQuestionBank.getExpandedMcqPool(track, 50)
+        val bankSaqs = TopperTopicQuestionBank.getExpandedSaqPool(track, 35)
+        val bankLongs = TopperTopicQuestionBank.getExpandedLaqPool(track, 20)
 
-        val bankSaqs = WbbseExamBank.getSaqs(subject).map { saq ->
-            TopperQuestion(
-                id = "${track.id}_${saq.id}",
-                section = TopperSectionType.SECTION_C_SAQ_2M,
-                marks = saq.maxMarks,
-                chapter = subject.bengaliName,
-                questionText = saq.question,
-                isTwisted = false,
-                modelAnswer = saq.modelAnswer,
-                presentationTip = "২ নম্বরের উত্তরে ৩০–৪০ শব্দের মধ্যে ২টি স্পষ্ট পয়েন্ট বা সংজ্ঞা + উদাহরণ/সূত্র দাও।",
-                keyTerms = saq.keyTerms
-            )
-        }
-
-        val bankLongs = WbbseExamBank.getLongQuestions(subject).map { lq ->
-            TopperQuestion(
-                id = "${track.id}_${lq.id}",
-                section = TopperSectionType.SECTION_D_BROAD,
-                marks = lq.maxMarks,
-                chapter = subject.bengaliName,
-                questionText = lq.question,
-                isTwisted = false,
-                modelAnswer = lq.modelOutline,
-                presentationTip = "${lq.maxMarks} নম্বরের বড় প্রশ্নে ভূমিকা, বোল্ড সাব-হেডিং, গুরুত্বপূর্ণ সাল/সূত্র আন্ডারলাইন ও প্রয়োজনে পেন্সিল চিত্র দাও।",
-                keyTerms = lq.keyTerms
-            )
-        }
-
-        // Prioritize unseen questions so Set 1, Set 2, Set 3... never repeat!
-        fun <T> pickFresh(pool: List<TopperQuestion>, count: Int, seedOffset: Int): List<TopperQuestion> {
+        fun pickFresh(pool: List<TopperQuestion>, count: Int, seedOffset: Int): List<TopperQuestion> {
+            if (pool.isEmpty()) return emptyList()
             val unseen = pool.filterNot { it.id in previouslyUsedIds }
             val rotatedPool = if (unseen.size >= count) {
                 unseen
             } else {
                 val shift = ((nextSetNumber - 1) * count + seedOffset) % pool.size.coerceAtLeast(1)
                 val shifted = pool.drop(shift) + pool.take(shift)
-                (unseen + shifted).distinctBy { it.id }
+                (unseen + shifted).distinctBy { it.questionText.trim().lowercase() }
             }
             return rotatedPool.take(count)
         }
 
         val twistedMcqs = twistedPool.filter { it.section == TopperSectionType.SECTION_A_MCQ }
-        val twistedSaqs = twistedPool.filter { it.section == TopperSectionType.SECTION_C_SAQ_2M }
+        val twistedSaqs = twistedPool.filter {
+            it.section == TopperSectionType.SECTION_B_VSAQ || it.section == TopperSectionType.SECTION_C_SAQ_2M
+        }
         val twistedBroads = twistedPool.filter {
             it.section == TopperSectionType.SECTION_D_BROAD || it.section == TopperSectionType.SECTION_E_SPECIAL
         }
 
+        // Default 26 questions (15 MCQ + 7 SAQ + 4 Broad/Special) across all tracks & modes
         val selectedMcqs = if (twistedChallengeMode) {
-            (twistedMcqs + pickFresh<TopperQuestion>(bankMcqs, 3, 1)).distinctBy { it.id }.take(4)
+            (twistedMcqs + pickFresh(bankMcqs, 15, 1))
+                .distinctBy { it.questionText.trim().lowercase() }
+                .take(15)
         } else {
-            (twistedMcqs.take(1) + pickFresh<TopperQuestion>(bankMcqs, 4, 2)).distinctBy { it.id }.take(5)
+            (twistedMcqs.take(2) + pickFresh(bankMcqs, 15, 2))
+                .distinctBy { it.questionText.trim().lowercase() }
+                .take(15)
         }
 
         val selectedSaqs = if (twistedChallengeMode) {
-            (twistedSaqs + pickFresh<TopperQuestion>(bankSaqs, 2, 3)).distinctBy { it.id }.take(3)
+            (twistedSaqs + pickFresh(bankSaqs, 7, 3))
+                .distinctBy { it.questionText.trim().lowercase() }
+                .take(7)
         } else {
-            (twistedSaqs.take(1) + pickFresh<TopperQuestion>(bankSaqs, 2, 4)).distinctBy { it.id }.take(3)
+            (twistedSaqs.take(2) + pickFresh(bankSaqs, 7, 4))
+                .distinctBy { it.questionText.trim().lowercase() }
+                .take(7)
         }
 
         val selectedBroads = if (twistedChallengeMode) {
-            (twistedBroads + pickFresh<TopperQuestion>(bankLongs, 1, 5)).distinctBy { it.id }.take(2)
+            (twistedBroads + pickFresh(bankLongs, 4, 5))
+                .distinctBy { it.questionText.trim().lowercase() }
+                .take(4)
         } else {
-            (twistedBroads.take(1) + pickFresh<TopperQuestion>(bankLongs, 2, 6)).distinctBy { it.id }.take(2)
+            (twistedBroads.take(1) + pickFresh(bankLongs, 4, 6))
+                .distinctBy { it.questionText.trim().lowercase() }
+                .take(4)
         }
 
         // Check if a local GGUF model is loaded to note offline Llama enrichment
         val ggufState = ggufModelManager.state.value
         val hasGguf = ggufState.status == GgufModelStatus.READY_LOADED && ggufState.activeMetadata != null
         val sourceBadge = if (hasGguf) {
-            // Invoke native bridge hook when real GGUF library is attached (safe no-op fallback if JVM stub)
             val prompt = LlamaNativeBridge.buildLlama32Prompt(
                 userQuery = "Generate 1 crisp WBBSE Class 10 ${subject.englishName} revision hint for Set $nextSetNumber.",
                 subject = subject,
@@ -515,7 +487,7 @@ object TopperQuestionBank {
             isCapsule15Min = false,
             isMistakeRecovery = false,
             fullMarks = totalMarks,
-            durationSeconds = 45L * 60L, // 45-min focused Topper Mock Set scaled to board pace
+            durationSeconds = 45L * 60L,
             sourceBadge = sourceBadge,
             previousYearTrendSummary = getPreviousYearTrendSummary(track),
             questions = allQuestions
@@ -524,42 +496,29 @@ object TopperQuestionBank {
 
     /**
      * Offline "15-Minute Topper Capsule" (দ্রুত রিভিশন মোড):
-     * Rapid 15-minute MCQ + SAQ drill using the verified offline bank + loaded `.gguf` model.
+     * 25 high-yield WBBSE MCQ + SAQ questions (16 MCQs + 9 SAQs) per track.
      */
     fun build15MinCapsule(
         track: TopperSubjectTrack,
         ggufModelManager: GgufModelManager
     ): TopperPaper {
-        val subject = track.linkedSubject
-        val mcqs = WbbseExamBank.getMcqs(subject).shuffled().take(8).map { mcq ->
-            TopperQuestion(
-                id = "cap_${track.id}_${mcq.id}",
-                section = TopperSectionType.SECTION_A_MCQ,
-                marks = 1,
-                chapter = subject.bengaliName,
-                questionText = mcq.question,
-                options = mcq.options,
-                correctOptionIndex = mcq.correctIndex,
-                isTwisted = false,
-                modelAnswer = "${mcq.options.getOrElse(mcq.correctIndex) { "" }} — ${mcq.explanation}",
-                presentationTip = "দ্রুত রিভিশনে প্রতিটি MCQ ৩০ সেকেন্ডের মধ্যে সমাধানের অভ্যাস করো।",
-                keyTerms = listOf(mcq.options.getOrElse(mcq.correctIndex) { "" })
-            )
+        val mcqs = TopperTopicQuestionBank.getExpandedMcqPool(track, 32)
+            .shuffled()
+            .take(16)
+            .mapIndexed { idx, q ->
+                q.copy(id = "cap_${track.id}_m${idx}_${q.id}")
+            }
+
+        val twistedSaqs = getTwistedQuestions(track).filter {
+            it.section == TopperSectionType.SECTION_B_VSAQ || it.section == TopperSectionType.SECTION_C_SAQ_2M
         }
-        val saqs = (getTwistedQuestions(track).filter { it.section == TopperSectionType.SECTION_C_SAQ_2M } +
-            WbbseExamBank.getSaqs(subject).shuffled().take(2).map { saq ->
-                TopperQuestion(
-                    id = "cap_${track.id}_${saq.id}",
-                    section = TopperSectionType.SECTION_C_SAQ_2M,
-                    marks = 2,
-                    chapter = subject.bengaliName,
-                    questionText = saq.question,
-                    isTwisted = false,
-                    modelAnswer = saq.modelAnswer,
-                    presentationTip = "২ নম্বরের উত্তরে ২টি মূল কীওয়ার্ড স্পষ্ট করে লেখো।",
-                    keyTerms = saq.keyTerms
-                )
-            }).take(3)
+        val extraSaqs = TopperTopicQuestionBank.getExpandedSaqPool(track, 24).shuffled()
+        val saqs = (twistedSaqs.take(2) + extraSaqs)
+            .distinctBy { it.questionText.trim().lowercase() }
+            .take(9)
+            .mapIndexed { idx, q ->
+                q.copy(id = "cap_${track.id}_s${idx}_${q.id}")
+            }
 
         val hasGguf = ggufModelManager.state.value.status == GgufModelStatus.READY_LOADED
         val questions = mcqs + saqs
@@ -567,15 +526,87 @@ object TopperQuestionBank {
             setNumber = 0,
             track = track,
             title = "⚡ ১৫-মিনিট টপার ক্যাপসুল — ${track.bengaliName}",
-            blueprintSubtitle = "দ্রুত রিভিশন মোড • ৮টি VVI MCQ + ৩টি SAQ • সম্পূর্ণ অফলাইন",
+            blueprintSubtitle = "দ্রুত রিভিশন মোড • ১৬টি VVI MCQ + ৯টি SAQ (মোট ${questions.size}টি) • সম্পূর্ণ অফলাইন",
             isTwistedChallenge = false,
             isCapsule15Min = true,
             isMistakeRecovery = false,
             fullMarks = questions.sumOf { it.marks },
             durationSeconds = 15L * 60L,
             sourceBadge = if (hasGguf) "অফলাইন ১৫-মিনিট ক্যাপসুল • GGUF প্রস্তুত" else "অফলাইন ১৫-মিনিট টপার ক্যাপসুল",
-            previousYearTrendSummary = "শেষ মুহূর্তের দ্রুত রিভিশন: উচ্চ সম্ভাবনাময় MCQ ও SAQ ১৫ মিনিটে ঝালিয়ে নাও।",
+            previousYearTrendSummary = "শেষ মুহূর্তের দ্রুত রিভিশন: ${questions.size}টি উচ্চ সম্ভাবনাময় MCQ ও SAQ ঝালিয়ে নাও।",
             questions = questions
+        )
+    }
+
+    /**
+     * Inline Custom Generator (Offline High-Volume Engine):
+     * Builds 20, 30, 40, 50, or 60 fresh non-repeating WBBSE questions filtered by [filter]
+     * for any of the 13 TopperSubjectTrack tabs while preserving authentic WBBSE subject marks.
+     */
+    fun buildInlineCustomSetOffline(
+        track: TopperSubjectTrack,
+        filter: TopperInlineQuestionFilter,
+        questionCount: Int,
+        twistedChallengeMode: Boolean,
+        isCapsule15Min: Boolean,
+        excludeStems: Set<String> = emptySet()
+    ): TopperPaper {
+        val safeCount = questionCount.coerceIn(20, 60)
+
+        fun pickDistinct(pool: List<TopperQuestion>, need: Int): List<TopperQuestion> {
+            val fresh = pool.filterNot { it.questionText.trim().lowercase() in excludeStems }.shuffled()
+            val fallback = pool.filter { it.questionText.trim().lowercase() in excludeStems }.shuffled()
+            return (fresh + fallback)
+                .distinctBy { it.questionText.trim().lowercase() }
+                .take(need)
+        }
+
+        val selected = when (filter) {
+            TopperInlineQuestionFilter.MCQ -> {
+                val pool = TopperTopicQuestionBank.getExpandedMcqPool(track, safeCount + 20)
+                pickDistinct(pool, safeCount)
+            }
+            TopperInlineQuestionFilter.SAQ -> {
+                val pool = TopperTopicQuestionBank.getExpandedSaqPool(track, safeCount + 20)
+                pickDistinct(pool, safeCount)
+            }
+            TopperInlineQuestionFilter.LAQ -> {
+                val pool = TopperTopicQuestionBank.getExpandedLaqPool(track, safeCount + 15)
+                pickDistinct(pool, safeCount)
+            }
+            TopperInlineQuestionFilter.MIXED -> {
+                val mcqNeed = (safeCount * 0.55f).toInt().coerceAtLeast(1)
+                val saqNeed = (safeCount * 0.30f).toInt().coerceAtLeast(1)
+                val laqNeed = (safeCount - mcqNeed - saqNeed).coerceAtLeast(1)
+
+                val mcqs = pickDistinct(TopperTopicQuestionBank.getExpandedMcqPool(track, mcqNeed + 20), mcqNeed)
+                val saqs = pickDistinct(TopperTopicQuestionBank.getExpandedSaqPool(track, saqNeed + 15), saqNeed)
+                val laqs = pickDistinct(TopperTopicQuestionBank.getExpandedLaqPool(track, laqNeed + 10), laqNeed)
+                (mcqs + saqs + laqs).take(safeCount)
+            }
+        }.mapIndexed { idx, q ->
+            q.copy(id = "gen_off_${track.id}_${filter.name.lowercase()}_${idx}_${System.currentTimeMillis() % 10000}")
+        }
+
+        val durationSec = when {
+            isCapsule15Min -> 15L * 60L
+            filter == TopperInlineQuestionFilter.MCQ -> (safeCount * 60L).coerceAtLeast(20L * 60L)
+            else -> (safeCount * 90L).coerceIn(30L * 60L, 195L * 60L)
+        }
+
+        return TopperPaper(
+            setNumber = 0,
+            track = track,
+            title = "✨ ${track.shortPillLabel} — ${filter.labelBn} (${selected.size}টি প্রশ্ন)",
+            blueprintSubtitle = "${track.bengaliName} • ${filter.subtitleBn}",
+            isTwistedChallenge = twistedChallengeMode,
+            isCapsule15Min = isCapsule15Min,
+            isMistakeRecovery = false,
+            fullMarks = selected.sumOf { it.marks },
+            durationSeconds = durationSec,
+            sourceBadge = "অফলাইন শাফেলড ব্যাংক (${selected.size} প্রশ্ন)",
+            previousYearTrendSummary = getPreviousYearTrendSummary(track),
+            questions = selected
         )
     }
 

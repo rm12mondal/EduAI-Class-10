@@ -54,6 +54,7 @@ import com.example.model.MapBoardDomain
 import com.example.model.MapBoardUiState
 import com.example.model.OverallProgressStats
 import com.example.model.PlanActionType
+import com.example.model.RapidFireQuestionType
 import com.example.model.RapidFireTimerMode
 import com.example.model.RapidFireUiState
 import com.example.model.SmartLearningMessage
@@ -110,6 +111,7 @@ import com.example.model.SpacedRevisionUiState
 import com.example.model.StepByStepMemoryUiState
 import com.example.model.SubjectMediaVaultUiState
 import com.example.model.SyllabusPlanOption
+import com.example.model.TopperInlineQuestionFilter
 import com.example.model.TopperSectionType
 import com.example.model.TopperSubjectTrack
 import com.example.model.TtsVoiceSettings
@@ -368,6 +370,7 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
     val smartLearningState: StateFlow<SmartLearningUiState> = smartLearningController.uiState
 
     private val topperExtrasController = TopperExtrasController(
+        appContext = appContext,
         scope = viewModelScope,
         studyRepository = studyRepository,
         ggufModelManager = ggufModelManager,
@@ -1484,6 +1487,17 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
         )
     }
 
+    fun generateInlineCustomTopperSet(
+        filter: TopperInlineQuestionFilter,
+        questionCount: Int
+    ) {
+        topperController.generateInlineCustomTopperSet(
+            filter = filter,
+            questionCount = questionCount,
+            inferenceMode = uiState.value.inferenceMode
+        )
+    }
+
     fun start15MinOfflineCapsule(track: TopperSubjectTrack) =
         topperController.start15MinOfflineCapsule(track)
 
@@ -1665,6 +1679,9 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
     fun selectRapidFireSubject(subject: WbbseSubject?) =
         topperExtrasController.updateRapidFireSetup(subject = subject)
 
+    fun selectRapidFireQuestionType(questionType: RapidFireQuestionType) =
+        topperExtrasController.updateRapidFireSetup(questionType = questionType)
+
     fun selectRapidFireQuestionCount(count: Int) =
         topperExtrasController.updateRapidFireSetup(questionCount = count)
 
@@ -1676,6 +1693,12 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
 
     fun answerRapidFireOption(optionIndex: Int) =
         topperExtrasController.answerRapidFireOption(optionIndex)
+
+    fun updateRapidFireSaqInput(input: String) =
+        topperExtrasController.updateRapidFireSaqInput(input)
+
+    fun submitRapidFireSaqAnswer() =
+        topperExtrasController.submitRapidFireSaqAnswer()
 
     fun advanceRapidFireNext() = topperExtrasController.advanceRapidFireNext()
 

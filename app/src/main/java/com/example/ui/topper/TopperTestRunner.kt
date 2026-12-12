@@ -13,12 +13,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -26,8 +29,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -50,6 +55,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -75,12 +81,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.example.R
 import com.example.data.ai.ExamIntentRouter
 import com.example.data.media.NotebookImageHelper
 import com.example.model.InferenceMode
 import com.example.model.TimingBucket
+import com.example.model.TopperInlineQuestionFilter
 import com.example.model.TopperPaper
 import com.example.model.TopperQuestion
 import com.example.model.TopperSectionType
@@ -113,14 +121,19 @@ fun TopperTestRunner(
     onRemovePhoto: (String, Int) -> Unit,
     onSubmitPaper: () -> Unit,
     onStartDailySet: (TopperSubjectTrack) -> Unit,
+    onStart15MinCapsule: (TopperSubjectTrack) -> Unit,
+    onGenerateInlineQuestions: (TopperInlineQuestionFilter, Int) -> Unit,
     onShowSnackbar: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val cameraDeniedMsg = stringResource(R.string.camera_permission_denied)
 
-    var selectedBucketFilter by remember(paper.setNumber, paper.track) { mutableStateOf<TimingBucket?>(null) }
+    var selectedBucketFilter by remember(paper.title, paper.questions.size, paper.track, paper.setNumber) {
+        mutableStateOf<TimingBucket?>(null)
+    }
     var showExitConfirm by remember { mutableStateOf(false) }
+    var showInlineGeneratorDialog by remember { mutableStateOf(false) }
 
     // Track which question initiated a Camera/Gallery capture
     var activePhotoTarget by remember { mutableStateOf<Pair<String, TopperSectionType>?>(null) }
@@ -230,74 +243,138 @@ fun TopperTestRunner(
                     }
                 }
 
-                // Live Countdown Timer Strip
-                Surface(
-                    color = timerAccent.copy(alpha = 0.12f),
-                    shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(1.dp, timerAccent.copy(alpha = 0.4f)),
-                    modifier = Modifier.fillMaxWidth()
+                // Live Countdown Timer Strip + Inline Generate Questions Button
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                    Surface(
+                        color = timerAccent.copy(alpha = 0.12f),
+                        shape = RoundedCornerShape(14.dp),
+                        border = BorderStroke(1.dp, timerAccent.copy(alpha = 0.4f)),
+                        modifier = Modifier.weight(1.15f)
                     ) {
                         Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 8.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.weight(1f)
+                            horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Timer,
-                                contentDescription = null,
-                                tint = timerAccent,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Text(
-                                text = if (topperState.isTimeUp) {
-                                    "⏰ সময় শেষ! এখনই খাতা জমা দাও"
-                                } else {
-                                    val timeStr = ExamIntentRouter.formatCountdownBengali(topperState.remainingSeconds)
-                                    if (topperState.isTimerPaused) "⏸ বিরতি: $timeStr"
-                                    else "বাকি সময়: $timeStr"
-                                },
-                                style = MaterialTheme.typography.labelLarge.copy(fontFamily = MonoFontFamily),
-                                color = timerAccent,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-
-                        if (!topperState.isTimeUp) {
-                            Surface(
-                                onClick = onToggleTimerPause,
-                                shape = RoundedCornerShape(10.dp),
-                                color = timerAccent.copy(alpha = 0.18f),
-                                modifier = Modifier
-                                    .minimumInteractiveComponentSize()
-                                    .testTag("topper_timer_pause")
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                modifier = Modifier.weight(1f)
                             ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                Icon(
+                                    imageVector = Icons.Rounded.Timer,
+                                    contentDescription = null,
+                                    tint = timerAccent,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Text(
+                                    text = if (topperState.isTimeUp) {
+                                        "⏰ সময় শেষ!"
+                                    } else {
+                                        val timeStr = ExamIntentRouter.formatCountdownBengali(topperState.remainingSeconds)
+                                        if (topperState.isTimerPaused) "⏸ $timeStr"
+                                        else "বাকি সময়: $timeStr"
+                                    },
+                                    style = MaterialTheme.typography.labelMedium.copy(fontFamily = MonoFontFamily),
+                                    color = timerAccent,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+
+                            if (!topperState.isTimeUp) {
+                                Surface(
+                                    onClick = onToggleTimerPause,
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = timerAccent.copy(alpha = 0.18f),
+                                    modifier = Modifier
+                                        .minimumInteractiveComponentSize()
+                                        .testTag("topper_timer_pause")
                                 ) {
-                                    Icon(
-                                        imageVector = if (topperState.isTimerPaused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
-                                        contentDescription = if (topperState.isTimerPaused) "Resume" else "Pause",
-                                        tint = timerAccent,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                    Text(
-                                        text = if (topperState.isTimerPaused) "চালু" else "বিরতি",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = timerAccent,
-                                        fontWeight = FontWeight.Bold
-                                    )
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(2.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = if (topperState.isTimerPaused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
+                                            contentDescription = if (topperState.isTimerPaused) "Resume" else "Pause",
+                                            tint = timerAccent,
+                                            modifier = Modifier.size(14.dp)
+                                        )
+                                        Text(
+                                            text = if (topperState.isTimerPaused) "চালু" else "বিরতি",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = timerAccent,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1
+                                        )
+                                    }
                                 }
                             }
                         }
+                    }
+
+                    Button(
+                        onClick = { showInlineGeneratorDialog = true },
+                        enabled = !topperState.isGeneratingPaper && !topperState.isEvaluatingSubmission,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = paper.track.accentColor,
+                            contentColor = Color.White
+                        ),
+                        shape = RoundedCornerShape(14.dp),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                        modifier = Modifier
+                            .weight(0.95f)
+                            .heightIn(min = 48.dp)
+                            .minimumInteractiveComponentSize()
+                            .testTag("topper_inline_generate_btn")
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(
+                                text = "✨ জেনারেট প্রশ্ন",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.ExtraBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = "(MCQ / SAQ / বড় প্রশ্ন)",
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                                color = Color.White.copy(alpha = 0.92f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+
+                if (topperState.isGeneratingPaper) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        LinearProgressIndicator(
+                            color = paper.track.accentColor,
+                            trackColor = paper.track.accentColor.copy(alpha = 0.2f),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(4.dp)
+                                .clip(RoundedCornerShape(999.dp))
+                        )
+                        Text(
+                            text = "নতুন WBBSE প্রশ্ন সেট তৈরি ও লোড হচ্ছে…",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = paper.track.accentColor,
+                            fontWeight = FontWeight.SemiBold
+                        )
                     }
                 }
 
@@ -335,17 +412,21 @@ fun TopperTestRunner(
                     }
                 }
 
-                // Subject Selector Bar (Switch subject instantly)
+                // Subject & Essential Topic Selector Bar (All 13 tracks)
                 LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    items(TopperSubjectTrack.entries) { track ->
+                    items(TopperSubjectTrack.entries, key = { it.id }) { track ->
                         val isCurrent = paper.track == track
                         FilterChip(
                             selected = isCurrent,
-                            onClick = { onStartDailySet(track) },
-                            label = { Text(track.bengaliName.substringBefore(" ")) },
+                            enabled = !topperState.isGeneratingPaper,
+                            onClick = {
+                                if (paper.isCapsule15Min) onStart15MinCapsule(track)
+                                else onStartDailySet(track)
+                            },
+                            label = { Text(track.shortPillLabel) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = track.accentColor,
                                 selectedLabelColor = Color.White
@@ -489,6 +570,185 @@ fun TopperTestRunner(
             }
         )
     }
+
+    if (showInlineGeneratorDialog) {
+        TopperInlineGenerateDialog(
+            track = paper.track,
+            inferenceMode = inferenceMode,
+            onDismiss = { showInlineGeneratorDialog = false },
+            onConfirm = { filter, count ->
+                showInlineGeneratorDialog = false
+                onGenerateInlineQuestions(filter, count)
+            }
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TopperInlineGenerateDialog(
+    track: TopperSubjectTrack,
+    inferenceMode: InferenceMode,
+    onDismiss: () -> Unit,
+    onConfirm: (TopperInlineQuestionFilter, Int) -> Unit
+) {
+    var selectedFilter by remember { mutableStateOf(TopperInlineQuestionFilter.MIXED) }
+    var selectedCount by remember { mutableStateOf(30) }
+    val countOptions = listOf(
+        20 to "২০টি",
+        30 to "৩০টি",
+        40 to "৪০টি",
+        50 to "৫০টি",
+        60 to "৬০টি"
+    )
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = "✨ জেনারেট প্রশ্ন সেট",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = "${track.shortPillLabel} • অ-পুনরাবৃত্ত (Non-Repeating) WBBSE সেট",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = track.accentColor
+                )
+            }
+        },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Surface(
+                    color = if (inferenceMode == InferenceMode.ONLINE) {
+                        OnlineCobalt.copy(alpha = 0.12f)
+                    } else {
+                        SageOffline.copy(alpha = 0.14f)
+                    },
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = if (inferenceMode == InferenceMode.ONLINE) {
+                            "🌐 অনলাইন All-Rounder AI মোড সক্রিয় — নতুন বোর্ড প্রশ্ন তৈরি হবে।"
+                        } else {
+                            "⚡ অফলাইন গভীর প্রশ্ন-ভান্ডার সক্রিয় — শাফেল করা অ-পুনরাবৃত্ত প্রশ্ন লোড হবে।"
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (inferenceMode == InferenceMode.ONLINE) OnlineCobalt else SageOffline,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
+                    )
+                }
+
+                Text(
+                    text = "১. প্রশ্নের ধরন বেছে নাও:",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold
+                )
+
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    TopperInlineQuestionFilter.entries.forEach { filter ->
+                        val isSelected = selectedFilter == filter
+                        Surface(
+                            onClick = { selectedFilter = filter },
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (isSelected) track.accentColor.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                            border = BorderStroke(
+                                width = if (isSelected) 1.5.dp else 1.dp,
+                                color = if (isSelected) track.accentColor else MaterialTheme.colorScheme.outlineVariant
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .minimumInteractiveComponentSize()
+                                .testTag("inline_gen_type_${filter.name.lowercase()}")
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                RadioButton(
+                                    selected = isSelected,
+                                    onClick = { selectedFilter = filter }
+                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = filter.labelBn,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (isSelected) track.accentColor else MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = filter.subtitleBn,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Text(
+                    text = "২. প্রশ্নের সংখ্যা বেছে নাও:",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold
+                )
+
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    countOptions.forEach { (count, labelBn) ->
+                        val isSelected = selectedCount == count
+                        FilterChip(
+                            selected = isSelected,
+                            onClick = { selectedCount = count },
+                            label = {
+                                Text(
+                                    text = labelBn,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = track.accentColor,
+                                selectedLabelColor = Color.White
+                            ),
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .testTag("inline_gen_count_$count")
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = { onConfirm(selectedFilter, selectedCount) },
+                colors = ButtonDefaults.buttonColors(containerColor = track.accentColor),
+                modifier = Modifier
+                    .minimumInteractiveComponentSize()
+                    .testTag("inline_gen_confirm_btn")
+            ) {
+                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(modifier = Modifier.width(6.dp))
+                Text("প্রশ্ন তৈরি ও শুরু করো →")
+            }
+        },
+        dismissButton = {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.minimumInteractiveComponentSize()
+            ) {
+                Text("বাতিল")
+            }
+        }
+    )
 }
 
 @Composable

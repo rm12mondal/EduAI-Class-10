@@ -37,7 +37,8 @@ enum class MapBoardDomain(
     val marksLabel: String
 ) {
     GEOGRAPHY("geography", "ভূগোল ম্যাপ পয়েন্টিং", "১০ নম্বর"),
-    HISTORY("history", "ইতিহাস ম্যাপ পয়েন্টিং", "৪ নম্বর")
+    HISTORY("history", "ইতিহাস ম্যাপ পয়েন্টিং", "৪ নম্বর"),
+    MIXED("mixed", "মিক্সড ম্যাপ পয়েন্টিং", "১৪ নম্বর")
 }
 
 enum class MapSymbolType(val symbolChar: String, val labelBn: String) {
@@ -66,7 +67,17 @@ data class MapBoardUiState(
     val domain: MapBoardDomain = MapBoardDomain.GEOGRAPHY
 )
 
-// ==================== 3. Rapid Fire MCQ Speed Booster ====================
+// ==================== 3. Rapid Fire MCQ & SAQ Speed Booster ====================
+
+enum class RapidFireQuestionType(
+    val labelBn: String,
+    val shortLabelBn: String,
+    val subtitleBn: String
+) {
+    MCQ("MCQ (১ নম্বর)", "MCQ", "৪-অপশনে দ্রুত ট্যাপ উত্তর"),
+    SAQ("SAQ (১-২ নম্বর অতিসংক্ষিপ্ত প্রশ্ন)", "SAQ", "১-লাইনে উত্তর টাইপ ও তাৎক্ষণিক চেক"),
+    MIXED("মিক্সড (MCQ + SAQ)", "মিক্সড", "MCQ ও SAQ সমন্বিত চ্যালেঞ্জ")
+}
 
 enum class RapidFireTimerMode(
     val labelBn: String,
@@ -81,20 +92,26 @@ data class RapidFireQuestion(
     val subject: WbbseSubject,
     val chapterLabel: String,
     val questionText: String,
-    val options: List<String>,
-    val correctIndex: Int,
-    val explanation: String
+    val options: List<String> = emptyList(),
+    val correctIndex: Int = 0,
+    val explanation: String = "",
+    val isSaq: Boolean = false,
+    val marks: Int = 1,
+    val modelAnswer: String = "",
+    val keyTerms: List<String> = emptyList()
 )
 
 data class RapidFireAnswerRecord(
     val question: RapidFireQuestion,
-    val selectedIndex: Int?, // null if timed out
+    val selectedIndex: Int? = null, // null if timed out or SAQ
+    val typedSaqAnswer: String? = null,
     val isCorrect: Boolean,
     val timeTakenSec: Float
 )
 
 data class RapidFireResult(
     val subject: WbbseSubject?, // null = All 7 subjects mix
+    val questionType: RapidFireQuestionType = RapidFireQuestionType.MCQ,
     val totalQuestions: Int,
     val correctCount: Int,
     val wrongCount: Int,
@@ -110,6 +127,7 @@ data class RapidFireResult(
 data class RapidFireUiState(
     val isOpen: Boolean = false,
     val selectedSubject: WbbseSubject? = null, // null = All 7 subjects
+    val questionType: RapidFireQuestionType = RapidFireQuestionType.MCQ,
     val questionCountTarget: Int = 20, // 20 or 30
     val timerMode: RapidFireTimerMode = RapidFireTimerMode.PER_QUESTION_30S,
     val isRunning: Boolean = false,
@@ -119,6 +137,7 @@ data class RapidFireUiState(
     val totalElapsedSec: Int = 0,
     val currentQuestionElapsedSec: Int = 0,
     val selectedOptionForCurrent: Int? = null,
+    val currentSaqInput: String = "",
     val showFeedbackForCurrent: Boolean = false,
     val currentStreakCombo: Int = 0,
     val answeredRecords: List<RapidFireAnswerRecord> = emptyList(),

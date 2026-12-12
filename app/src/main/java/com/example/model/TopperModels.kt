@@ -5,19 +5,22 @@ import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Biotech
 import androidx.compose.material.icons.rounded.Calculate
+import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.HistoryEdu
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Science
+import androidx.compose.material.icons.rounded.Spellcheck
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 
 /**
- * All 8 individual WBBSE Class 10 Syllabus Mastery tracks shown on the TOPPER Dashboard,
- * including a dedicated track for Koni & Bengali Grammar as required by the Madhyamik blueprint.
+ * All 13 WBBSE Class 10 Syllabus Mastery tracks shown on the TOPPER Dashboard & Topper Arena bar,
+ * including Koni & Bengali Grammar plus 5 essential Bengali/English Grammar, Seen/Unseen & Writing tracks.
  */
 enum class TopperSubjectTrack(
     val id: String,
+    val shortPillLabel: String,
     val bengaliName: String,
     val englishName: String,
     val linkedSubject: WbbseSubject,
@@ -28,6 +31,7 @@ enum class TopperSubjectTrack(
 ) {
     BENGALI(
         id = "topper_bengali",
+        shortPillLabel = "বাংলা",
         bengaliName = "বাংলা (গদ্য, পদ্য ও প্রবন্ধ)",
         englishName = "Bengali Literature & Essay",
         linkedSubject = WbbseSubject.BENGALI,
@@ -38,6 +42,7 @@ enum class TopperSubjectTrack(
     ),
     KONI_GRAMMAR(
         id = "topper_koni_grammar",
+        shortPillLabel = "কোনি",
         bengaliName = "কোনি ও বাংলা ব্যাকরণ",
         englishName = "Koni & Bengali Grammar",
         linkedSubject = WbbseSubject.BENGALI,
@@ -48,6 +53,7 @@ enum class TopperSubjectTrack(
     ),
     ENGLISH(
         id = "topper_english",
+        shortPillLabel = "ইংরেজি",
         bengaliName = "ইংরেজি (Text, Grammar & Writing)",
         englishName = "English (90 Marks)",
         linkedSubject = WbbseSubject.ENGLISH,
@@ -58,6 +64,7 @@ enum class TopperSubjectTrack(
     ),
     MATHEMATICS(
         id = "topper_math",
+        shortPillLabel = "গণিত",
         bengaliName = "গণিত (পাটিগণিত, জ্যামিতি, ত্রিকোণমিতি)",
         englishName = "Mathematics (90 Marks)",
         linkedSubject = WbbseSubject.MATHEMATICS,
@@ -68,6 +75,7 @@ enum class TopperSubjectTrack(
     ),
     PHYSICAL_SCIENCE(
         id = "topper_physical_science",
+        shortPillLabel = "ভৌত",
         bengaliName = "ভৌত বিজ্ঞান (পদার্থ ও রসায়ন)",
         englishName = "Physical Science (90 Marks)",
         linkedSubject = WbbseSubject.PHYSICAL_SCIENCE,
@@ -78,6 +86,7 @@ enum class TopperSubjectTrack(
     ),
     LIFE_SCIENCE(
         id = "topper_life_science",
+        shortPillLabel = "জীবন",
         bengaliName = "জীবন বিজ্ঞান (চিত্র ও বিশ্লেষণ)",
         englishName = "Life Science (90 Marks)",
         linkedSubject = WbbseSubject.LIFE_SCIENCE,
@@ -88,6 +97,7 @@ enum class TopperSubjectTrack(
     ),
     HISTORY(
         id = "topper_history",
+        shortPillLabel = "ইতিহাস",
         bengaliName = "ইতিহাস (৪ ও ৮ নম্বর ও মানচিত্র)",
         englishName = "History (90 Marks)",
         linkedSubject = WbbseSubject.HISTORY,
@@ -98,6 +108,7 @@ enum class TopperSubjectTrack(
     ),
     GEOGRAPHY(
         id = "topper_geography",
+        shortPillLabel = "ভূগোল",
         bengaliName = "ভূগোল (প্রাকৃতিক, আঞ্চলিক ও ম্যাপ)",
         englishName = "Geography (90 Marks)",
         linkedSubject = WbbseSubject.GEOGRAPHY,
@@ -105,12 +116,77 @@ enum class TopperSubjectTrack(
         blueprintSummaryBn = "বিভাগ ক MCQ (১৪) • খ VSAQ (২২) • গ ২ নম্বর (১২) • ঘ ৩ নম্বর (১২) • ঙ ৫ নম্বর (২০) • চ ম্যাপ (১০)",
         accentColor = Color(0xFF148F77),
         icon = Icons.Rounded.Public
+    ),
+    BENGALI_GRAMMAR(
+        id = "topper_bengali_grammar",
+        shortPillLabel = "বাংলা ব্যাকরণ",
+        bengaliName = "বাংলা ব্যাকরণ (কারক, সমাস, বাক্য ও বাচ্য)",
+        englishName = "Bengali Grammar",
+        linkedSubject = WbbseSubject.BENGALI,
+        totalRotationalSets = 6,
+        blueprintSummaryBn = "কারক ও অকারক সম্পর্ক • সমাস ও ব্যাসবাক্য • বাক্য পরিবর্তন • বাচ্য পরিবর্তন (১৬ নম্বর)",
+        accentColor = Color(0xFFB03A2E),
+        icon = Icons.Rounded.Spellcheck
+    ),
+    BENGALI_WRITING(
+        id = "topper_bengali_writing",
+        shortPillLabel = "বঙ্গানুবাদ ও রচনা",
+        bengaliName = "বঙ্গানুবাদ ও রচনা (সংলাপ ও প্রবন্ধ)",
+        englishName = "Bengali Translation & Essay",
+        linkedSubject = WbbseSubject.BENGALI,
+        totalRotationalSets = 6,
+        blueprintSummaryBn = "বঙ্গানুবাদ (৪ নম্বর) • কাল্পনিক সংলাপ বা প্রতিবেদন (৫ নম্বর) • প্রবন্ধ রচনা ৪০০ শব্দ (১০ নম্বর)",
+        accentColor = Color(0xFF922B21),
+        icon = Icons.Rounded.EditNote
+    ),
+    ENGLISH_GRAMMAR(
+        id = "topper_english_grammar",
+        shortPillLabel = "English Grammar",
+        bengaliName = "English Grammar (Tense, Voice, Narration, Phrasal Verbs, Joining)",
+        englishName = "English Grammar",
+        linkedSubject = WbbseSubject.ENGLISH,
+        totalRotationalSets = 6,
+        blueprintSummaryBn = "Tense & Verbs • Articles & Prepositions • Voice • Narration • Phrasal Verbs • Joining (20 Marks)",
+        accentColor = Color(0xFF1A5276),
+        icon = Icons.Rounded.Translate
+    ),
+    ENGLISH_SEEN_UNSEEN(
+        id = "topper_english_seen_unseen",
+        shortPillLabel = "Seen ও Unseen",
+        bengaliName = "Seen ও Unseen (Prose/Poetry & Passage Solving)",
+        englishName = "Seen & Unseen Comprehension",
+        linkedSubject = WbbseSubject.ENGLISH,
+        totalRotationalSets = 6,
+        blueprintSummaryBn = "Seen Prose/Poetry MCQ & SAQ (20) • Unseen Passage Solving, True/False & Vocabulary (20 Marks)",
+        accentColor = Color(0xFF2874A6),
+        icon = Icons.Rounded.AutoStories
+    ),
+    ENGLISH_WRITING(
+        id = "topper_english_writing",
+        shortPillLabel = "Paragraph ও Writing",
+        bengaliName = "Paragraph ও Writing (Notice, Letter, Report, Story, Biography)",
+        englishName = "English Writing Skills",
+        linkedSubject = WbbseSubject.ENGLISH,
+        totalRotationalSets = 6,
+        blueprintSummaryBn = "Paragraph • School Notice • Editorial Letter • Newspaper Report • Story • Biography (10 Marks Each)",
+        accentColor = Color(0xFF1B4F72),
+        icon = Icons.AutoMirrored.Rounded.MenuBook
     );
 
     companion object {
         fun fromId(id: String?): TopperSubjectTrack =
             entries.firstOrNull { it.id == id } ?: PHYSICAL_SCIENCE
     }
+}
+
+enum class TopperInlineQuestionFilter(
+    val labelBn: String,
+    val subtitleBn: String
+) {
+    MCQ("MCQ", "১ নম্বরের বহুবিকল্প প্রশ্ন"),
+    SAQ("SAQ", "সংক্ষিপ্ত ১ ও ২/৩ নম্বরের প্রশ্ন"),
+    LAQ("বড় প্রশ্ন / LAQ", "বিষয়ভিত্তিক বোর্ড পূর্ণমানের বড় প্রশ্ন"),
+    MIXED("মিক্সড পূর্ণাঙ্গ সেট", "MCQ + SAQ + বড় প্রশ্ন সমন্বিত পূর্ণাঙ্গ সেট")
 }
 
 enum class TopperSectionType(

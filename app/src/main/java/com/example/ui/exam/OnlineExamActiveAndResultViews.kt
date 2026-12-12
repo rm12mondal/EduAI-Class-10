@@ -70,6 +70,7 @@ import androidx.core.content.ContextCompat
 import com.example.data.media.NotebookImageHelper
 import com.example.model.OnlineExamQuestionType
 import com.example.model.OnlineExamStudioUiState
+import com.example.model.WbbseMarkDistribution
 import com.example.ui.common.rememberAsyncCachedImageBitmap
 import com.example.ui.theme.CoralRedContainer
 import com.example.ui.theme.CoralRedVvi
@@ -180,7 +181,9 @@ internal fun OnlineExamActiveRunnerView(
                 val isCurrent = idx == safeIndex
                 val isAnswered = when (q.type) {
                     OnlineExamQuestionType.MCQ -> state.mcqAnswers.containsKey(q.id)
-                    OnlineExamQuestionType.SAQ, OnlineExamQuestionType.LAQ ->
+                    OnlineExamQuestionType.SAQ,
+                    OnlineExamQuestionType.ANALYTICAL,
+                    OnlineExamQuestionType.LAQ ->
                         !state.typedAnswers[q.id].isNullOrBlank() || !state.attachedPhotoPaths[q.id].isNullOrBlank()
                 }
                 val bg = when {
@@ -359,14 +362,20 @@ internal fun OnlineExamActiveRunnerView(
                             OutlinedTextField(
                                 value = typedVal,
                                 onValueChange = { onUpdateTypedAnswer(currentQuestion.id, it) },
-                                minLines = if (currentQuestion.type == OnlineExamQuestionType.LAQ) 5 else 3,
-                                maxLines = 10,
+                                minLines = when (currentQuestion.type) {
+                                    OnlineExamQuestionType.LAQ -> 6
+                                    OnlineExamQuestionType.ANALYTICAL -> 4
+                                    else -> 3
+                                },
+                                maxLines = 12,
                                 placeholder = {
                                     Text(
-                                        text = if (currentQuestion.type == OnlineExamQuestionType.LAQ) {
-                                            "এখানে উত্তর টাইপ করো, অথবা নিচে খাতায় লিখে ক্যামেরা/গ্যালারি থেকে ছবি দাও..."
-                                        } else {
-                                            "সংক্ষিপ্ত উত্তর টাইপ করো বা খাতার ছবি দাও..."
+                                        text = when (currentQuestion.type) {
+                                            OnlineExamQuestionType.LAQ,
+                                            OnlineExamQuestionType.ANALYTICAL ->
+                                                "এখানে বোর্ড ফরম্যাটে পয়েন্ট করে উত্তর টাইপ করো, অথবা নিচে খাতায় লিখে ক্যামেরা/গ্যালারি থেকে ছবি দাও..."
+                                            else ->
+                                                "সংক্ষিপ্ত উত্তর টাইপ করো বা খাতার ছবি দাও..."
                                         },
                                         style = MaterialTheme.typography.bodySmall
                                     )
@@ -627,9 +636,10 @@ internal fun OnlineExamResultScorecardView(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
+                        val spec = WbbseMarkDistribution.getSpec(report.subject, report.questionType)
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "${report.subject.bengaliName} • ${report.questionType.labelBn}",
+                                text = "${report.subject.bengaliName} • ${spec.labelBn} (${spec.marksBadgeBn})",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = Color.White

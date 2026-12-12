@@ -16,13 +16,13 @@ enum class ExamFormat(
         id = "SAQ",
         bengaliLabel = "SAQ (সংক্ষিপ্ত)",
         shortLabel = "SAQ",
-        subtitleBn = "টাইপ করে উত্তর ও AI মূল্যায়ন (২ নম্বর)"
+        subtitleBn = "টাইপ করে উত্তর ও AI মূল্যায়ন (১/২/৩ নম্বর)"
     ),
     LONG(
         id = "LONG",
         bengaliLabel = "বড় প্রশ্ন (রচনাধর্মী)",
         shortLabel = "LONG",
-        subtitleBn = "টাইপ বা খাতার ছবি তুলে মূল্যায়ন (৫ নম্বর)"
+        subtitleBn = "টাইপ বা খাতার ছবি তুলে বোর্ড মূল্যায়ন (৩/৪/৫/৮/১০ নম্বর)"
     );
 
     companion object {

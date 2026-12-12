@@ -3,7 +3,9 @@ package com.example.viewmodel
 import android.content.Context
 import android.net.Uri
 import android.util.Log
+import com.example.data.ai.MissingOnlineApiKeyException
 import com.example.data.ai.TopperAiService
+import com.example.data.exam.ExamVaultManager
 import com.example.data.gguf.GgufModelManager
 import com.example.data.local.ExamAttemptEntity
 import com.example.data.local.StudyRepository
@@ -11,11 +13,13 @@ import com.example.data.local.TopperMistakeEntity
 import com.example.data.local.TopperSetProgressEntity
 import com.example.data.media.NotebookImageHelper
 import com.example.data.topper.TopperQuestionBank
+import com.example.model.ExamVaultQuestionItem
 import com.example.model.InferenceMode
 import com.example.model.LlamaInferenceConfig
 import com.example.model.SectionTimeBreakdown
 import com.example.model.SubjectMasteryStatus
 import com.example.model.TimingBucket
+import com.example.model.TopperInlineQuestionFilter
 import com.example.model.TopperPaper
 import com.example.model.TopperSectionType
 import com.example.model.TopperSubjectTrack
@@ -85,6 +89,7 @@ class TopperController(
 ) {
     private val local = MutableStateFlow(LocalTopperState())
     private var timerJob: Job? = null
+    private val recentInlineStemsByTrack = mutableMapOf<String, LinkedHashSet<String>>()
 
     val uiState: StateFlow<TopperUiState> = combine(
         local,
@@ -205,13 +210,25 @@ class TopperController(
                     .toSet()
 
                 val paper = if (inferenceMode == InferenceMode.ONLINE) {
-                    topperAiService.generateOnlineTopperPaper(
-                        track = track,
-                        nextSetNumber = nextSetNumber,
-                        previouslyCoveredChapters = usedIds.toList(),
-                        twistedChallengeMode = twisted,
-                        fullBoardMode = fullBlueprint
-                    )
+                    try {
+                        topperAiService.generateOnlineTopperPaper(
+                            track = track,
+                            nextSetNumber = nextSetNumber,
+                            previouslyCoveredChapters = usedIds.toList(),
+                            twistedChallengeMode = twisted,
+                            fullBoardMode = fullBlueprint
+                        )
+                    } catch (missing: MissingOnlineApiKeyException) {
+                        Log.w("TopperController", "Online key missing; using 26-question offline Topper bank", missing)
+                        TopperQuestionBank.buildOfflineRotationalSet(
+                            track = track,
+                            nextSetNumber = nextSetNumber,
+                            previouslyUsedIds = usedIds,
+                            twistedChallengeMode = twisted,
+                            ggufModelManager = ggufModelManager,
+                            llamaConfig = llamaConfig
+                        )
+                    }
                 } else {
                     TopperQuestionBank.buildOfflineRotationalSet(
                         track = track,
@@ -232,6 +249,91 @@ class TopperController(
                     it.copy(
                         isGeneratingPaper = false,
                         errorMessage = e.localizedMessage ?: "টপার প্রশ্নপত্র তৈরি করতে সমস্যা হয়েছে।"
+                    )
+                }
+            }
+        }
+    }
+
+    fun generateInlineCustomTopperSet(
+        filter: TopperInlineQuestionFilter,
+        questionCount: Int,
+        inferenceMode: InferenceMode
+    ) {
+        if (local.value.isGeneratingPaper) return
+        val currentPaper = local.value.activePaper
+        val track = currentPaper?.track ?: local.value.selectedTrack
+        val twisted = currentPaper?.isTwistedChallenge ?: local.value.twistedChallengeMode
+        val isCapsule = currentPaper?.isCapsule15Min == true
+
+        scope.launch {
+            local.update {
+                it.copy(
+                    selectedTrack = track,
+                    isGeneratingPaper = true,
+                    errorMessage = null
+                )
+            }
+            try {
+                val trackHistory = recentInlineStemsByTrack.getOrPut(track.id) { LinkedHashSet() }
+                currentPaper?.questions?.forEach { q ->
+                    val norm = q.questionText.trim().lowercase()
+                    if (norm.isNotBlank()) trackHistory.add(norm)
+                }
+
+                val generatedPaper = if (inferenceMode == InferenceMode.ONLINE) {
+                    try {
+                        topperAiService.generateOnlineCustomTopperSet(
+                            track = track,
+                            filter = filter,
+                            questionCount = questionCount,
+                            twistedChallengeMode = twisted,
+                            isCapsule15Min = isCapsule,
+                            excludeStems = trackHistory.toSet()
+                        )
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Log.w("TopperController", "Online inline gen fallback to deep offline bank: ${e.message}")
+                        TopperQuestionBank.buildInlineCustomSetOffline(
+                            track = track,
+                            filter = filter,
+                            questionCount = questionCount,
+                            twistedChallengeMode = twisted,
+                            isCapsule15Min = isCapsule,
+                            excludeStems = trackHistory.toSet()
+                        )
+                    }
+                } else {
+                    TopperQuestionBank.buildInlineCustomSetOffline(
+                        track = track,
+                        filter = filter,
+                        questionCount = questionCount,
+                        twistedChallengeMode = twisted,
+                        isCapsule15Min = isCapsule,
+                        excludeStems = trackHistory.toSet()
+                    )
+                }
+
+                generatedPaper.questions.forEach { q ->
+                    val norm = q.questionText.trim().lowercase()
+                    if (norm.isNotBlank()) trackHistory.add(norm)
+                }
+                if (trackHistory.size > 180) {
+                    val trimmed = trackHistory.toList().takeLast(90)
+                    trackHistory.clear()
+                    trackHistory.addAll(trimmed)
+                }
+
+                activatePaper(generatedPaper)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("TopperController", "Inline Topper question generation failed", e)
+                local.update {
+                    it.copy(
+                        isGeneratingPaper = false,
+                        errorMessage = e.localizedMessage ?: "নতুন প্রশ্ন সেট তৈরি করতে সমস্যা হয়েছে।"
                     )
                 }
             }
@@ -417,6 +519,41 @@ class TopperController(
                         accuracyPercent = report.readinessPercent,
                         feedbackSummary = "${report.verdictTitle} (${report.evaluatorSource})"
                     )
+                )
+
+                // 4. Persist into Exam History & Vault so all Topper sets are reviewable
+                val vaultItems = report.questionFeedbacks.map { fb ->
+                    val q = fb.question
+                    ExamVaultQuestionItem(
+                        questionText = q.questionText,
+                        options = q.options,
+                        userSelectedAnswer = fb.studentSummary,
+                        correctAnswer = if (q.options.isNotEmpty() && q.correctOptionIndex in q.options.indices) {
+                            q.options[q.correctOptionIndex]
+                        } else {
+                            fb.modelAnswer
+                        },
+                        isCorrect = fb.isCorrectOrStrong,
+                        explanation = "${fb.feedbackNote}\n\nআদর্শ উত্তর: ${fb.modelAnswer}"
+                    )
+                }
+                val vaultSourceChannel = when {
+                    paper.isCapsule15Min -> "১৫-মিনিট ক্যাপসুল"
+                    paper.isTwistedChallenge -> "ঘোরানো প্রশ্ন চ্যালেঞ্জ"
+                    paper.isMistakeRecovery -> "ভুলের খাতা রিকভারি"
+                    else -> "টপার মক টেস্ট"
+                }
+                ExamVaultManager.saveExamRecord(
+                    context = appContext,
+                    examTitle = paper.title,
+                    sourceChannel = vaultSourceChannel,
+                    subjectNameBn = paper.track.shortPillLabel,
+                    chapterName = paper.track.bengaliName,
+                    score = report.obtainedMarks,
+                    maxMarks = report.totalMarks,
+                    correctCount = report.questionFeedbacks.count { it.isCorrectOrStrong },
+                    wrongCount = report.questionFeedbacks.count { !it.isCorrectOrStrong },
+                    questions = vaultItems
                 )
 
                 local.update {

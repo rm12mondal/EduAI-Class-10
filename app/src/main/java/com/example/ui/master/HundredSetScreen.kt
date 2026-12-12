@@ -64,6 +64,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.model.WbbseMarkDistribution
 import com.example.model.WbbseSubject
 import com.example.ui.common.PixelArtSubjectIcon
 import com.example.ui.theme.EmeraldGreenProgress
@@ -185,7 +186,7 @@ fun HundredSetScreen(
                                     .fillMaxWidth()
                                     .clickable {
                                         evaluatorInitialQuestion = "${chapter.chapterTitle} — ১০০/১০০ অনুশীলন"
-                                        evaluatorInitialMarks = 5
+                                        evaluatorInitialMarks = WbbseMarkDistribution.defaultEvaluatorMark(subj)
                                         showEvaluatorDialog = true
                                     }
                                     .padding(horizontal = 14.dp, vertical = 12.dp),
@@ -468,7 +469,7 @@ fun HundredSetScreen(
                                                 OutlinedButton(
                                                     onClick = {
                                                         evaluatorInitialQuestion = qb.question
-                                                        evaluatorInitialMarks = qb.mark.coerceIn(2, 10)
+                                                        evaluatorInitialMarks = qb.mark.coerceIn(1, 10)
                                                         showEvaluatorDialog = true
                                                     },
                                                     shape = RoundedCornerShape(10.dp),

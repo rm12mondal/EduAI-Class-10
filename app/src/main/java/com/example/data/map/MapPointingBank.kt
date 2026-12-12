@@ -17,8 +17,10 @@ object MapPointingBank {
 
     val allLocations: List<MapPointingLocation> = geographyLocations() + historyLocations()
 
-    fun getByDomain(domain: MapBoardDomain): List<MapPointingLocation> =
-        allLocations.filter { it.domain == domain }
+    fun getByDomain(domain: MapBoardDomain): List<MapPointingLocation> = when (domain) {
+        MapBoardDomain.MIXED -> allLocations
+        else -> allLocations.filter { it.domain == domain }
+    }
 
     private fun geographyLocations(): List<MapPointingLocation> = listOf(
         MapPointingLocation(
@@ -243,14 +245,7 @@ object MapPointingBank {
             nameBn = "উলার হ্রদ (ভারতের বৃহত্তম মিষ্টি জলের হ্রদ)", nameEn = "Wular Lake",
             symbolType = MapSymbolType.REGION, normX = 0.32f, normY = 0.13f,
             regionHintBn = "জম্মু ও কাশ্মীর",
-            boardTipBn = "কাশ্মীর উপত্যকার বিখ্যাত গহ্বর হ্রদ।"
-        ),
-        MapPointingLocation(
-            id = "geo_dal", domain = MapBoardDomain.GEOGRAPHY,
-            nameBn = "ডাল হ্রদ (শ্রীনগর)", nameEn = "Dal Lake",
-            symbolType = MapSymbolType.REGION, normX = 0.33f, normY = 0.14f,
-            regionHintBn = "শ্রীনগর শহর সংলগ্ন",
-            boardTipBn = "পর্যটন সমৃদ্ধ বিখ্যাত হ্রদ।"
+            boardTipBn = "কাশ্মীর উপত্যকার বিখ্যাত মিষ্টি জলের হ্রদ।"
         ),
         MapPointingLocation(
             id = "geo_sambhar", domain = MapBoardDomain.GEOGRAPHY,

@@ -43,6 +43,7 @@ import com.example.model.TopperSubjectTrack
 import com.example.model.TtsVoiceSettings
 import com.example.model.VivaEvaluationTurn
 import com.example.model.VivaQuestionItem
+import com.example.model.WbbseMarkDistribution
 import com.example.model.WbbseSubject
 import com.example.model.WritingFormatType
 import com.example.model.WritingLanguage
@@ -1047,14 +1048,16 @@ class MasterUpgradeController(
     fun openBoardExaminer(
         subject: WbbseSubject = WbbseSubject.PHYSICAL_SCIENCE,
         questionOrTopic: String = "",
-        maxMarks: Int = 5,
+        maxMarks: Int = WbbseMarkDistribution.defaultEvaluatorMark(subject),
         preloadedBitmap: Bitmap? = null
     ) {
+        val allowed = WbbseMarkDistribution.getEvaluatorMarkChoices(subject)
+        val safeMarks = if (maxMarks in allowed) maxMarks else WbbseMarkDistribution.defaultEvaluatorMark(subject)
         _boardExaminerState.value = BoardExaminerUiState(
             isOpen = true,
             subject = subject,
             questionOrTopic = questionOrTopic,
-            maxMarks = maxMarks.coerceIn(2, 10),
+            maxMarks = safeMarks,
             previewBitmap = preloadedBitmap
         )
     }
@@ -1065,7 +1068,11 @@ class MasterUpgradeController(
     }
 
     fun selectBoardExaminerSubject(subject: WbbseSubject) {
-        _boardExaminerState.update { it.copy(subject = subject, result = null, errorMessage = null) }
+        _boardExaminerState.update {
+            val allowed = WbbseMarkDistribution.getEvaluatorMarkChoices(subject)
+            val nextMarks = if (it.maxMarks in allowed) it.maxMarks else WbbseMarkDistribution.defaultEvaluatorMark(subject)
+            it.copy(subject = subject, maxMarks = nextMarks, result = null, errorMessage = null)
+        }
     }
 
     fun selectBoardExaminerMarks(marks: Int) {

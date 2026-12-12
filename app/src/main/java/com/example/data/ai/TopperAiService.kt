@@ -2,27 +2,37 @@ package com.example.data.ai
 
 import android.graphics.Bitmap
 import android.util.Log
+import com.example.data.topper.TopperQuestionBank
+import com.example.model.OnlineExamQuestionType
 import com.example.model.SectionTimeBreakdown
+import com.example.model.TopperInlineQuestionFilter
 import com.example.model.TopperPaper
 import com.example.model.TopperQuestion
 import com.example.model.TopperQuestionFeedback
 import com.example.model.TopperSectionType
 import com.example.model.TopperSubjectTrack
 import com.example.model.TopperSubmissionReport
+import com.example.model.WbbseMarkDistribution
+import com.example.model.WbbseSubject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withTimeout
 import org.json.JSONObject
 import kotlin.math.roundToInt
 
 private const val TOPPER_TAG = "TopperAiService"
-private const val TOPPER_TIMEOUT_MS = 60_000L
+private const val TOPPER_TIMEOUT_MS = 65_000L
 
 /**
- * Multi-Provider Online AI (Gemini / ChatGPT / Claude) + Offline Board Evaluator powering flagship "টপার (TOPPER)" mode:
- * - Online: Generates zero-repeat rotational WBBSE 90-mark blueprint Master Suggestion papers
- *   with 30–40% Twisted Questions + Bengali Question Decoders + Presentation Tips, and evaluates
- *   typed + multi-page handwritten camera sheets with Topper Readiness & Pacing analytics.
+ * Multi-Provider Online AI (Gemini / ChatGPT / Claude / OpenRouter) + Offline Board Evaluator
+ * powering flagship "টপার (TOPPER)" mode:
+ * - Online: Generates zero-repeat rotational WBBSE Master Suggestion papers (25+ questions)
+ *   and custom 20–60 question inline sets with Twisted Questions + Bengali Decoders + Presentation Tips.
  * - Offline: Evaluates MCQs & SAQs locally using board rubrics, presents verified model answers
  *   + Presentation Tips for Broad self-check, and transparently prompts Online Mode for photo grading.
  */
@@ -35,33 +45,202 @@ class TopperAiService {
         twistedChallengeMode: Boolean,
         fullBoardMode: Boolean
     ): TopperPaper {
-        val twistedInstruction = if (twistedChallengeMode) {
-            "TWISTED QUESTION CHALLENGE IS ON: At least 75% of the questions MUST be Twisted / Indirect / Conceptual ('ঘুরিয়ে আসা প্রশ্ন') where familiar WBBSE textbook concepts are framed from a tricky board-exam angle."
-        } else {
-            "Include 35% to 40% Twisted / Indirect / Conceptual Questions ('ঘুরিয়ে আসা প্রশ্ন') mixed with high-probability direct Madhyamik board questions."
+        val targetCount = if (fullBoardMode) 30 else 25
+        val generated = generateBatchedOnlineQuestions(
+            track = track,
+            filter = TopperInlineQuestionFilter.MIXED,
+            requestedCount = targetCount,
+            twistedChallengeMode = twistedChallengeMode,
+            excludeStems = previouslyCoveredChapters.toSet(),
+            setSeed = nextSetNumber
+        )
+        val totalMarks = generated.sumOf { it.marks }
+        val durationSec = if (fullBoardMode) 195L * 60L else 60L * 60L
+
+        return TopperPaper(
+            setNumber = nextSetNumber,
+            track = track,
+            title = "${track.bengaliName} — AI টপার সেট $nextSetNumber" +
+                if (twistedChallengeMode) " (ঘোরানো প্রশ্ন চ্যালেঞ্জ)" else "",
+            blueprintSubtitle = track.blueprintSummaryBn,
+            isTwistedChallenge = twistedChallengeMode,
+            isCapsule15Min = false,
+            isMistakeRecovery = false,
+            fullMarks = totalMarks,
+            durationSeconds = durationSec,
+            sourceBadge = "অনলাইন AI মাস্টার সাজেশন (${generated.size} প্রশ্ন) • ${MultiProviderOnlineAiClient.activeProviderBadge()}",
+            previousYearTrendSummary = TopperQuestionBank.getPreviousYearTrendSummary(track),
+            questions = generated
+        )
+    }
+
+    suspend fun generateOnlineCustomTopperSet(
+        track: TopperSubjectTrack,
+        filter: TopperInlineQuestionFilter,
+        questionCount: Int,
+        twistedChallengeMode: Boolean,
+        isCapsule15Min: Boolean,
+        excludeStems: Set<String>
+    ): TopperPaper {
+        val safeCount = questionCount.coerceIn(20, 60)
+        val questions = generateBatchedOnlineQuestions(
+            track = track,
+            filter = filter,
+            requestedCount = safeCount,
+            twistedChallengeMode = twistedChallengeMode,
+            excludeStems = excludeStems,
+            setSeed = (System.currentTimeMillis() % 10000).toInt()
+        )
+        val durationSec = when {
+            isCapsule15Min -> 15L * 60L
+            filter == TopperInlineQuestionFilter.MCQ -> (questions.size * 60L).coerceAtLeast(20L * 60L)
+            else -> (questions.size * 90L).coerceIn(30L * 60L, 195L * 60L)
+        }
+        return TopperPaper(
+            setNumber = 0,
+            track = track,
+            title = "✨ ${track.shortPillLabel} — ${filter.labelBn} (${questions.size}টি প্রশ্ন)",
+            blueprintSubtitle = "${track.bengaliName} • ${filter.subtitleBn}",
+            isTwistedChallenge = twistedChallengeMode,
+            isCapsule15Min = isCapsule15Min,
+            isMistakeRecovery = false,
+            fullMarks = questions.sumOf { it.marks },
+            durationSeconds = durationSec,
+            sourceBadge = "অনলাইন AI জেনারেটেড (${questions.size} প্রশ্ন) • ${MultiProviderOnlineAiClient.activeProviderBadge()}",
+            previousYearTrendSummary = TopperQuestionBank.getPreviousYearTrendSummary(track),
+            questions = questions
+        )
+    }
+
+    private suspend fun generateBatchedOnlineQuestions(
+        track: TopperSubjectTrack,
+        filter: TopperInlineQuestionFilter,
+        requestedCount: Int,
+        twistedChallengeMode: Boolean,
+        excludeStems: Set<String>,
+        setSeed: Int
+    ): List<TopperQuestion> {
+        val subj = track.linkedSubject
+        val batchLimit = when (filter) {
+            TopperInlineQuestionFilter.LAQ -> 10
+            TopperInlineQuestionFilter.SAQ -> 14
+            TopperInlineQuestionFilter.MCQ -> 15
+            TopperInlineQuestionFilter.MIXED -> 15
+        }
+        val batchSpecs = buildBatchSpecs(filter, requestedCount, batchLimit)
+        val semaphore = Semaphore(2)
+
+        val rawBatchResults = coroutineScope {
+            batchSpecs.mapIndexed { batchIdx, spec ->
+                async {
+                    semaphore.withPermit {
+                        fetchOnlineQuestionBatch(
+                            track = track,
+                            subj = subj,
+                            batchIndex = batchIdx,
+                            totalBatches = batchSpecs.size,
+                            mcqTarget = spec.first,
+                            saqTarget = spec.second,
+                            laqTarget = spec.third,
+                            twistedChallengeMode = twistedChallengeMode,
+                            excludeStems = excludeStems,
+                            setSeed = setSeed
+                        )
+                    }
+                }
+            }.awaitAll()
         }
 
-        val composition = if (fullBoardMode) {
-            "Generate a rich 14-question WBBSE 90-Mark Blueprint Mock Set: 5 Section A MCQs (1 mark each), 3 Section B VSAQs (1 mark each), 3 Section C Analytical SAQs (2 marks each), 2 Section D Broad Questions (5 or 8 marks each), and 1 Section E Special Question (Koni / Writing Skill / Map Pointing — 5 or 10 marks)."
+        val deduped = LinkedHashMap<String, TopperQuestion>()
+        val normalizedExcluded = excludeStems.map { it.trim().lowercase() }.toSet()
+        rawBatchResults.flatten().forEach { q ->
+            val key = q.questionText.trim().lowercase()
+            if (key.isNotBlank() && key !in normalizedExcluded && !deduped.containsKey(key)) {
+                deduped[key] = q
+            }
+        }
+
+        val list = deduped.values.toList()
+        if (list.isEmpty()) {
+            throw IllegalStateException("AI কোনো প্রশ্ন পাঠায়নি। আবার চেষ্টা করো।")
+        }
+        return list.take(requestedCount)
+    }
+
+    private fun buildBatchSpecs(
+        filter: TopperInlineQuestionFilter,
+        total: Int,
+        batchMax: Int
+    ): List<Triple<Int, Int, Int>> {
+        val specs = mutableListOf<Triple<Int, Int, Int>>()
+        var remaining = total
+        while (remaining > 0) {
+            val chunk = minOf(remaining, batchMax)
+            remaining -= chunk
+            when (filter) {
+                TopperInlineQuestionFilter.MCQ -> specs += Triple(chunk, 0, 0)
+                TopperInlineQuestionFilter.SAQ -> specs += Triple(0, chunk, 0)
+                TopperInlineQuestionFilter.LAQ -> specs += Triple(0, 0, chunk)
+                TopperInlineQuestionFilter.MIXED -> {
+                    val m = (chunk * 0.55f).roundToInt().coerceAtLeast(1)
+                    val s = (chunk * 0.30f).roundToInt().coerceAtLeast(1)
+                    val l = (chunk - m - s).coerceAtLeast(1)
+                    specs += Triple(m, s, l)
+                }
+            }
+        }
+        return specs
+    }
+
+    private suspend fun fetchOnlineQuestionBatch(
+        track: TopperSubjectTrack,
+        subj: WbbseSubject,
+        batchIndex: Int,
+        totalBatches: Int,
+        mcqTarget: Int,
+        saqTarget: Int,
+        laqTarget: Int,
+        twistedChallengeMode: Boolean,
+        excludeStems: Set<String>,
+        setSeed: Int
+    ): List<TopperQuestion> {
+        val laqMarks = WbbseMarkDistribution.getSpec(subj, OnlineExamQuestionType.LAQ).marksBadgeBn
+        val subjectRule = WbbseMarkDistribution.buildSubjectDistributionRule(subj)
+        val twistedInstruction = if (twistedChallengeMode) {
+            "TWISTED MODE ON: At least 75% of questions MUST be Twisted / Indirect / Conceptual ('ঘুরিয়ে আসা প্রশ্ন')."
         } else {
-            "Generate a focused 10-question Daily Rotational WBBSE Topper Set: 4 Section A MCQs (1 mark each), 2 Section B VSAQs (1 mark each), 2 Section C SAQs (2 marks each), 1 Section D Broad Question (5 or 8 marks), and 1 Section E Special Question (Koni / Writing / Map Pointing — 4 or 5 marks)."
+            "Include 30–40% Twisted / Indirect Questions ('ঘুরিয়ে আসা প্রশ্ন') mixed with direct board questions."
+        }
+        val focusNote = when (track) {
+            TopperSubjectTrack.BENGALI_GRAMMAR -> "FOCUS STRICTLY ON WBBSE Bengali Grammar: কারক ও অকারক সম্পর্ক, সমাস, বাক্য পরিবর্তন ও বাচ্য পরিবর্তন."
+            TopperSubjectTrack.BENGALI_WRITING -> "FOCUS STRICTLY ON WBBSE Bengali Writing: বঙ্গানুবাদ, কাল্পনিক সংলাপ, প্রতিবেদন ও প্রবন্ধ রচনা."
+            TopperSubjectTrack.ENGLISH_GRAMMAR -> "FOCUS STRICTLY ON WBBSE English Grammar: Tense, Articles & Prepositions, Voice, Narration, Phrasal Verbs, Joining & Transformation."
+            TopperSubjectTrack.ENGLISH_SEEN_UNSEEN -> "FOCUS STRICTLY ON WBBSE English Seen Prose/Poetry (Father's Help, Fable, Bapu, My Own True Family, Runaway Kite, Sea Fever, Cat, Snail) and Unseen Passage Solving (include short excerpt in questionText)."
+            TopperSubjectTrack.ENGLISH_WRITING -> "FOCUS STRICTLY ON WBBSE English Writing Skills (10 Marks each for LAQ, format tips for MCQ/SAQ): Paragraph, School Notice, Editorial Letter, Newspaper Report, Story, Biography."
+            TopperSubjectTrack.KONI_GRAMMAR -> "FOCUS STRICTLY ON WBBSE 'কোনি (মতি নন্দী)' ও বাংলা ব্যাকরণ (কারক, সমাস, বাক্য, বাচ্য)."
+            else -> "Cover diverse official WBBSE Class 10 chapters across the full syllabus of ${track.bengaliName}."
+        }
+        val composition = buildString {
+            append("Batch ${batchIndex + 1}/$totalBatches (Seed $setSeed). Generate EXACTLY ${mcqTarget + saqTarget + laqTarget} unique questions: ")
+            if (mcqTarget > 0) append("$mcqTarget Section A MCQs (1m each, 4 distinct options), ")
+            if (saqTarget > 0) append("$saqTarget Section B/C SAQs (1m or 2m/3m/4m authentic to ${subj.bengaliName}), ")
+            if (laqTarget > 0) append("$laqTarget Section D/E Broad/LAQ Questions (strictly $laqMarks for ${subj.bengaliName}).")
         }
 
         val prompt = buildString {
             append("You are the Chief WBBSE Madhyamik Question Paper Setter for West Bengal Class 10.\n")
-            append("Subject Track: ${track.bengaliName} (${track.englishName})\n")
-            append("Blueprint: ${track.blueprintSummaryBn}\n")
-            append("Daily Rotational Set Number: Set $nextSetNumber\n")
-            if (previouslyCoveredChapters.isNotEmpty()) {
-                append("Previously attempted topics to AVOID repeating (ensure fresh zero-repeat coverage): ${previouslyCoveredChapters.takeLast(12).joinToString(", ")}\n")
+            append("Track: ${track.bengaliName} (${track.englishName})\n")
+            append("Topic Focus: $focusNote\n")
+            append("MANDATORY WBBSE SUBJECT MARK RULE: $subjectRule\n")
+            if (excludeStems.isNotEmpty()) {
+                append("DO NOT REPEAT any of these previously used topics/questions: ${excludeStems.take(18).joinToString(" | ")}\n")
             }
             append("\nREQUIREMENTS:\n")
             append("1. $composition\n")
             append("2. $twistedInstruction\n")
-            append("3. For EVERY question where isTwisted = true, write a crystal-clear simple Bengali 'simpleMeaningBn' decoding what straightforward textbook question it really means.\n")
-            append("4. For EVERY question, provide a concise Bengali 'presentationTip' ('খাতা সাজানোর কৌশল' — subheadings, keywords to underline, pencil diagram/map, word limit).\n")
-            append("5. Use Bengali language for all subjects EXCEPT English track (use English for questions/answers in English track, with Bengali simpleMeaningBn and presentationTip).\n")
-            append("6. Return ONLY JSON: {\"paperTitle\":\"...\",\"previousYearTrendSummary\":\"...\",\"questions\":[{\"sectionCode\":\"A|B|C|D|E\",\"marks\":1,\"chapter\":\"...\",\"questionText\":\"...\",\"options\":[\"...\"],\"correctOptionIndex\":0,\"isTwisted\":false,\"simpleMeaningBn\":\"\",\"modelAnswer\":\"...\",\"presentationTip\":\"...\",\"keyTerms\":[\"...\"]}]}")
+            append("3. STRICTLY obey WBBSE marks (History LAQ=8m, History Analytical=4m, Geo LAQ=5m/Explanatory=3m, PhysSci LAQ=3m, LifeSci LAQ=5m, Bengali Essay=10m/Broad=5m, English Writing=10m).\n")
+            append("4. Use Bengali language EXCEPT English tracks (use English questions/answers for English tracks, with concise Bengali presentationTip & simpleMeaningBn).\n")
+            append("5. Return ONLY JSON: {\"questions\":[{\"sectionCode\":\"A|B|C|D|E\",\"marks\":1,\"chapter\":\"...\",\"questionText\":\"...\",\"options\":[\"...\"],\"correctOptionIndex\":0,\"isTwisted\":false,\"simpleMeaningBn\":\"\",\"modelAnswer\":\"...\",\"presentationTip\":\"...\",\"keyTerms\":[\"...\"]}]}")
         }
 
         val rawJson = try {
@@ -69,50 +248,77 @@ class TopperAiService {
                 MultiProviderOnlineAiClient.generateJsonObject(
                     userPrompt = prompt,
                     roleInstruction = "You are the Chief WBBSE Madhyamik Question Paper Setter.",
-                    temperature = 0.6,
-                    maxTokens = 3500
+                    temperature = 0.72,
+                    maxTokens = 4096
                 )
             }
         } catch (e: TimeoutCancellationException) {
-            Log.e(TOPPER_TAG, "Online Topper paper generation timed out", e)
-            throw IllegalStateException("টপার প্রশ্নপত্র তৈরিতে ৬০ সেকেন্ডের বেশি সময় লেগেছে (Timeout)। আবার চেষ্টা করো।")
+            Log.e(TOPPER_TAG, "Online Topper batch generation timed out", e)
+            throw IllegalStateException("টপার প্রশ্নপত্র তৈরিতে সময় বেশি লেগেছে (Timeout)। আবার চেষ্টা করো।")
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.e(TOPPER_TAG, "Online Topper paper generation failed", e)
+            Log.e(TOPPER_TAG, "Online Topper batch generation failed", e)
             throw e
         }
 
         val root = JSONObject(rawJson)
-        val questionsJson = root.getJSONArray("questions")
+        val questionsJson = root.optJSONArray("questions") ?: return emptyList()
         val parsedQuestions = mutableListOf<TopperQuestion>()
         for (i in 0 until questionsJson.length()) {
-            val item = questionsJson.getJSONObject(i)
+            val item = questionsJson.optJSONObject(i) ?: continue
             val sectionCode = item.optString("sectionCode", "C")
             val section = TopperSectionType.entries.firstOrNull { it.code == sectionCode }
                 ?: TopperSectionType.SECTION_C_SAQ_2M
             val optsArray = item.optJSONArray("options")
             val options = if (optsArray != null) {
-                (0 until optsArray.length()).map { optsArray.getString(it) }
+                (0 until optsArray.length()).map { optsArray.optString(it) }.filter { it.isNotBlank() }
             } else {
                 emptyList()
             }
             val keyTermsArray = item.optJSONArray("keyTerms")
             val keyTerms = if (keyTermsArray != null) {
-                (0 until keyTermsArray.length()).map { keyTermsArray.getString(it) }
+                (0 until keyTermsArray.length()).map { keyTermsArray.optString(it) }.filter { it.isNotBlank() }
             } else {
                 emptyList()
             }
-            val marks = item.optInt("marks", if (section == TopperSectionType.SECTION_A_MCQ) 1 else 2).coerceIn(1, 10)
+            val qText = item.optString("questionText", "").trim()
+            if (qText.isBlank()) continue
+            val rawMarks = item.optInt("marks", if (section == TopperSectionType.SECTION_A_MCQ) 1 else 2).coerceIn(1, 10)
+            val marks = when (section) {
+                TopperSectionType.SECTION_A_MCQ, TopperSectionType.SECTION_B_VSAQ -> 1
+                TopperSectionType.SECTION_C_SAQ_2M -> WbbseMarkDistribution.enforceMarks(
+                    rawMarks = rawMarks,
+                    subject = subj,
+                    type = if ((subj == WbbseSubject.HISTORY && rawMarks >= 4) || (subj == WbbseSubject.GEOGRAPHY && rawMarks == 3)) {
+                        OnlineExamQuestionType.ANALYTICAL
+                    } else {
+                        OnlineExamQuestionType.SAQ
+                    },
+                    questionText = qText
+                )
+                TopperSectionType.SECTION_D_BROAD -> WbbseMarkDistribution.enforceMarks(
+                    rawMarks = rawMarks,
+                    subject = subj,
+                    type = OnlineExamQuestionType.LAQ,
+                    questionText = qText
+                )
+                TopperSectionType.SECTION_E_SPECIAL -> WbbseMarkDistribution.enforceMarks(
+                    rawMarks = rawMarks,
+                    subject = subj,
+                    type = OnlineExamQuestionType.LAQ,
+                    questionText = qText
+                )
+            }
             parsedQuestions.add(
                 TopperQuestion(
-                    id = "ai_${track.id}_s${nextSetNumber}_q${i + 1}_${System.currentTimeMillis() % 10000}",
+                    id = "ai_${track.id}_b${batchIndex}_q${i + 1}_${System.currentTimeMillis() % 10000}",
                     section = section,
                     marks = marks,
-                    chapter = item.optString("chapter", track.bengaliName),
-                    questionText = item.optString("questionText", ""),
+                    chapter = item.optString("chapter", track.shortPillLabel),
+                    questionText = qText,
                     options = if (section == TopperSectionType.SECTION_A_MCQ && options.size >= 2) options else emptyList(),
-                    correctOptionIndex = if (section == TopperSectionType.SECTION_A_MCQ) {
+                    correctOptionIndex = if (section == TopperSectionType.SECTION_A_MCQ && options.isNotEmpty()) {
                         item.optInt("correctOptionIndex", 0).coerceIn(0, (options.size - 1).coerceAtLeast(0))
                     } else {
                         -1
@@ -128,31 +334,7 @@ class TopperAiService {
                 )
             )
         }
-
-        if (parsedQuestions.isEmpty()) {
-            throw IllegalStateException("AI কোনো প্রশ্ন পাঠায়নি। আবার চেষ্টা করো।")
-        }
-
-        val totalMarks = parsedQuestions.sumOf { it.marks }
-        val durationSec = if (fullBoardMode) 195L * 60L else 60L * 60L // 3h 15m official or 1h compact
-
-        return TopperPaper(
-            setNumber = nextSetNumber,
-            track = track,
-            title = root.optString("paperTitle", "${track.bengaliName} — AI টপার সেট $nextSetNumber"),
-            blueprintSubtitle = track.blueprintSummaryBn,
-            isTwistedChallenge = twistedChallengeMode,
-            isCapsule15Min = false,
-            isMistakeRecovery = false,
-            fullMarks = totalMarks,
-            durationSeconds = durationSec,
-            sourceBadge = "অনলাইন AI মাস্টার সাজেশন • ${MultiProviderOnlineAiClient.activeProviderBadge()}",
-            previousYearTrendSummary = root.optString(
-                "previousYearTrendSummary",
-                "বিগত মাধ্যমিক ট্রেন্ড ও অধ্যায়ভিত্তিক ওয়েটেজ বিশ্লেষণ করে এই সেট তৈরি হয়েছে।"
-            ),
-            questions = parsedQuestions
-        )
+        return parsedQuestions
     }
 
     suspend fun evaluateTopperSubmissionOnline(

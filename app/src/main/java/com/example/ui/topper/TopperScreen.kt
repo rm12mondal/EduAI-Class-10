@@ -69,6 +69,7 @@ import com.example.model.MapBoardDomain
 import com.example.model.ScorePredictorSummary
 import com.example.model.SubjectMasteryStatus
 import com.example.model.TimingBucket
+import com.example.model.TopperInlineQuestionFilter
 import com.example.model.TopperSectionType
 import com.example.model.TopperSubjectTrack
 import com.example.model.WbbseSubject
@@ -104,6 +105,7 @@ fun TopperScreen(
     onToggleFullBlueprint: (Boolean) -> Unit,
     onStartDailySet: (TopperSubjectTrack) -> Unit,
     onStart15MinCapsule: (TopperSubjectTrack) -> Unit,
+    onGenerateInlineQuestions: (TopperInlineQuestionFilter, Int) -> Unit = { _, _ -> },
     onStartMistakeRecovery: (TopperSubjectTrack?) -> Unit,
     onSelectTimingBucket: (TimingBucket) -> Unit,
     onToggleTimerPause: () -> Unit,
@@ -149,6 +151,8 @@ fun TopperScreen(
                         onRemovePhoto = onRemovePhoto,
                         onSubmitPaper = onSubmitPaper,
                         onStartDailySet = onStartDailySet,
+                        onStart15MinCapsule = onStart15MinCapsule,
+                        onGenerateInlineQuestions = onGenerateInlineQuestions,
                         onShowSnackbar = onShowSnackbar
                     )
                 }
@@ -365,7 +369,7 @@ private fun TopperMasteryDashboard(
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
                                     Text(
-                                        text = "সামগ্রিক মাধ্যমিক সিলেবাস কভারেজ (৮টি ট্র্যাক)",
+                                        text = "সামগ্রিক মাধ্যমিক সিলেবাস কভারেজ (১৩টি ট্র্যাক)",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = Color.White.copy(alpha = 0.85f)
                                     )
@@ -916,7 +920,7 @@ private fun TopperMasteryDashboard(
         item(key = "mastery_section_header") {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = "বিষয়ভিত্তিক লাইভ সিলেবাস মাস্টারি মিটার (৮টি ট্র্যাক)",
+                    text = "বিষয়ভিত্তিক লাইভ সিলেবাস মাস্টারি মিটার (১৩টি ট্র্যাক)",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
