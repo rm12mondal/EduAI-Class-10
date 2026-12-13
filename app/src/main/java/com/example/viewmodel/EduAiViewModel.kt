@@ -202,6 +202,7 @@ data class EduAiUiState(
     val showFloatingD: Boolean = true,
     val isHundredSetOpen: Boolean = false,
     val isExamVaultOpen: Boolean = false,
+    val isIqStudioOpen: Boolean = false,
     val universalApiEnabled: Boolean = false,
     val universalApiKey: String = "",
     val universalApiBaseUrl: String = "https://api.openai.com/v1",
@@ -229,7 +230,8 @@ private data class LocalUiNavigationState(
     val examChat: ExamChatUiState = ExamChatUiState(),
     val errorMessage: String? = null,
     val isHundredSetOpen: Boolean = false,
-    val isExamVaultOpen: Boolean = false
+    val isExamVaultOpen: Boolean = false,
+    val isIqStudioOpen: Boolean = false
 )
 
 private data class FastLearningLocalNav(
@@ -569,6 +571,8 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
             showFloatingRaj = data.settings.showFloatingRaj,
             showFloatingD = data.settings.showFloatingD,
             isHundredSetOpen = nav.isHundredSetOpen,
+            isExamVaultOpen = nav.isExamVaultOpen,
+            isIqStudioOpen = nav.isIqStudioOpen,
             universalApiEnabled = data.settings.universalApiEnabled,
             universalApiKey = data.settings.universalApiKey,
             universalApiBaseUrl = data.settings.universalApiBaseUrl,
@@ -2466,6 +2470,7 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
         readingLearningController.close()
         tenYearsExamController.close()
         personalAiAssistantController.closeMiniChatWindow()
+        localState.update { it.copy(isIqStudioOpen = false) }
     }
 
     // ==================== Fast Learning Hub & Section Chats ====================
@@ -2950,6 +2955,17 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
 
     fun closeExamVault() {
         localState.update { it.copy(isExamVaultOpen = false) }
+    }
+
+    fun openIqStudio() {
+        setDailyPlannerSheetOpen(false)
+        closeMindMap()
+        closeAllOverlaysForShortcut()
+        localState.update { it.copy(isIqStudioOpen = true) }
+    }
+
+    fun closeIqStudio() {
+        localState.update { it.copy(isIqStudioOpen = false) }
     }
 
     fun saveUniversalApiSettings(enabled: Boolean, apiKey: String, baseUrl: String, modelName: String) {

@@ -22,6 +22,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -181,6 +182,8 @@ fun FloatingDActionHub(
     showFloatingAiHelp: Boolean = true,
     showFloatingRaj: Boolean = true,
     showFloatingD: Boolean = true,
+    showFloatingIq: Boolean = true,
+    onOpenIqStudio: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -280,12 +283,19 @@ fun FloatingDActionHub(
         var offsetXAiHelp by remember { mutableStateOf(rightMaxX) }
         var offsetYAiHelp by remember { mutableStateOf(defaultYAiHelp) }
 
+        // Independent draggable state for "IQ" button (positioned sleekly right next to "D" button)
+        val defaultXIq = (rightMaxX - singleStepPx).coerceIn(padPx, rightMaxX)
+        val defaultYIq = defaultYD
+        var hasCustomOffsetIq by remember { mutableStateOf(false) }
+        var offsetXIq by remember { mutableStateOf(defaultXIq) }
+        var offsetYIq by remember { mutableStateOf(defaultYIq) }
+
         // Independent draggable state for Personal AI Assistant button (offsetXAssistant, offsetYAssistant)
         var hasCustomOffsetAssistant by remember { mutableStateOf(false) }
         var offsetXAssistant by remember { mutableStateOf(rightMaxX) }
         var offsetYAssistant by remember { mutableStateOf(defaultYAssistant) }
 
-        // Clamp all four buttons independently when screen bounds change or when Assistant toggle turns ON
+        // Clamp all five buttons independently when screen bounds change or when Assistant toggle turns ON
         LaunchedEffect(
             rightMaxX,
             topMinY,
@@ -294,6 +304,8 @@ fun FloatingDActionHub(
             defaultYRaj,
             defaultYAiHelp,
             defaultYAssistant,
+            defaultXIq,
+            defaultYIq,
             personalAssistantState.isEnabled
         ) {
             if (!hasCustomOffsetD) {
@@ -302,6 +314,14 @@ fun FloatingDActionHub(
             } else {
                 offsetXD = offsetXD.coerceIn(padPx, rightMaxX)
                 offsetYD = offsetYD.coerceIn(topMinY, bottomMaxY)
+            }
+
+            if (!hasCustomOffsetIq) {
+                offsetXIq = defaultXIq
+                offsetYIq = defaultYIq
+            } else {
+                offsetXIq = offsetXIq.coerceIn(padPx, rightMaxX)
+                offsetYIq = offsetYIq.coerceIn(topMinY, bottomMaxY)
             }
 
             if (!hasCustomOffsetRaj) {
@@ -645,6 +665,29 @@ fun FloatingDActionHub(
                 )
             }
 
+            if (showFloatingIq) {
+                DraggableFloatingIqOrb(
+                    fabSizeDp = fabSizeDp,
+                    offsetXIq = offsetXIq.coerceIn(padPx, rightMaxX),
+                    offsetYIq = offsetYIq.coerceIn(topMinY, bottomMaxY),
+                    padPx = padPx,
+                    rightMaxX = rightMaxX,
+                    topMinY = topMinY,
+                    bottomMaxY = bottomMaxY,
+                    onUpdateOffsetIq = { newX, newY ->
+                        hasCustomOffsetIq = true
+                        offsetXIq = newX.coerceIn(padPx, rightMaxX)
+                        offsetYIq = newY.coerceIn(topMinY, bottomMaxY)
+                    },
+                    onOpenIqStudio = {
+                        isMenuOpen = false
+                        isRajOpen = false
+                        isAiHelpOpen = false
+                        onOpenIqStudio()
+                    }
+                )
+            }
+
             if (showFloatingD) {
                 DraggableFloatingDOrb(
                     fabSizeDp = fabSizeDp,
@@ -668,6 +711,139 @@ fun FloatingDActionHub(
                         isAiHelpOpen = false
                         isMenuOpen = true
                     }
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Standalone, independently draggable glowing Indigo/Gold floating "IQ" orb
+ * placed sleekly right next to the existing "D" button to launch the Real-Life Madhyamik IQ Studio.
+ */
+@Composable
+private fun DraggableFloatingIqOrb(
+    fabSizeDp: androidx.compose.ui.unit.Dp,
+    offsetXIq: Float,
+    offsetYIq: Float,
+    padPx: Float,
+    rightMaxX: Float,
+    topMinY: Float,
+    bottomMaxY: Float,
+    onUpdateOffsetIq: (Float, Float) -> Unit,
+    onOpenIqStudio: () -> Unit
+) {
+    var isDraggingIq by remember { mutableStateOf(false) }
+
+    val animatedOffsetIq by animateOffsetAsState(
+        targetValue = Offset(
+            x = offsetXIq.coerceIn(padPx, rightMaxX),
+            y = offsetYIq.coerceIn(topMinY, bottomMaxY)
+        ),
+        animationSpec = if (isDraggingIq) {
+            spring(stiffness = Spring.StiffnessHigh)
+        } else {
+            spring(
+                dampingRatio = Spring.DampingRatioMediumBouncy,
+                stiffness = Spring.StiffnessMediumLow
+            )
+        },
+        label = "iq_fab_independent_offset"
+    )
+
+    Box(
+        modifier = Modifier
+            .offset {
+                IntOffset(
+                    x = animatedOffsetIq.x.roundToInt(),
+                    y = animatedOffsetIq.y.roundToInt()
+                )
+            }
+            .size(fabSizeDp)
+            .graphicsLayer {
+                val scale = if (isDraggingIq) 1.08f else 1f
+                scaleX = scale
+                scaleY = scale
+                alpha = if (isDraggingIq) 1f else 0.96f
+            }
+            .pointerInput(padPx, rightMaxX, topMinY, bottomMaxY) {
+                var liveX = offsetXIq
+                var liveY = offsetYIq
+                detectDragGestures(
+                    onDragStart = {
+                        liveX = offsetXIq
+                        liveY = offsetYIq
+                        isDraggingIq = true
+                    },
+                    onDragEnd = {
+                        isDraggingIq = false
+                        onUpdateOffsetIq(
+                            liveX.coerceIn(padPx, rightMaxX),
+                            liveY.coerceIn(topMinY, bottomMaxY)
+                        )
+                    },
+                    onDragCancel = {
+                        isDraggingIq = false
+                    },
+                    onDrag = { change, dragAmount ->
+                        change.consume()
+                        liveX = (liveX + dragAmount.x).coerceIn(padPx, rightMaxX)
+                        liveY = (liveY + dragAmount.y).coerceIn(topMinY, bottomMaxY)
+                        onUpdateOffsetIq(liveX, liveY)
+                    }
+                )
+            }
+            .shadow(elevation = 12.dp, shape = CircleShape, clip = false)
+            .clip(CircleShape)
+            .background(
+                Brush.linearGradient(
+                    colors = listOf(
+                        Color(0xFF312E81),
+                        Color(0xFF4F46E5),
+                        Color(0xFFF59E0B)
+                    )
+                )
+            )
+            .border(
+                width = 1.6.dp,
+                brush = Brush.linearGradient(
+                    colors = listOf(
+                        Color(0xFFFDE68A),
+                        Color(0xFFF59E0B),
+                        Color(0xFF818CF8)
+                    )
+                ),
+                shape = CircleShape
+            )
+            .clickable(onClick = onOpenIqStudio)
+            .testTag("floating_iq_button"),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .size(46.dp)
+                .clip(CircleShape)
+                .background(Color(0xFF1E1B4B).copy(alpha = 0.55f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.AutoAwesome,
+                    contentDescription = "Open Madhyamik IQ Studio",
+                    tint = Color(0xFFFDE68A),
+                    modifier = Modifier.size(13.dp)
+                )
+                Text(
+                    text = "IQ",
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 16.sp,
+                        letterSpacing = 0.6.sp
+                    ),
+                    color = Color.White
                 )
             }
         }

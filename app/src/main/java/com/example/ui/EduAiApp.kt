@@ -82,6 +82,7 @@ import com.example.ui.extras.InteractiveMapBoardScreen
 import com.example.ui.extras.RapidFireScreen
 import com.example.ui.hub.FloatingDActionHub
 import com.example.ui.hub.VisualMindMapModal
+import com.example.ui.iq.IqStudioScreen
 import com.example.ui.learning.DateStudyHubScreen
 import com.example.ui.learning.DateStudySelectionDialog
 import com.example.ui.common.PixelArtToolIcon
@@ -296,7 +297,9 @@ fun EduAiApp(
         onlineExamStudioState.isOpen ||
         readingLearningState.isOpen ||
         tenYearsExamState.isOpen ||
-        uiState.isHundredSetOpen
+        uiState.isHundredSetOpen ||
+        uiState.isExamVaultOpen ||
+        uiState.isIqStudioOpen
 
     LaunchedEffect(uiState.errorMessage) {
         val error = uiState.errorMessage
@@ -952,6 +955,22 @@ fun EduAiApp(
                     )
                 }
 
+                uiState.isIqStudioOpen -> {
+                    IqStudioScreen(
+                        masterNotes = uiState.masterNotes,
+                        universalApiEnabled = uiState.universalApiEnabled,
+                        universalApiKey = uiState.universalApiKey,
+                        universalApiBaseUrl = uiState.universalApiBaseUrl,
+                        universalApiModelName = uiState.universalApiModelName,
+                        onPrepareSystemPicker = viewModel::suppressNextStartLockForSystemPicker,
+                        onShowMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } },
+                        onClose = viewModel::closeIqStudio,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding)
+                    )
+                }
+
                 uiState.isExamVaultOpen -> {
                     ExamVaultScreen(
                         onBack = viewModel::closeExamVault,
@@ -1247,6 +1266,7 @@ private fun IsolatedFloatingDHubHost(
         onShortcutSettings = viewModel::shortcutOpenSettings,
         onShortcutHundredSet = viewModel::openHundredSetWorkspace,
         onShortcutExamVault = viewModel::openExamVault,
+        onOpenIqStudio = viewModel::openIqStudio,
         isAnyExternalModalOpen = isAnyExternalModalOpen,
         onTriggerRajTextbookAction = viewModel::handleRajTextbookPageAction,
         personalAssistantState = personalAssistantState,
