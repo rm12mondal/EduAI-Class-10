@@ -866,7 +866,7 @@ private fun IqBoardQuestionCard(
 private fun buildSubjectGuideBullets(subject: WbbseSubject, restrictionBadge: String?): String {
     val base = when (subject) {
         WbbseSubject.BENGALI ->
-            "• MCQ (১ নম্বর) ও VSAQ (১ নম্বর)\n• ব্যাখ্যামূলক প্রশ্ন (৩ নম্বর — ৬০ শব্দ)\n• নাটক 'সিরাজদ্দৌলা' (৪ নম্বর) ও বঙ্গানুবাদ (৪ নম্বর)\n• গদ্য, পদ্য, প্রবন্ধ, কোনি ও সংলাপ/প্রতিবেদন (৫ নম্বর)\n• প্রবন্ধ রচনা (১০ নম্বর — ৪০০ শব্দ)"
+            "• MCQ (১ নম্বর) ও VSAQ (১ নম্বর)\n• ব্যাখ্যামূলক প্রশ্ন (৩ নম্বর — ৬০ শব্দ)\n• নাটক 'মেবার পতন' [2028] / 'সিরাজদ্দৌলা' (৪ নম্বর) ও বঙ্গানুবাদ (৪ নম্বর)\n• গদ্য, পদ্য (শিবাজী উৎসব সহ), প্রবন্ধ, কোনি ও সংলাপ/প্রতিবেদন (৫ নম্বর)\n• প্রবন্ধ রচনা (১০ নম্বর — ৪০০ শব্দ)"
         WbbseSubject.ENGLISH ->
             "• Seen MCQ, Complete Sentences (1m) & Seen SAQ (2m)\n• Unseen MCQ (1m) & Unseen SAQ (2m)\n• Unseen True/False + Exact Supporting Statement (2 Marks)\n• Grammar (1m) & Vocabulary from Unseen (4 × 2 = 8 Marks)\n• Writing Skills (10 Marks)"
         WbbseSubject.MATHEMATICS ->

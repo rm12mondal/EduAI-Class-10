@@ -55,9 +55,9 @@ enum class WbbseExamCategory(
         defaultSaqMarks = 3,
         allowedSaqMarks = listOf(1, 3),
         marksSummaryBn = "MCQ ১ • VSAQ ১ • ব্যাখ্যা ৩ • বড় প্রশ্ন ৫",
-        focusHintBn = "জ্ঞানচক্ষু, বহুরূপী, পথের দাবী, অদল-বদল, নদীর বিদ্রোহ ও সকল কবিতা (১, ৩ ও ৫ নম্বর)",
-        blueprintSummaryBn = "গদ্য ও পদ্য থেকে MCQ (১), VSAQ (১), ব্যাখ্যামূলক (৩) ও রচনাধর্মী (৫ নম্বর)",
-        aiPromptScopeRule = "WBBSE Class 10 Sahitya Sanchayan Prose & Poetry ONLY (জ্ঞানচক্ষু, বহুরূপী, পথের দাবী, অদল-বদল, নদীর বিদ্রোহ, অসুখী একজন, আয় আরো বেঁধে বেঁধে থাকি, আফ্রিকা, অভিষেক, প্রলয়োল্লাস, সিন্ধুতীরে, অস্ত্রের বিরুদ্ধে গান). Marks: MCQ=1, SAQ=1 or 3, LAQ=5."
+        focusHintBn = "জ্ঞানচক্ষু, বহুরূপী, পথের দাবী, অদল-বদল, নদীর বিদ্রোহ ও কবিতা (শিবাজী উৎসব [2028 সিলেবাস] সহ)",
+        blueprintSummaryBn = "গদ্য ও পদ্য থেকে MCQ (১), VSAQ (১), ব্যাখ্যামূলক (৩) ও রচনাধর্মী (৫ নম্বর) • [2028 সিলেবাস: শিবাজী উৎসব সহ]",
+        aiPromptScopeRule = "WBBSE Class 10 Sahitya Sanchayan Prose & Poetry ONLY (জ্ঞানচক্ষু, বহুরূপী, পথের দাবী, অদল-বদল, নদীর বিদ্রোহ, অসুখী একজন, আয় আরো বেঁধে বেঁধে থাকি, আফ্রিকা, শিবাজী উৎসব [2028 Syllabus], অভিষেক, প্রলয়োল্লাস, সিন্ধুতীরে, অস্ত্রের বিরুদ্ধে গান). Marks: MCQ=1, SAQ=1 or 3, LAQ=5."
     ),
     BENGALI_PRABANDHA(
         id = "cat_bengali_prabandha",
@@ -80,9 +80,9 @@ enum class WbbseExamCategory(
     BENGALI_SIRAJ(
         id = "cat_bengali_siraj",
         orderNumber = 3,
-        titleBn = "নাটক: সিরাজদ্দৌলা (৪ নম্বর)",
-        shortPillBn = "নাটক: সিরাজদ্দৌলা",
-        englishName = "Bengali Drama: Siraj-ud-Daulah (4 Marks)",
+        titleBn = "নাটক: মেবার পতন [2028 সিলেবাস] ও সিরাজদ্দৌলা (৪ নম্বর)",
+        shortPillBn = "নাটক: মেবার পতন (৪)",
+        englishName = "Bengali Drama: Mebar Patan [2028] & Siraj-ud-Daulah (4 Marks)",
         linkedSubject = WbbseSubject.BENGALI,
         accentColor = Color(0xFF922B21),
         icon = Icons.Rounded.TheaterComedy,
@@ -91,9 +91,9 @@ enum class WbbseExamCategory(
         defaultSaqMarks = 2,
         allowedSaqMarks = listOf(1, 2, 3),
         marksSummaryBn = "নাটক LAQ strictly ৪ নম্বর • MCQ/SAQ ১-২",
-        focusHintBn = "শচীন্দ্রনাথ সেনগুপ্তের ‘সিরাজদ্দৌলা’ নাট্যাংশ — চরিত্র ও প্রাসঙ্গিক তাৎপর্য (strictly ৪ নম্বর)",
-        blueprintSummaryBn = "নাটক ‘সিরাজদ্দৌলা’ থেকে বোর্ড ব্লুপ্রিন্ট অনুযায়ী ঠিক ৪ নম্বরের বিশ্লেষণধর্মী প্রশ্ন (১২৫ শব্দ) + সংক্ষিপ্ত প্রশ্ন",
-        aiPromptScopeRule = "WBBSE Class 10 Bengali Drama 'সিরাজদ্দৌলা' by শচীন্দ্রনাথ সেনগুপ্ত ONLY (সিরাজ, ঘসেটি বেগম, মীরজাফর, লুৎফা, ওয়াটস, মঁসিয়ে লা). Broad/Analytical LAQ MUST strictly carry 4 marks (NEVER 5 or 8)."
+        focusHintBn = "দ্বিজেন্দ্রলাল রায়ের ‘মেবার পতন’ [2028 সিলেবাস] ও ‘সিরাজদ্দৌলা’ — চরিত্র ও তাৎপর্য (strictly ৪ নম্বর)",
+        blueprintSummaryBn = "নাটক ‘মেবার পতন’ [2028 সিলেবাস] ও ‘সিরাজদ্দৌলা’ থেকে বোর্ড ব্লুপ্রিন্ট অনুযায়ী ঠিক ৪ নম্বরের বিশ্লেষণধর্মী প্রশ্ন (১২৫ শব্দ)",
+        aiPromptScopeRule = "WBBSE Class 10 Bengali Drama: 'মেবার পতন' by দ্বিজেন্দ্রলাল রায় [2028 Syllabus] (অমরসিংহ, সত্যবতী, কল্যাণী, গোবিন্দসিংহ, মানসিংহ, মহাবৎ খাঁ) & 'সিরাজদ্দৌলা' by শচীন্দ্রনাথ সেনগুপ্ত. Broad/Analytical LAQ MUST strictly carry 4 marks (NEVER 5 or 8)."
     ),
     BENGALI_KONI(
         id = "cat_bengali_koni",
@@ -181,9 +181,9 @@ enum class WbbseExamCategory(
         defaultSaqMarks = 2,
         allowedSaqMarks = listOf(1, 2),
         marksSummaryBn = "Seen (২০ নম্বর): MCQ ১ • T/F ১ • SAQ ২",
-        focusHintBn = "Father's Help, Fable, Passing Away of Bapu, My Own True Family, Runaway Kite, Sea Fever, The Cat, The Snail",
-        blueprintSummaryBn = "'Bliss' Prose (12m) & Poetry (8m): MCQ (1m), Complete Sentences/T-F (1m), Short Answer Questions (2m)",
-        aiPromptScopeRule = "WBBSE Class 10 'Bliss' Seen Prose & Poetry ONLY (Father's Help, Fable, Passing Away of Bapu, My Own True Family, Our Runaway Kite, Sea Fever, The Cat, The Snail). Marks: MCQ=1, T/F & Sentence Completion=1, Wh-SAQ=2."
+        focusHintBn = "Father's Help, Fable, Passing Away of Bapu, My Own True Family, Runaway Kite, Sea Fever, How I Taught My Grandmother to Read, Where the Mind is Without Fear",
+        blueprintSummaryBn = "'Bliss' Prose (12m) & Poetry (8m) [Madhyamik 2028]: MCQ (1m), Complete Sentences/T-F (1m), Short Answer Questions (2m)",
+        aiPromptScopeRule = "WBBSE Class 10 'Bliss' Seen Prose & Poetry ONLY (Father's Help, Fable, Passing Away of Bapu, My Own True Family, Our Runaway Kite, Sea Fever, How I Taught My Grandmother to Read by Sudha Murty, Where the Mind is Without Fear by Rabindranath Tagore). Marks: MCQ=1, T/F & Sentence Completion=1, Wh-SAQ=2."
     ),
     ENGLISH_UNSEEN(
         id = "cat_english_unseen",

@@ -353,10 +353,10 @@ object WbbseMarkDistribution {
                 type = OnlineExamQuestionType.MCQ,
                 labelBn = "MCQ",
                 marksBadgeBn = "১ নম্বর",
-                subtitleBn = "‘সিরাজদ্দৌলা’ নাট্যাংশের চরিত্র ও সংলাপ MCQ (১ নম্বর)",
+                subtitleBn = "‘মেবার পতন’ [2028] ও ‘সিরাজদ্দৌলা’ নাটকের চরিত্র ও সংলাপ MCQ (১ নম্বর)",
                 allowedMarks = listOf(1),
                 defaultMarks = 1,
-                aiGenerationRule = "1-mark MCQ strictly from 'সিরাজদ্দৌলা' drama.",
+                aiGenerationRule = "1-mark MCQ strictly from 'মেবার পতন' (দ্বিজেন্দ্রলাল রায়) or 'সিরাজদ্দৌলা' drama.",
                 aiGradingRule = "Strict 1 mark per MCQ."
             ),
             SubjectQuestionTypeSpec(
@@ -366,17 +366,17 @@ object WbbseMarkDistribution {
                 subtitleBn = "নাটকের সংক্ষিপ্ত প্রশ্ন ও প্রসঙ্গ (১ ও ২ নম্বর)",
                 allowedMarks = listOf(1, 2),
                 defaultMarks = 2,
-                aiGenerationRule = "1 or 2-mark SAQ from 'সিরাজদ্দৌলা'.",
+                aiGenerationRule = "1 or 2-mark SAQ from 'মেবার পতন' [2028] or 'সিরাজদ্দৌলা'.",
                 aiGradingRule = "Grade strictly out of 1 or 2 marks checking speaker, listener & context."
             ),
             SubjectQuestionTypeSpec(
                 type = OnlineExamQuestionType.LAQ,
-                labelBn = "নাটক বড় প্রশ্ন (সিরাজদ্দৌলা)",
+                labelBn = "নাটক বড় প্রশ্ন (মেবার পতন / সিরাজ)",
                 marksBadgeBn = "৪ নম্বর",
-                subtitleBn = "শচীন্দ্রনাথ সেনগুপ্তের ‘সিরাজদ্দৌলা’ নাটক — strictly ৪ নম্বর",
+                subtitleBn = "‘মেবার পতন’ [2028 সিলেবাস] ও ‘সিরাজদ্দৌলা’ — strictly ৪ নম্বর",
                 allowedMarks = listOf(4),
                 defaultMarks = 4,
-                aiGenerationRule = "Strictly 4-mark WBBSE Drama question from 'সিরাজদ্দৌলা' (marks MUST be 4, NEVER 5 or 8).",
+                aiGenerationRule = "Strictly 4-mark WBBSE Drama question from 'মেবার পতন' (দ্বিজেন্দ্রলাল রায়) or 'সিরাজদ্দৌলা' (marks MUST be 4, NEVER 5 or 8).",
                 aiGradingRule = "Grade strictly out of 4 marks: speaker/context (1m) + character/significance analysis (2.5m) + conclusion (0.5m)."
             )
         )

@@ -452,10 +452,10 @@ object PocketBookAndConfusionBank {
         PocketBookEntry(
             id = "pb_bengali_4",
             subject = WbbseSubject.BENGALI,
-            title = "পদ্য: ‘অভিষেক’ ও ‘প্রলয়োল্লাস’",
-            keyQuestionOrFormula = "মূল তথ্য: ৩. অভিষেক — মাইকেল মধুসূদন দত্ত (‘মেঘনাদবধ কাব্য’ ১ম সর্গ) • ৪. প্রলয়োল্লাস — কাজী নজরুল ইসলাম (‘অগ্নিবীণা’)।",
-            formulaOrFact = "মেঘনাদের বীরত্ব এবং নতুনের আগমন বার্তা ধ্বংসের মধ্য দিয়ে সূচিত হয়—এটাই কবিতার সারকথা।",
-            examTip = "💡 পরীক্ষার গুরুত্ব: কাব্যাংশ থেকে ৩ নম্বরের তাৎপর্য লেখায় লাইন তুলেও প্রশ্ন আসে।"
+            title = "পদ্য ও নাটক: ‘অভিষেক’, ‘প্রলয়োল্লাস’, ‘শিবাজী উৎসব’ ও ‘মেবার পতন’ [2028]",
+            keyQuestionOrFormula = "মূল তথ্য: অভিষেক (মধুসূদন দত্ত) • প্রলয়োল্লাস (নজরুল ইসলাম) • শিবাজী উৎসব (রবীন্দ্রনাথ ঠাকুর [2028]) • নাটক (৪ নম্বর): সিরাজদ্দৌলা ও মেবার পতন (দ্বিজেন্দ্রলাল রায় [2028])।",
+            formulaOrFact = "নতুনের আবাহন, বঙ্গ-মারাঠার ঐক্য (‘জয়তু শিবাজী’) এবং মেবার ও বাংলার দেশপ্রেমের সংঘাত এই পাঠগুলির মূল উপজীব্য।",
+            examTip = "💡 পরীক্ষার গুরুত্ব: নাটক (মেবার পতন/সিরাজদ্দৌলা) থেকে strictly ৪ নম্বর এবং কবিতা থেকে ৩ ও ৫ নম্বরের প্রশ্ন আসে।"
         ),
         PocketBookEntry(
             id = "pb_bengali_5",
@@ -582,8 +582,8 @@ object PocketBookAndConfusionBank {
         PocketBookEntry(
             id = "pb_english_10",
             subject = WbbseSubject.ENGLISH,
-            title = "Textbook Bliss — All 8 Prose & Poems Summary",
-            keyQuestionOrFormula = "মূল পাঠ: Father's Help (R.K. Narayan), Fable (Emerson), Passing Away of Bapu (Nayantara Sehgal), My Own True Family (Ted Hughes), Our Runaway Kite, Sea Fever, The Cat, The Snail.",
+            title = "Textbook Bliss (2028) — All 8 Prose & Poems Summary",
+            keyQuestionOrFormula = "মূল পাঠ: Father's Help (R.K. Narayan), Fable (Emerson), Passing Away of Bapu (Nayantara Sehgal), My Own True Family (Ted Hughes), Our Runaway Kite, Sea Fever, How I Taught My Grandmother to Read (Sudha Murty), Where the Mind is Without Fear (Tagore).",
             formulaOrFact = "Seen passage থেকে MCQ, Complete sentences এবং Answer in brief প্রশ্নগুলো কমন পাওয়া যায়।",
             examTip = "💡 পরীক্ষার গুরুত্ব: টেক্সটবুক গদ্য ও পদ্যের মূলভাব ও লেখকের নাম ঠোঁটস্থ রাখলে Seen আনসার করা অত্যন্ত সহজ হয়।"
         )

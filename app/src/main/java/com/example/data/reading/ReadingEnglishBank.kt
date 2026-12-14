@@ -95,7 +95,7 @@ internal object ReadingEnglishBank {
                     )
                 ),
                 chapterQuizBank = listOf(
-                    ReadingQuizItem("en2_q1", true, "Who wrote the poem 'Fable'?", listOf("William Cowper", "Ralph Waldo Emerson", "Ted Hughes", "John Masefield"), 1, "Ralph Waldo Emerson", "'Fable' কবিতাটির কবি রাল্ফ ওয়াল্ডো এমারসন।"),
+                    ReadingQuizItem("en2_q1", true, "Who wrote the poem 'Fable'?", listOf("Rabindranath Tagore", "Ralph Waldo Emerson", "Ted Hughes", "John Masefield"), 1, "Ralph Waldo Emerson", "'Fable' কবিতাটির কবি রাল্ফ ওয়াল্ডো এমারসন।"),
                     ReadingQuizItem("en2_q2", true, "What did the mountain call the squirrel?", listOf("Little Nut", "Little Prig", "Little Bun", "Small Forest"), 1, "Little Prig", "পাহাড় কাঠবিড়ালিকে 'Little Prig' বলেছিল।"),
                     ReadingQuizItem("en2_q3", true, "What can the squirrel do that the mountain cannot?", listOf("Carry forests", "Make a track", "Crack a nut", "Control weather"), 2, "Crack a nut", "কাঠবিড়ালি বাদাম ভাঙতে পারে, যা বিশাল পাহাড় পারে না।")
                 )
@@ -173,7 +173,7 @@ internal object ReadingEnglishBank {
                     )
                 ),
                 chapterQuizBank = listOf(
-                    ReadingQuizItem("en4_q1", true, "Who composed 'My Own True Family'?", listOf("John Masefield", "Ted Hughes", "William Cowper", "R. W. Emerson"), 1, "Ted Hughes", "টেড হিউজ এই পরিবেশ-সচেতনতামূলক কবিতাটি লিখেছেন।"),
+                    ReadingQuizItem("en4_q1", true, "Who composed 'My Own True Family'?", listOf("John Masefield", "Ted Hughes", "Rabindranath Tagore", "R. W. Emerson"), 1, "Ted Hughes", "টেড হিউজ এই পরিবেশ-সচেতনতামূলক কবিতাটি লিখেছেন।"),
                     ReadingQuizItem("en4_q2", true, "What was the poet looking for in the oakwood?", listOf("A squirrel", "A stag", "A snail", "A cat"), 1, "A stag", "কবি ওক বনে একটি পুরুষ হরিণ (stag) খুঁজছিলেন।"),
                     ReadingQuizItem("en4_q3", true, "How many oak trees did the poet swear to plant whenever one is felled?", listOf("One", "Two", "Three", "Five"), 1, "Two", "একটি ওক গাছ কাটা হলে দুটি চারা লাগানোর শপথ নিতে হয়েছিল।")
                 )
@@ -212,7 +212,7 @@ internal object ReadingEnglishBank {
                     )
                 ),
                 chapterQuizBank = listOf(
-                    ReadingQuizItem("en5_q1", true, "Who is the author of 'Our Runaway Kite'?", listOf("Nayantara Sehgal", "Lucy Maud Montgomery", "R. K. Narayan", "A. B. Paterson"), 1, "Lucy Maud Montgomery", "গল্পটি লুসি মড মন্টগোমেরির রচনা।"),
+                    ReadingQuizItem("en5_q1", true, "Who is the author of 'Our Runaway Kite'?", listOf("Nayantara Sehgal", "Lucy Maud Montgomery", "R. K. Narayan", "Sudha Murty"), 1, "Lucy Maud Montgomery", "গল্পটি লুসি মড মন্টগোমেরির রচনা।"),
                     ReadingQuizItem("en5_q2", true, "Where did Philippa, Claude, and their father live?", listOf("Malgudi", "Big Half Moon Island", "Allahabad", "England"), 1, "Big Half Moon Island", "তাঁরা বিগ হাফ মুন দ্বীপের লাইটহাউসে থাকতেন।"),
                     ReadingQuizItem("en5_q3", true, "Who were Aunt Esther's children?", listOf("Swami and Samuel", "Dick and Mimi", "Claude and Philippa", "Tom and Jerry"), 1, "Dick and Mimi", "পিসি এস্থারের দুই সন্তান ছিল ডিক ও মিমি।")
                 )
@@ -251,99 +251,93 @@ internal object ReadingEnglishBank {
                     )
                 ),
                 chapterQuizBank = listOf(
-                    ReadingQuizItem("en6_q1", true, "Who wrote the poem 'Sea Fever'?", listOf("John Masefield", "Ted Hughes", "William Cowper", "R. W. Emerson"), 0, "John Masefield", "'Sea Fever' জন মেসফিল্ডের বিখ্যাত কবিতা।"),
+                    ReadingQuizItem("en6_q1", true, "Who wrote the poem 'Sea Fever'?", listOf("John Masefield", "Ted Hughes", "Rabindranath Tagore", "R. W. Emerson"), 0, "John Masefield", "'Sea Fever' জন মেসফিল্ডের বিখ্যাত কবিতা।"),
                     ReadingQuizItem("en6_q2", true, "What does the poet need to steer the tall ship?", listOf("A compass", "A star", "A map", "A lighthouse"), 1, "A star", "জাহাজের দিক নির্ণয়ের জন্য কবি একটি তারা (a star) চেয়েছেন।"),
                     ReadingQuizItem("en6_q3", true, "What does 'the long trick's over' symbolize?", listOf("A card game", "The end of life's journey", "A short voyage", "A sea storm"), 1, "The end of life's journey", "দীর্ঘ নাবিক-প্রহরা বা জীবনের যাত্রা শেষ হওয়াকে বোঝায়।")
                 )
             ),
 
-            // Lesson 7: The Cat (UNMERGED!)
+            // Lesson 7: How I Taught My Grandmother to Read (Madhyamik 2028 Syllabus)
             ReadingChapterContent(
-                id = "en_07_the_cat",
+                id = "en_07_grandmother_read",
                 subject = WbbseSubject.ENGLISH,
                 chapterNumber = 7,
-                title = "Lesson 7: The Cat",
-                categoryTag = "Prose • Essay",
-                authorOrPoet = "Andrew Barton Paterson",
-                sourceInfo = "Humorous Character Study",
-                summaryBn = "বিড়াল শুধু অলস ও দুধ-প্রেমী পোষা প্রাণী নয় — তার রয়েছে তীক্ষ্ণ বুদ্ধি, মর্যাদাবোধ, পারিবারিক কূটনীতি এবং রাতের ছাদে রোমাঞ্চকর স্বাধীন জীবন।",
-                diagramType = ReadingDiagramType.LIT_RIVER_SEA_NATURE,
-                diagramCaptionBn = "বিড়ালের দ্বৈত চরিত্র: দিনের অলস ভঙ্গি বনাম রাতের সাহসী যোদ্ধা",
+                title = "Lesson 7: How I Taught My Grandmother to Read",
+                categoryTag = "Prose • 2028 Syllabus",
+                authorOrPoet = "Sudha Murty",
+                sourceInfo = "Source: 'How I Taught My Grandmother to Read and Other Stories'",
+                summaryBn = "৬২ বছর বয়সি নিরক্ষর ঠাকুমা কৃষ্টাক্কা (অব্বা)-র স্বাধীনভাবে কন্নড় ভাষায় ত্রিবেনীর উপন্যাস ‘কাশীযাত্রা’ পড়ার অদম্য ইচ্ছা এবং ১২ বছরের নাতনির কাছে বর্ণমালা শিখে গুরুদক্ষিণা ও শ্রদ্ধা নিবেদনের হৃদয়স্পর্শী কাহিনি।",
+                diagramType = ReadingDiagramType.LIT_VILLAGE_WRITER,
+                diagramCaptionBn = "নাতনি ও ঠাকুমা কৃষ্টাক্কার পড়া শেখার অদম্য সংকল্প ও সরস্বতী পূজার লক্ষ্য",
                 segments = listOf(
                     ReadingSegment(
                         id = "en7_1",
-                        text = "Most people think that the cat is an unintelligent animal, fond of ease and caring little for anything but mice and milk. But a cat has really more character than most human beings.",
-                        bengaliTranslation = "বেশিরভাগ মানুষ মনে করে বিড়াল একটি নির্বোধ প্রাণী, আরামপ্রিয় এবং ইঁদুর আর দুধ ছাড়া আর কিছুরই পরোয়া করে না। কিন্তু বাস্তবে বেশিরভাগ মানুষের চেয়ে বিড়ালের চরিত্র অনেক বেশি বৈচিত্র্যময়।",
-                        keyLineMeaning = "বিড়াল সম্পর্কে মানুষের প্রচলিত ভুল ধারণা ভাঙা।"
+                        text = "When I was a girl of about twelve, I used to stay in a village in north Karnataka with my grandparents. In those days, the weekly magazine Karmaveera used to come, and my grandmother Krishtakka waited eagerly for Triveni's serial novel 'Kashi Yatre'.",
+                        bengaliTranslation = "আমার বয়স যখন প্রায় বারো বছর, তখন আমি উত্তর কর্ণাটকের একটি গ্রামে দাদু-ঠাকুমার কাছে থাকতাম। তখন ‘কর্মবীরা’ নামে একটি সাপ্তাহিক পত্রিকা আসত, আর আমার ঠাকুমা কৃষ্টাক্কা অধীর আগ্রহে ত্রিবেনীর ধারাবাহিক উপন্যাস ‘কাশীযাত্রা’-র জন্য অপেক্ষা করতেন।",
+                        keyLineMeaning = "নিরক্ষর ঠাকুমার গল্প শোনার তীব্র আগ্রহ ও ‘কাশীযাত্রা’ উপন্যাসের প্রতি ভালোবাসা।"
                     ),
                     ReadingSegment(
                         id = "en7_2",
-                        text = "All day long the cat loafers about the house, takes things easy and allows himself to be pestered by the attentions of the people in the house. Watch him as the shades of evening fall — you can see the cat as he really is.",
-                        bengaliTranslation = "সারাদিন বিড়াল বাড়ির মধ্যে অলসভাবে ঘুরে বেড়ায়, আরাম করে এবং বাড়ির লোকজনের আদর-বিরক্তি সহ্য করে। সন্ধ্যার ছায়া নামলে তাকে লক্ষ্য করো — তখনই আসল বিড়ালকে দেখতে পাবে।",
-                        keyLineMeaning = "দিনের বেলা ও সন্ধ্যার পর বিড়ালের আচরণের দারুণ পরিবর্তন।"
+                        text = "Since Avva had never gone to school, I used to read every episode of Kashi Yatre aloud to her. Once, I went to a wedding in a neighbouring village for a week; when I returned, I saw my grandmother in tears because she had felt utterly helpless without me to read the magazine.",
+                        bengaliTranslation = "অব্বা কখনো স্কুলে যাননি বলে আমি তাঁকে ‘কাশীযাত্রা’-র প্রতিটি পর্ব জোরে পড়ে শোনাতাম। একবার এক সপ্তাহের জন্য পাশের গ্রামে বিয়েবাড়িতে গিয়ে ফিরে এসে দেখি ঠাকুমা কাঁদছেন, কারণ আমি না থাকায় তিনি এক অক্ষরও পড়তে পারেননি এবং নিজেকে সম্পূর্ণ অসহায় বোধ করেছিলেন।",
+                        keyLineMeaning = "নিরক্ষরতার অসহায়তা থেকেই ঠাকুমার মনে পড়তে শেখার দৃঢ় সংকল্প জাগে।"
                     ),
                     ReadingSegment(
                         id = "en7_3",
-                        text = "When the family sits down to tea, the cat puts in an appearance to get his share. If a guest gives him a kick instead of food, the cat rakes him gently with his claws.",
-                        bengaliTranslation = "পরিবার যখন চায়ের টেবিলে বসে, বিড়াল নিজের ভাগ নিতে হাজির হয়। কোনো অতিথি খাবারের বদলে তাকে ধাক্কা দিলে বিড়াল নখ দিয়ে আঁচড়ে কড়া জবাব দেয়।",
-                        keyLineMeaning = "বিড়ালের আত্মমর্যাদাবোধ ও চতুর বুদ্ধিমত্তা।"
+                        text = "Avva made a firm resolution: 'I will learn to read Kannada by Saraswati Puja day during Dassara.' I started teaching her the Kannada alphabet daily. She was a wonderful, determined student who did all her homework tirelessly despite her age.",
+                        bengaliTranslation = "অব্বা দৃঢ় সংকল্প করলেন: ‘দশেরার সরস্বতী পূজার দিনের মধ্যেই আমি কন্নড় পড়তে শিখব।’ আমি প্রতিদিন তাঁকে কন্নড় বর্ণমালা শেখাতে শুরু করলাম। বয়স সত্ত্বেও তিনি অসাধারণ অধ্যবসায়ের সাথে প্রতিদিন বাড়ির কাজ করতেন।",
+                        keyLineMeaning = "শিক্ষার কোনো বয়স নেই — অদম্য ইচ্ছাশক্তি ও পরিশ্রমের জয়।"
                     ),
                     ReadingSegment(
                         id = "en7_4",
-                        text = "At night, the cat drops smoothly to the backyard and becomes a grim fighter on the roof-tops, like King Arthur's knights. Yet cats stay attached to the house rather than moving away with the family.",
-                        bengaliTranslation = "রাতে বিড়াল নিঃশব্দে উঠোনে নেমে আসে এবং বাড়ির ছাদে রাজা আর্থারের নাইটদের মতো দুর্ধর্ষ যোদ্ধায় পরিণত হয়। তবুও বিড়াল মানুষের চেয়ে নিজের পুরোনো বাড়ি ও এলাকাকেই বেশি ভালোবাসে।",
-                        keyLineMeaning = "বিড়ালের স্বাধীনচেতা স্বভাব ও নিজস্ব এলাকার প্রতি টান।"
+                        text = "On Saraswati Puja day, I gifted her a copy of 'Kashi Yatre'. To my surprise, my sixty-two-year-old grandmother bent down and touched my feet, saying she was touching the feet of a teacher, not her granddaughter!",
+                        bengaliTranslation = "সরস্বতী পূজার দিন আমি তাঁকে ‘কাশীযাত্রা’ বইটি উপহার দিলাম। আমাকে অবাক করে দিয়ে ৬২ বছর বয়সি ঠাকুমা ঝুঁকে পড়ে আমার পা ছুঁয়ে প্রণাম করলেন এবং বললেন তিনি নাতনির নয়, তাঁর গুরুর পা স্পর্শ করছেন!",
+                        keyLineMeaning = "গুরু-শিষ্যার পবিত্র সম্পর্ক ও বয়স নির্বিশেষে শিক্ষকের প্রতি গভীর শ্রদ্ধা।"
                     )
                 ),
                 chapterQuizBank = listOf(
-                    ReadingQuizItem("en7_q1", true, "Who is the author of 'The Cat'?", listOf("R. K. Narayan", "Andrew Barton Paterson", "William Cowper", "Ted Hughes"), 1, "Andrew Barton Paterson", "'The Cat' গদ্যটি অস্ট্রেলীয় লেখক অ্যান্ড্রু বার্টন প্যাটারসনের লেখা।"),
-                    ReadingQuizItem("en7_q2", true, "When can we see the cat as he really is?", listOf("In the morning", "At noon", "As the shades of evening fall", "During tea time"), 2, "As the shades of evening fall", "সন্ধ্যার ছায়া নামলে বিড়ালের আসল রূপ প্রকাশ পায়।"),
-                    ReadingQuizItem("en7_q3", true, "Who are the fighting cats on the roof compared to?", listOf("Roman soldiers", "King Arthur's knights", "Wild tigers", "Sailors"), 1, "King Arthur's knights", "ছাদে লড়াই করা বিড়ালদের রাজা আর্থারের নাইটদের সঙ্গে তুলনা করা হয়েছে।")
+                    ReadingQuizItem("en7_q1", true, "Who is the author of 'How I Taught My Grandmother to Read'?", listOf("Nayantara Sehgal", "Sudha Murty", "Lucy Maud Montgomery", "R. K. Narayan"), 1, "Sudha Murty", "'How I Taught My Grandmother to Read' গল্পটি সুধা মূর্তির রচনা।"),
+                    ReadingQuizItem("en7_q2", true, "Which serial story in 'Karmaveera' was Krishtakka eager to read?", listOf("Malgudi Days", "Kashi Yatre", "Big Half Moon", "Gitanjali"), 1, "Kashi Yatre", "ত্রিবেনী রচিত ধারাবাহিক উপন্যাস 'Kashi Yatre' পড়ার জন্য ঠাকুমা অপেক্ষা করতেন।"),
+                    ReadingQuizItem("en7_q3", true, "By which festival day did the grandmother resolve to learn reading Kannada?", listOf("Diwali", "Saraswati Puja (Dassara)", "Holi", "Pongal"), 1, "Saraswati Puja (Dassara)", "দশেরার সরস্বতী পূজার দিনকে ঠাকুমা নিজের লক্ষ্য হিসেবে ঠিক করেছিলেন।")
                 )
             ),
 
-            // Lesson 8: The Snail (UNMERGED!)
+            // Lesson 8: Where the Mind is Without Fear (Madhyamik 2028 Syllabus)
             ReadingChapterContent(
-                id = "en_08_the_snail",
+                id = "en_08_where_the_mind_is_without_fear",
                 subject = WbbseSubject.ENGLISH,
                 chapterNumber = 8,
-                title = "Lesson 8: The Snail",
-                categoryTag = "Poem",
-                authorOrPoet = "William Cowper",
-                sourceInfo = "Nature & Self-Sufficiency Poem",
-                summaryBn = "ছোট্ট শামুকের আত্মনির্ভরশীল জীবন — নিজের খোলসই যার নিরাপদ বাড়ি, বিপদ এলেই ভেতরে লুকিয়ে পড়ে এবং একাই নিজের জগতে তৃপ্ত থাকে।",
-                diagramType = ReadingDiagramType.LIT_RIVER_SEA_NATURE,
-                diagramCaptionBn = "পাতা ও দেওয়ালের গায়ে লেগে থাকা আত্মনির্ভরশীল শামুক ('The Snail')",
+                title = "Lesson 8: Where the Mind is Without Fear",
+                categoryTag = "Poem • 2028 Syllabus",
+                authorOrPoet = "Rabindranath Tagore",
+                sourceInfo = "Source: 'Gitanjali' (Song No. 35)",
+                summaryBn = "কবিগুরু রবীন্দ্রনাথ ঠাকুরের ‘গীতাঞ্জলি’-র অমর প্রার্থনাগীতি — ভয়হীন চিত্ত, উদার জ্ঞান, ভেদাভেদহীন ঐক্য, যুক্তিবাদী মনন ও সত্যনিষ্ঠ স্বাধীনতার স্বর্গে ভারতবাসীর জাগরণের আহ্বান।",
+                diagramType = ReadingDiagramType.LIT_HEROIC_FREEDOM,
+                diagramCaptionBn = "ভয়হীন মন, মুক্ত জ্ঞান ও ‘Heaven of Freedom’-এ দেশের জাগরণের প্রার্থনা",
                 segments = listOf(
                     ReadingSegment(
                         id = "en8_1",
-                        text = "To grass, or leaf, or fruit, or wall, The snail sticks close, nor fears to fall, As if he grew there, house and all, Together.",
-                        bengaliTranslation = "ঘাস, পাতা, ফল কিংবা দেওয়ালে শামুক শক্ত হয়ে লেগে থাকে, পড়ে যাওয়ার কোনো ভয় পায় না, যেন সে তার বাড়িসুদ্ধু ওখানেই জন্মেছে একসাথে।",
-                        keyLineMeaning = "শামুকের অবিচল স্থিরতা ও নিজের খোলসের সাথে অবিচ্ছেদ্য বন্ধন।"
+                        text = "Where the mind is without fear and the head is held high; Where knowledge is free; Where the world has not been broken up into fragments by narrow domestic walls;",
+                        bengaliTranslation = "চিত্ত যেথা ভয়শূন্য, উচ্চ যেথা শির; জ্ঞান যেথা মুক্ত; যেখানে গৃহের প্রাচীর আপনার প্রাঙ্গণতলে দিবসশর্বরী বসুধারে রাখে নাই খণ্ড ক্ষুদ্র করি;",
+                        keyLineMeaning = "ভয়হীন মর্যাদাবোধ, সবার জন্য মুক্ত শিক্ষা এবং জাতি-ধর্ম-ভাষার সংকীর্ণ বিভেদমুক্ত সমাজ।"
                     ),
                     ReadingSegment(
                         id = "en8_2",
-                        text = "Within that house secure he hides When danger imminent betides Of storm, or other harm besides Of weather.",
-                        bengaliTranslation = "সেই ঘরের ভেতর নিরাপদে সে লুকিয়ে পড়ে, যখন ঝড় কিংবা আবহাওয়ার অন্য কোনো আসন্ন বিপদ ঘনিয়ে আসে।",
-                        keyLineMeaning = "বিপদের সময় শামুকের আত্মরক্ষার কৌশল।"
+                        text = "Where words come out from the depth of truth; Where tireless striving stretches its arms towards perfection; Where the clear stream of reason has not lost its way into the dreary desert sand of dead habit;",
+                        bengaliTranslation = "যেথা বাক্য হৃদয়ের উৎসমুখ হতে উচ্ছ্বসিয়া উঠে; যেথা নির্বারিত স্রোতে দেশে দেশে দিশে দিশে কর্মধারা ধায় অজস্র সহস্রবিধ চরিতার্থতায়; যেথা তুচ্ছ আচারের মরুবালুরাশিতে বিচারের স্রোতঃপথ ফেলি নাই গ্রাসি;",
+                        keyLineMeaning = "সত্যবাদিতা, নিরলস পরিশ্রম এবং অন্ধ কুসংস্কারের বদলে যুক্তিবাদী বিচারবুদ্ধির জয়।"
                     ),
                     ReadingSegment(
                         id = "en8_3",
-                        text = "Give but his horns the slightest touch, His self-collecting pow'r is such, He shrinks into his house with much Displeasure.",
-                        bengaliTranslation = "তার শুঁড়ে সামান্য স্পর্শ করলেই, তার আত্মসংবরণের ক্ষমতা এতটাই প্রবল যে, সে অত্যন্ত অসন্তুষ্টি নিয়ে নিজের খোলসের ভেতর গুটিয়ে যায়।",
-                        keyLineMeaning = "শামুকের সংবেদনশীলতা ও বিরক্তি।"
-                    ),
-                    ReadingSegment(
-                        id = "en8_4",
-                        text = "Where'er he dwells, he dwells alone, Except himself has chatells none, Well satisfied to be his own Whole treasure.",
-                        bengaliTranslation = "সে যেখানেই থাকুক, একাই থাকে, নিজেকে ছাড়া তার কোনো সম্পত্তি নেই, তবু সে নিজেই নিজের সমগ্র সম্পদ ভেবে পরম তৃপ্ত থাকে।",
-                        keyLineMeaning = "অল্পে তুষ্ট ও আত্মনির্ভরশীল জীবনের গভীর দর্শন।"
+                        text = "Where the mind is led forward by thee into ever-widening thought and action — Into that heaven of freedom, my Father, let my country awake.",
+                        bengaliTranslation = "নিজ হস্তে নির্দয় আঘাত করি, পিতঃ, ভারতের সেই স্বর্গে করো জাগরিত।",
+                        keyLineMeaning = "উদার চিন্তা ও কর্মের মধ্য দিয়ে প্রকৃত স্বাধীনতার স্বর্গে দেশকে জাগিয়ে তোলার ঈশ্বর-প্রার্থনা।"
                     )
                 ),
                 chapterQuizBank = listOf(
-                    ReadingQuizItem("en8_q1", true, "Who is the poet of 'The Snail'?", listOf("John Masefield", "William Cowper", "Ted Hughes", "Ralph Waldo Emerson"), 1, "William Cowper", "'The Snail' কবিতাটির কবি উইলিয়াম কাউপার।"),
-                    ReadingQuizItem("en8_q2", true, "What happens when the snail's horns receive the slightest touch?", listOf("It runs fast", "It shrinks into its house with displeasure", "It falls down", "It attacks"), 1, "It shrinks into its house with displeasure", "শুঁড়ে সামান্য স্পর্শ লাগলেই শামুক বিরক্তি নিয়ে খোলসের ভেতর গুটিয়ে যায়।"),
-                    ReadingQuizItem("en8_q3", true, "What does the snail consider its 'whole treasure'?", listOf("Leaves and fruits", "Its own self", "The garden wall", "Other snails"), 1, "Its own self", "শামুক নিজেকেই নিজের সমগ্র সম্পদ মনে করে তৃপ্ত থাকে।")
+                    ReadingQuizItem("en8_q1", true, "Who composed the poem 'Where the Mind is Without Fear'?", listOf("Rabindranath Tagore", "Sarojini Naidu", "Ted Hughes", "John Masefield"), 0, "Rabindranath Tagore", "'Where the Mind is Without Fear' রবীন্দ্রনাথ ঠাকুরের গীতাঞ্জলি-র অমর কবিতা।"),
+                    ReadingQuizItem("en8_q2", true, "What does the phrase 'narrow domestic walls' symbolize?", listOf("Brick walls of houses", "Divisions of caste, creed, religion and prejudice", "Tall mountain ranges", "School boundaries"), 1, "Divisions of caste, creed, religion and prejudice", "সংকীর্ণ জাতি-ধর্ম-ভাষার ভেদাভেদকে কবি 'narrow domestic walls' বলেছেন।"),
+                    ReadingQuizItem("en8_q3", true, "What has been compared to a 'dreary desert sand' in the poem?", listOf("Knowledge", "Reason", "Dead habit (blind superstition)", "Truth"), 2, "Dead habit (blind superstition)", "অন্ধ কুসংস্কার ও জীর্ণ প্রথাকে কবি 'dreary desert sand of dead habit' বলেছেন।")
                 )
             )
         )

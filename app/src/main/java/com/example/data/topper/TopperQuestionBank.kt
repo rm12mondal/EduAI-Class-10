@@ -28,11 +28,11 @@ object TopperQuestionBank {
 
     fun getPreviousYearTrendSummary(track: TopperSubjectTrack): String = when (track) {
         TopperSubjectTrack.BENGALI_LITERATURE ->
-            "বিগত ৫ বছরের WBBSE ট্রেন্ড: জ্ঞানচক্ষু, বহুরূপী ও পথের দাবী থেকে ৫ নম্বরের বিশ্লেষণধর্মী প্রশ্ন প্রতি বছর আসে; আফ্রিকা/অভিষেক/প্রলয়োল্লাস থেকে ৫ নম্বরের প্রশ্ন VVI।"
+            "বিগত WBBSE ও ২০২৮ ট্রেন্ড: জ্ঞানচক্ষু, বহুরূপী ও পথের দাবী থেকে ৫ নম্বর; আফ্রিকা/অভিষেক/প্রলয়োল্লাস/শিবাজী উৎসব [2028 সিলেবাস] থেকে ৫ নম্বর এবং মেবার পতন [2028]/সিরাজদ্দৌলা থেকে ৪ নম্বর নিশ্চিত।"
         TopperSubjectTrack.BENGALI_KONI ->
             "বিগত WBBSE ট্রেন্ড: ‘কোনি’ থেকে ক্ষিতীশ সিংহ, কোনি, লীলাবতী ও ‘ফাইট কোনি, ফাইট’ প্রসঙ্গ থেকে ৫×২=১০ নম্বর নিশ্চিত।"
         TopperSubjectTrack.ENGLISH_SEEN ->
-            "WBBSE PYQ Trend: Seen comprehension from Father's Help, Fable, Passing Away of Bapu, Our Runaway Kite, Sea Fever, The Cat & The Snail (20 Marks total)."
+            "WBBSE 2028 Trend: Seen comprehension from Father's Help, Fable, Passing Away of Bapu, My Own True Family, Our Runaway Kite, Sea Fever, How I Taught My Grandmother to Read & Where the Mind is Without Fear (20 Marks)."
         TopperSubjectTrack.MATHEMATICS ->
             "বিগত WBBSE ট্রেন্ড: উপপাদ্য ৩৪/৩৮/৪০/৪৯ (পিথাগোরাস) থেকে ৫ নম্বর নিশ্চিত; চক্রবৃদ্ধি সুদ, দ্বিঘাত সমীকরণ, গোলক-শঙ্কু-চোঙ এবং ত্রিকোণমিতিক উচ্চতা-দূরত্ব থেকে সর্বাধিক নম্বর ওঠে।"
         TopperSubjectTrack.PHYSICAL_SCIENCE ->

@@ -95,6 +95,30 @@ internal object BrahmastramExtraLanguageMathBank {
             correctIndex = 1
         ),
         BrahmastramSeedNote(
+            chapter = "কবিতা: শিবাজী উৎসব (রবীন্দ্রনাথ ঠাকুর) [2028 সিলেবাস]",
+            title = "ছত্রপতি শিবাজী, গুরু রামদাস ও বঙ্গ-মারাঠার ঐক্য-চেতনা",
+            marksWeight = 5,
+            noteBn = "২০২৮ মাধ্যমিকের নতুন সিলেবাসে সংযোজিত ‘শিবাজী উৎসব’ কবিতায় কবিগুরু রবীন্দ্রনাথ ঠাকুর মহারাষ্ট্রের বীর ছত্রপতি শিবাজীর ‘এক ধর্মরাজ্য’ গড়ার আদর্শ ও তাঁর গুরু রামদাসের ত্যাগের মন্ত্র (‘মারাঠির সাথে আজি হে বাঙালি, এক কণ্ঠে বলো জয়তু শিবাজী’) স্মরণ করেছেন। অতীতে বঙ্গ ও মারাঠার বিরোধ থাকলেও জাতীয় জাগরণের লগ্নে দুই প্রদেশের সাংস্কৃতিক ঐক্যের আহ্বানই এই কবিতার মূল সুর।",
+            boardTipBn = "‘কোন দূর শতাব্দের এক ক্ষুদ্র দিনে’ থেকে ‘মারাঠির সাথে আজি হে বাঙালি... জয়তু শিবাজী’—জাতীয় ঐক্য ও ঐতিহাসিক প্রেরণা ৩ ও ৫ নম্বরের জন্য অত্যন্ত গুরুত্বপূর্ণ।",
+            topperHintBn = "উত্তরে শিবাজীর ‘ধর্মরাজ্য’ আদর্শ, গুরু রামদাসের গৈরিক পতাকা ও বঙ্গ-মারাঠার মিলনমন্ত্র আলাদা পয়েন্টে লিখবে।",
+            keyFormulaOrFact = "কবি: রবীন্দ্রনাথ ঠাকুর [2028 সিলেবাস]\nমূল চরিত্র: ছত্রপতি শিবাজী ও গুরু রামদাস\nধ্বনি: ‘জয়তু শিবাজী’ (এক ধর্মরাজ্যের আদর্শ)\nনম্বর বণ্টন: ১, ৩ ও ৫ নম্বর",
+            examQuestion = "‘শিবাজী উৎসব’ [2028 সিলেবাস] কবিতায় শিবাজীর গুরু হিসেবে কার নাম উল্লিখিত হয়েছে?",
+            options = listOf("গুরু গোবিন্দ সিংহ", "গুরু রামদাস", "তানাজি মালুসারে", "বাজিরাও"),
+            correctIndex = 1
+        ),
+        BrahmastramSeedNote(
+            chapter = "নাটক: মেবার পতন (দ্বিজেন্দ্রলাল রায়) [2028 সিলেবাস]",
+            title = "রাণা অমরসিংহ, কল্যাণী-সত্যবতীর আদর্শ ও মেবারের আত্মত্যাগ (৪ নম্বর)",
+            marksWeight = 4,
+            noteBn = "২০২৮ সিলেবাসে নাট্যাংশ ‘মেবার পতন’ (দ্বিজেন্দ্রলাল রায়) থেকে strictly ৪ নম্বরের প্রশ্ন আসবে। রাণা প্রতাপের মৃত্যুর পর পুত্র অমরসিংহের আমলে মোগল আক্রমণে (মানসিংহ ও মহাবৎ খাঁ) মেবার সংকটাপন্ন হয়। রানী সত্যবতী ও প্রজা কল্যাণীর স্বদেশপ্রেম, গোবিন্দসিংহের বীরত্ব এবং অভ্যন্তরীণ বিচ্ছেদের মাঝেও মেবারের সম্মান রক্ষার করুণ নাটকীয় সংঘাতই এই নাটকের প্রাণ।",
+            boardTipBn = "মেবার পতন থেকে ৪ নম্বরের প্রশ্নে সত্যবতী বা গোবিন্দসিংহের চরিত্র এবং ‘স্বদেশ ও সাম্প্রদায়িক মৈত্রীর চেতনা’ উদ্ধৃতিসহ পয়েন্ট করে লিখবে।",
+            topperHintBn = "৪ নম্বরের উত্তরে নাট্যকার দ্বিজেন্দ্রলাল রায়ের নামসহ ৩–৪টি স্পষ্ট পয়েন্ট লিখবে (১২০–১৫০ শব্দ)।",
+            keyFormulaOrFact = "নাট্যকার: দ্বিজেন্দ্রলাল রায় [2028 সিলেবাস]\nচরিত্র: রাণা অমরসিংহ, সত্যবতী, কল্যাণী, গোবিন্দসিংহ, মহাবৎ খাঁ\nনম্বর বণ্টন: ৪ নম্বর (strictly 4 marks)",
+            examQuestion = "‘মেবার পতন’ [2028 সিলেবাস] নাটকের রচয়িতা কে এবং এর পূর্ণমান কত?",
+            options = listOf("শচীন্দ্রনাথ সেনগুপ্ত (৫ নম্বর)", "দ্বিজেন্দ্রলাল রায় (৪ নম্বর)", "গিরিশচন্দ্র ঘোষ (৮ নম্বর)", "মাইকেল মধুসূদন দত্ত (৩ নম্বর)"),
+            correctIndex = 1
+        ),
+        BrahmastramSeedNote(
             chapter = "প্রবন্ধ: বাংলা ভাষায় বিজ্ঞান (রাজশেখর বসু)",
             title = "বাংলায় বিজ্ঞান রচনার প্রধান সমস্যা ও দুই শ্রেণির পাঠকের বৈশিষ্ট্য",
             marksWeight = 5,
@@ -173,15 +197,15 @@ internal object BrahmastramExtraLanguageMathBank {
             correctIndex = 1
         ),
         BrahmastramSeedNote(
-            chapter = "Lesson 7: The Cat (Andrew Barton Paterson)",
-            title = "Cat’s Clever Tricks at Tea-Time & Its Skirmish on the Shed Roof",
+            chapter = "Lesson 7: How I Taught My Grandmother to Read (Sudha Murty)",
+            title = "Krishtakka’s Tearful Determination & Touching the Granddaughter’s Feet",
             marksWeight = 3,
-            noteBn = "পরিবার যখন চা খেতে বসে, বিড়াল চুপিসারে ঘরের মধ্যে উপস্থিত হয় এবং অতিথির পায়ের গোড়ালিতে গা ঘষে গড়গড় শব্দ (purr) করে মাছের টুকরো আদায় করে। কোনো অতিথি বিরক্ত হয়ে ‘Poor pussy!’ বলে শুধু মাথায় হাত বোলালে বিড়াল নখ দিয়ে হালকা আঁচড়ে দেয় যাতে অতিথি বাধ্য হয়ে খাবার দেয়! সন্ধ্যায় সে ছাদের কার্নিশে শত্রুদের বিরুদ্ধে যুদ্ধে নামে।",
-            boardTipBn = "‘He puts in an appearance to get his share’ এবং ‘rakes the guest in the leg’—এই দুটি ঘটনা Cause-Effect ও MCQ-তে বারবার আসে।",
-            topperHintBn = "উত্তরে লেখকের হাস্যরসাত্মক ভঙ্গি (humorous tone) ও বিড়ালের বুদ্ধিমত্তার দুটি উদাহরণ (tea-table ও backyard roof) উল্লেখ করো।",
-            keyFormulaOrFact = "Cat’s daytime role: Pretends to be harmless\nGuest trick: Rubs against legs & purrs for fish\nIf guest ignores: Gently scratches with claws\nNight battleground: Top of backyard sheds",
-            examQuestion = "In ‘The Cat’, what does the cat do if a guest simply pets him instead of giving him fish?",
-            options = listOf("He leaves the room angrily", "He quietly rakes the guest in the leg with his claws", "He jumps onto the table", "He starts barking"),
+            noteBn = "উত্তর কর্ণাটকের গ্রামে নাতনি বিয়েবাড়িতে গেলে ৬২ বছরের কৃষ্টাক্কা ‘কর্মবীর’ পত্রিকায় ‘কাশী যাত্রা’ পড়তে না পেরে নিজের নিরক্ষরতার কষ্টে কেঁদে ফেলেন। ত্রিবেণীর নায়িকা নিজের সঞ্চয় দিয়ে এক অনাথ মেয়ের বিয়ে দিয়ে কাশীযাত্রা ত্যাগ করেছিল—যা ঠাকুমাকে গভীরভাবে নাড়া দেয়। এরপর তিনি সরস্বতী পূজা (দশেরা)-র দিন সময়সীমা বেঁধে অক্লান্ত পরিশ্রমে কন্নড় পড়তে শেখেন ও নাতনিকে গুরু মেনে প্রণাম করেন।",
+            boardTipBn = "কেন ঠাকুমা নাতনির পা ছুঁয়ে প্রণাম করলেন—‘I am touching the feet of a teacher, not my granddaughter’ উদ্ধৃতিটি ২ নম্বরের প্রশ্নে অত্যন্ত কমন।",
+            topperHintBn = "উত্তরে ‘Kashi Yatre’, ‘Karmaveera’, এবং ‘education has no age bar’—এই ৩টি মূল ভাব স্পষ্টভাবে লিখবে।",
+            keyFormulaOrFact = "Magazine: Karmaveera (weekly)\nNovel & Author: Kashi Yatre by Triveni\nAge & Deadline: 62 years; Dassara / Saraswati Puja\nKey Quote: ‘I am touching the feet of a teacher’",
+            examQuestion = "In ‘How I Taught My Grandmother to Read’, what was the name of the weekly magazine that published ‘Kashi Yatre’?",
+            options = listOf("Sudha", "Karmaveera", "Triveni", "Kashi"),
             correctIndex = 1
         ),
         BrahmastramSeedNote(

@@ -54,7 +54,9 @@ object HundredSetRepository {
         "১৫. সমাস",
         "১৬. বাক্য ও বাচ্য পরিবর্তন",
         "১৭. বঙ্গানুবাদ ও সংলাপ",
-        "১৮. প্রবন্ধ রচনা (১০০/১০০ ফরম্যাট)"
+        "১৮. প্রবন্ধ রচনা (১০০/১০০ ফরম্যাট)",
+        "১৯. কবিতা: শিবাজী উৎসব [2028 সিলেবাস]",
+        "২০. নাটক: মেবার পতন (৪ নম্বর) [2028 সিলেবাস]"
     )
 
     private val englishChapters = listOf(
@@ -64,8 +66,8 @@ object HundredSetRepository {
         "4. My Own True Family",
         "5. Our Runaway Kite",
         "6. Sea Fever",
-        "7. The Cat",
-        "8. The Snail",
+        "7. How I Taught My Grandmother to Read (Sudha Murty)",
+        "8. Where the Mind is Without Fear (Rabindranath Tagore)",
         "9. Seen Comprehension (Prose & Poetry)",
         "10. Unseen Comprehension (Passage & Vocabulary)",
         "11. Complete English Grammar (Tense, Voice, Narration, Phrasal Verbs, Joining)",
@@ -233,6 +235,12 @@ object HundredSetRepository {
                     HundredQBankItem(10, "‘$title’ থেকে একটি ১০ নম্বরের পূর্ণাঙ্গ প্রবন্ধ রচনা করো (৪০০ শব্দ)।", "ভূমিকা + ৫-৬টি উপশিরোনামসহ অনুচ্ছেদ + উদ্ধৃতি + উপসংহার লিখলে ৯-১০ নিশ্চিত।"),
                     HundredQBankItem(5, "‘$title’ ও নির্মিতি অংশ থেকে একটি ৫ নম্বরের প্রতিবেদন বা কাল্পনিক সংলাপ রচনা করো।", "শিরোনাম, স্থান, তারিখ ও প্রাসঙ্গিক যুক্তিপূর্ণ বিন্যাস।"),
                     HundredQBankItem(3, "নির্মিতি অংশের প্রাসঙ্গিক উদ্ধৃতি ও বানান শুদ্ধি নিয়ম লেখো।", "কমবেশি ৬০ শব্দে প্রাসঙ্গিক দৃষ্টান্ত।")
+                )
+            } else if (title.contains("মেবার পতন")) {
+                listOf(
+                    HundredQBankItem(4, "‘$title’ নাট্যাংশ অবলম্বনে রাণা অমরসিংহ বা সত্যবতীর চরিত্র ও স্বদেশপ্রেম বিশ্লেষণ করো। (strictly ৪ নম্বর)", "দ্বিজেন্দ্রলাল রায়ের ‘মেবার পতন’ নাট্যাংশের উৎস, চরিত্রের মূল বৈশিষ্ট্য (রাজপুত শৌর্য, আত্মত্যাগ ও ঐক্যের বার্তা) ১২৫ শব্দে গুছিয়ে লিখলে ৪-এ ৪ নিশ্চিত।"),
+                    HundredQBankItem(2, "‘$title’ থেকে ২ নম্বরের প্রাসঙ্গিক সংলাপ ও বক্তার মনোভাব ব্যাখ্যা করো।", "বক্তা, শ্রোতা ও ঐতিহাসিক প্রেক্ষাপট ২-৩ বাক্যে লেখো।"),
+                    HundredQBankItem(1, "‘$title’ নাট্যাংশের নাট্যকার ও ঐতিহাসিক পটভূমি সম্পর্কিত ১ নম্বরের প্রশ্ন।", "নাট্যকার: দ্বিজেন্দ্রলাল রায়; পটভূমি: প্রতাপ সিংহ পরবর্তী মেবার।")
                 )
             } else {
                 listOf(

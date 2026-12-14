@@ -433,7 +433,7 @@ private fun RajSevenTextbooksGrid(
                                 color = Color.White
                             )
                             Text(
-                                text = "৭টি বিষয় (প্রবন্ধ, সিরাজদ্দৌলা, কোনি, ব্যাকরণ, গ্রামার সহ) • গভীর ব্যাখ্যা, চ্যাট, অডিও ও ডায়াগ্রাম • অফলাইন Vault",
+                                text = "৭টি বিষয় (শিবাজী উৎসব ও মেবার পতন [2028], প্রবন্ধ, সিরাজ, কোনি, ব্যাকরণ সহ) • গভীর ব্যাখ্যা, চ্যাট, অডিও ও ডায়াগ্রাম • অফলাইন Vault",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = Color(0xFFFDE68A),
                                 maxLines = 2,

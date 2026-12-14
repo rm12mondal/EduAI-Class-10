@@ -146,6 +146,28 @@ object IqStudioBoardBank {
             keyTerms = listOf("শচীন্দ্রনাথ", "মীরজাফর", "ঘসেটি", "পলাশী", "স্বাধীনতা")
         ),
         IqBoardQuestion(
+            id = "iq_bn_laq_mewar_4m",
+            number = 0,
+            format = IqBoardQuestionFormat.LAQ,
+            subject = WbbseSubject.BENGALI,
+            chapter = "২০. নাটক: মেবার পতন (৪ নম্বর) [2028 সিলেবাস]",
+            marks = 4,
+            prompt = "দ্বিজেন্দ্রলাল রায়ের ‘মেবার পতন’ [2028 সিলেবাস] নাট্যাংশ অবলম্বনে রাণা অমরসিংহ বা সত্যবতীর চরিত্র ও স্বদেশপ্রেমের আদর্শ আলোচনা করো। (strictly ৪ নম্বর)",
+            modelAnswer = "উৎস: দ্বিজেন্দ্রলাল রায়ের ‘মেবার পতন’ ঐতিহাসিক নাটক। মোগল শক্তির বিরুদ্ধে মেবারের স্বাধীনতা রক্ষায় রাণা অমরসিংহের অন্তর্দ্বন্দ্ব এবং সত্যবতী-কল্যাণীর নির্ভীক দেশপ্রেম ও বিশ্বভ্রাতৃত্বের আদর্শ নাট্যাংশে উজ্জ্বল হয়ে উঠেছে। (১২৫ শব্দে ৪ নম্বর)।",
+            keyTerms = listOf("দ্বিজেন্দ্রলাল", "অমরসিংহ", "সত্যবতী", "স্বাধীনতা")
+        ),
+        IqBoardQuestion(
+            id = "iq_bn_saq_shibaji_3m",
+            number = 0,
+            format = IqBoardQuestionFormat.SAQ,
+            subject = WbbseSubject.BENGALI,
+            chapter = "১৯. কবিতা: শিবাজী উৎসব [2028 সিলেবাস]",
+            marks = 3,
+            prompt = "‘শিবাজী উৎসব’ [2028 সিলেবাস] কবিতায় রবীন্দ্রনাথ ঠাকুর কীভাবে গুরু রামদাসের আদর্শ ও বঙ্গ-মারাঠার ঐক্য তুলে ধরেছেন? (৩ নম্বর)",
+            modelAnswer = "উৎস: রবীন্দ্রনাথ ঠাকুরের ‘শিবাজী উৎসব’। গৈরিক-বসন-পরা গুরু রামদাসের কাছ থেকে শিবাজী ধর্মরাজ্যের দীক্ষা নিয়েছিলেন; কবি বর্গি-স্মৃতি ভুলে বঙ্গ ও মারাঠার অভিন্ন ভারতীয় ঐক্যের আহ্বান জানিয়েছেন।",
+            keyTerms = listOf("রবীন্দ্রনাথ", "রামদাস", "বঙ্গ", "মারাঠা")
+        ),
+        IqBoardQuestion(
             id = "iq_bn_laq_bonganubad_4m",
             number = 0,
             format = IqBoardQuestionFormat.LAQ,
@@ -243,6 +265,35 @@ object IqStudioBoardBank {
             prompt = "Seen SAQ (2 Marks): Why did people who walked with Bapu's funeral procession feel that walking was 'the last time'?",
             modelAnswer = "Walking was the only way open to the average Indian; it was agonizing yet sacred as they would never walk with Bapu again.",
             keyTerms = listOf("average Indian", "walk", "agonizing")
+        ),
+        IqBoardQuestion(
+            id = "iq_en_seen_mcq_2028",
+            number = 0,
+            format = IqBoardQuestionFormat.MCQ,
+            subject = WbbseSubject.ENGLISH,
+            chapter = "7. How I Taught My Grandmother to Read (Sudha Murty)",
+            marks = 1,
+            prompt = "Seen MCQ ('How I Taught My Grandmother to Read'): Which Kannada serial novel did Krishtakka wait eagerly for every week in Karmaveera?",
+            options = listOf(
+                "Kashi Yatre by Triveni",
+                "Malgudi Days by R. K. Narayan",
+                "Gitanjali by Tagore",
+                "Big Half Moon"
+            ),
+            correctOptionIndex = 0,
+            modelAnswer = "Kashi Yatre by Triveni.",
+            keyTerms = listOf("Kashi Yatre", "Triveni")
+        ),
+        IqBoardQuestion(
+            id = "iq_en_seen_saq_2028",
+            number = 0,
+            format = IqBoardQuestionFormat.SAQ,
+            subject = WbbseSubject.ENGLISH,
+            chapter = "8. Where the Mind is Without Fear (Rabindranath Tagore)",
+            marks = 2,
+            prompt = "Seen SAQ (2 Marks — 'Where the Mind is Without Fear'): What does Rabindranath Tagore pray for in the closing line 'Into that heaven of freedom, my Father, let my country awake'?",
+            modelAnswer = "Tagore prays to God ('my Father') to awaken his countrymen into a truly free nation guided by fearless dignity, free knowledge, truthfulness, tireless striving, and rational thought beyond narrow prejudices.",
+            keyTerms = listOf("freedom", "fearless", "reason", "knowledge")
         ),
         IqBoardQuestion(
             id = "iq_en_unseen_mcq_1",

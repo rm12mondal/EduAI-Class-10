@@ -174,8 +174,8 @@ private fun EnglishSeenIndexTab() {
             Triple("Lesson 4: My Own True Family", "Ted Hughes (Poem)", "Oakwood dream, old woman with knobby stick, planting two trees for one felled।"),
             Triple("Lesson 5: Our Runaway Kite", "Lucy Maud Montgomery (Prose)", "Big Half Moon island, Claude & Philippa, red paper kite patched with Uncle's letter।"),
             Triple("Lesson 6: Sea Fever", "John Masefield (Poem)", "Longing for lonely sea, tall ship, star to steer her by, vagrant gypsy life।"),
-            Triple("Lesson 7: The Cat", "Andrew Barton Paterson (Prose)", "True nature of cat vs daytime laziness, backyard warrior at night, family attachment।"),
-            Triple("Lesson 8: The Snail", "William Cowper (Poem)", "Self-contained life inside shell, shrinks at slightest touch, satisfied with own treasure।")
+            Triple("Lesson 7: How I Taught My Grandmother to Read", "Sudha Murty (Prose)", "Avva (Krishtakka), Kashi Yatre in Karmaveera, learning Kannada alphabet at 62, touching granddaughter's feet in respect।"),
+            Triple("Lesson 8: Where the Mind is Without Fear", "Rabindranath Tagore (Poem • Gitanjali #35)", "Freedom from fear, narrow domestic walls, clear stream of reason, heaven of freedom prayer।")
         )
     }
     LazyColumn(

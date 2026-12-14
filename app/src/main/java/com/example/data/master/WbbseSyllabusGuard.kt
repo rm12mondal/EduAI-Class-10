@@ -76,9 +76,9 @@ object WbbseSyllabusGuard {
     // Guard against false positives if the query explicitly anchors to WBBSE Class 10 topics
     private val wbbseAnchorHints = listOf(
         "wbbse", "madhyamik", "মাধ্যমিক", "ক্লাস ১০", "class 10", "দশম শ্রেণি",
-        "জ্ঞানচক্ষু", "অসুখী একজন", "আফ্রিকা", "বহুরূপী", "অভিষেক", "সিরাজদ্দৌলা", "পথের দাবী", "কোনি",
+        "জ্ঞানচক্ষু", "অসুখী একজন", "আফ্রিকা", "শিবাজী উৎসব", "মেবার পতন", "বহুরূপী", "অভিষেক", "সিরাজদ্দৌলা", "পথের দাবী", "কোনি",
         "অস্ত্রের বিরুদ্ধে গান", "প্রলয়োল্লাস", "সিন্ধুতীরে", "অদল বদল", "নদীর বিদ্রোহ",
-        "father's help", "runaway kite", "sea fever", "passing away of bapu",
+        "father's help", "runaway kite", "sea fever", "passing away of bapu", "grandmother to read", "where the mind is without fear",
         "বয়েল", "চার্লস", "ওহম", "স্নেল", "পর্যায় সারণি", "তড়িৎ বিশ্লেষণ",
         "মাইটোসিস", "মিয়োসিস", "অ্যানাফেজ", "অক্সিন", "প্রতিবর্ত", "মেন্ডেল", "নাইট্রোজেন চক্র",
         "শ্রীধর আচার্য", "পিথাগোরাস", "ত্রিকোণমিতি", "পরিমিতি", "বৃত্তস্থ",
@@ -150,12 +150,12 @@ object WbbseSyllabusGuard {
         ChapterMatcher(WbbseSubject.GEOGRAPHY, "উপগ্রহ চিত্র ও ভূবৈচিত্র্যসূচক মানচিত্র", listOf("উপগ্রহ চিত্র", "দূর সংবেদন", "টপোশিট", "ভূবৈচিত্র্যসূচক", "fcc", "remote sensing")),
 
         // Bengali
-        ChapterMatcher(WbbseSubject.BENGALI, "সাহিত্য সঞ্চয়ন (গল্প/কবিতা/নাটক)", listOf("জ্ঞানচক্ষু", "তপন", "অসুখী একজন", "বেঁধে বেঁধে", "আফ্রিকা", "কালি কলম", "বহুরূপী", "হরিদা", "অভিষেক", "মেঘনাদ", "সিরাজদ্দৌলা", "প্রলয়োল্লাস", "পথের দাবী", "সব্যসাচী", "সিন্ধুতীরে", "অদল বদল", "অস্ত্রের বিরুদ্ধে গান", "নদীর বিদ্রোহ", "বাংলা ভাষায় বিজ্ঞান")),
+        ChapterMatcher(WbbseSubject.BENGALI, "সাহিত্য সঞ্চয়ন (গল্প/কবিতা/নাটক)", listOf("জ্ঞানচক্ষু", "তপন", "অসুখী একজন", "বেঁধে বেঁধে", "আফ্রিকা", "শিবাজী উৎসব", "মেবার পতন", "অমরসিংহ", "সত্যবতী", "কালি কলম", "বহুরূপী", "হরিদা", "অভিষেক", "মেঘনাদ", "সিরাজদ্দৌলা", "প্রলয়োল্লাস", "পথের দাবী", "সব্যসাচী", "সিন্ধুতীরে", "অদল বদল", "অস্ত্রের বিরুদ্ধে গান", "নদীর বিদ্রোহ", "বাংলা ভাষায় বিজ্ঞান")),
         ChapterMatcher(WbbseSubject.BENGALI, "সহায়ক পাঠ — কোনি", listOf("কোনি", "ক্ষিতীশ", "ক্ষিদ্দা", "কমলদিঘি", "ফাইট কোনি")),
         ChapterMatcher(WbbseSubject.BENGALI, "বাংলা ব্যাকরণ ও নির্মিতি", listOf("কারক", "বিভক্তি", "সমাস", "ব্যাসবাক্য", "বাক্য পরিবর্তন", "বাচ্য", "প্রবন্ধ", "প্রতিবেদন", "সংলাপ", "বঙ্গানুবাদ")),
 
         // English
-        ChapterMatcher(WbbseSubject.ENGLISH, "Bliss — Prose & Poetry", listOf("father's help", "swami", "samuel", "fable", "mountain and the squirrel", "passing away of bapu", "my own true family", "runaway kite", "sea fever", "the cat", "the snail")),
+        ChapterMatcher(WbbseSubject.ENGLISH, "Bliss — Prose & Poetry", listOf("father's help", "swami", "samuel", "fable", "mountain and the squirrel", "passing away of bapu", "my own true family", "runaway kite", "sea fever", "grandmother to read", "krishtakka", "kashi yatre", "karmaveera", "where the mind is without fear", "heaven of freedom")),
         ChapterMatcher(WbbseSubject.ENGLISH, "Grammar & Writing Skills", listOf("tense", "voice change", "narration", "phrasal verb", "joining", "splitting", "notice writing", "process writing", "biography", "story writing", "editorial letter", "paragraph"))
     )
 

@@ -138,12 +138,14 @@ class OnlineExamStudioController(
 
     private fun getChaptersForCategory(category: WbbseExamCategory): List<String> = when (category) {
         WbbseExamCategory.BENGALI_LITERATURE ->
-            HundredSetRepository.getChapterTitlesForSubject(WbbseSubject.BENGALI).take(12)
+            HundredSetRepository.getChapterTitlesForSubject(WbbseSubject.BENGALI)
+                .filterIndexed { idx, _ -> idx < 12 || idx == 18 }
         WbbseExamCategory.BENGALI_PRABANDHA -> listOf(
             "১. হারিয়ে যাওয়া কালি কলম (শ্রীপান্থ)",
             "২. বাংলা ভাষায় বিজ্ঞান (রাজশেখর বসু)"
         )
         WbbseExamCategory.BENGALI_SIRAJ -> listOf(
+            "নাটক: মেবার পতন (দ্বিজেন্দ্রলাল রায় — ৪ নম্বর) [2028 সিলেবাস]",
             "সিরাজদ্দৌলা (শচীন্দ্রনাথ সেনগুপ্ত — ৪ নম্বর)"
         )
         WbbseExamCategory.BENGALI_KONI -> listOf(

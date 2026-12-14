@@ -502,6 +502,26 @@ object BengaliEnglishSyllabusSeed {
             "ইংরেজি প্রবাদের আক্ষরিক অনুবাদ না করে প্রচলিত বাংলা প্রবাদ লেখো। যেমন: ‘A friend in need is a friend indeed’ → ‘অসময়ের বন্ধুই প্রকৃত বন্ধু’; ‘Time and tide wait for none’ → ‘সময় ও স্রোত কারও জন্য অপেক্ষা করে না’।",
             "নিয়ম: Tense ও অর্থ অক্ষুণ্ণ রেখে স্বাভাবিক বাংলা বাক্যগঠন (কর্তা + কর্ম + ক্রিয়া)",
             "কোনো ইংরেজি শব্দের অর্থ অজানা থাকলে পুরো বাক্যের প্রসঙ্গ বুঝে কাছাকাছি বাংলা শব্দ লেখো।"
+        ),
+
+        // 25. কবিতা: শিবাজী উৎসব [2028 সিলেবাস]
+        bn(
+            25, "২৫. কবিতা: শিবাজী উৎসব (রবীন্দ্রনাথ ঠাকুর) [2028 সিলেবাস]",
+            "গুরু রামদাসের দীক্ষা ও বঙ্গ-মারাঠা ঐক্যের আহ্বান", VVI,
+            "শিবাজী উৎসব, রবীন্দ্রনাথ ঠাকুর, গুরু রামদাস, বর্গি, মারাঠা, জয়তু শিবাজী, 2028",
+            "রবীন্দ্রনাথ ঠাকুরের ‘শিবাজী উৎসব’ [2028 সিলেবাস] কবিতায় মারাঠা বীর ছত্রপতি শিবাজীর গৈরিক-বসন-পরা গুরু রামদাসের আদর্শ এবং পরাধীন ভারতে বঙ্গ ও মারাঠার ঐতিহাসিক ও সাংস্কৃতিক ঐক্যের আহ্বান ধ্বনিত হয়েছে। অতীতের বর্গি আক্রমণের তিক্ত স্মৃতি ভুলে কবি সমগ্র ভারতবর্ষের মহামিলনের ডাক দিয়েছেন।",
+            "কবি: রবীন্দ্রনাথ ঠাকুর | গুরু: রামদাস | ধ্বনি: ‘জয়তু শিবাজী’ | পূর্ণমান: ১, ৩ ও ৫ নম্বর",
+            "বর্গি প্রসঙ্গ ভুলে বঙ্গ-মারাঠা ঐক্য ও ‘এক ধর্মরাজ্য’ প্রতিষ্ঠার আদর্শ ৫ নম্বরের VVI।"
+        ),
+
+        // 26. নাটক: মেবার পতন [2028 সিলেবাস]
+        bn(
+            26, "২৬. নাটক: মেবার পতন (দ্বিজেন্দ্রলাল রায়) [2028 সিলেবাস]",
+            "রাণা অমরসিংহ, সত্যবতী-কল্যাণী ও ৪ নম্বরের চরিত্র-বিশ্লেষণ", VVI,
+            "মেবার পতন, দ্বিজেন্দ্রলাল রায়, রাণা অমরসিংহ, সত্যবতী, কল্যাণী, গোবিন্দসিংহ, মানসিংহ, 2028",
+            "দ্বিজেন্দ্রলাল রায়ের ‘মেবার পতন’ [2028 সিলেবাস] ঐতিহাসিক নাটকে মহারাণা প্রতাপ-পরবর্তী মেবারের সংকটকাল, রাণা অমরসিংহের মানসিক দ্বন্দ্ব এবং সত্যবতী, কল্যাণী ও গোবিন্দসিংহের স্বদেশপ্রেম ও অহিংস ঐক্যের বার্তা চিত্রিত হয়েছে। মোগল সেনাপতি মানসিংহ ও মহাবৎ খাঁর আক্রমণের সামনেও মেবারের আত্মমর্যাদা অক্ষুণ্ণ থাকে।",
+            "নাট্যকার: দ্বিজেন্দ্রলাল রায় | প্রধান চরিত্র: অমরসিংহ, সত্যবতী, কল্যাণী, গোবিন্দসিংহ | পূর্ণমান: strictly ৪ নম্বর",
+            "নাট্যাংশ থেকে মাধ্যমিকে ঠিক ৪ নম্বরের প্রশ্ন আসে (১২৫ শব্দে চরিত্র বা তাৎপর্য লেখো)।"
         )
     )
 
@@ -614,40 +634,40 @@ object BengaliEnglishSyllabusSeed {
             "Useful for MCQ vocabulary and stanza-wise short questions."
         ),
 
-        // Lesson 7
+        // Lesson 7 [2028 Syllabus]
         en(
-            7, "Lesson 7: The Cat (Andrew Barton Paterson)",
-            "The Cat's Dual Personality — Home Pet vs Night Athlete", MEDIUM,
-            "the cat, a b paterson, milk, mousehole, backyard, gallant leaper, family, prose",
-            "A. B. Paterson humorously reveals that a cat is not an unintelligent creature fond only of ease. During the day it purrs, watches a mousehole, and politely rakes a guest's leg for titbits; at nightfall it transforms into a grim fighter and athletic rover in the backyard, loving its own home territory more than any human master.",
-            "Author: Andrew Barton Paterson | Theme: The cat's hidden intelligence, dignity, and attachment to its home",
-            "Focus on how the cat behaves with a guest at the tea table and why a cat hates moving to a new house."
+            7, "Lesson 7: How I Taught My Grandmother to Read (Sudha Murty)",
+            "Krishtakka's Resolution, Kashi Yatre & Touching Her Teacher's Feet", VVI,
+            "how i taught my grandmother to read, sudha murty, krishtakka, avva, karmaveera, kashi yatre, triveni, saraswati puja",
+            "Sudha Murty recalls staying in a north Karnataka village at age twelve, reading Triveni's serial 'Kashi Yatre' in 'Karmaveera' to her sixty-two-year-old illiterate grandmother Krishtakka (Avva). When the narrator was away for a week at a wedding, Avva wept in helplessness and resolved to learn Kannada by Saraswati Puja day during Dassara. Succeeding through sheer determination, Avva touched her young granddaughter's feet in respect to a teacher.",
+            "Author: Sudha Murty | Magazine: Karmaveera | Novel: Kashi Yatre (Triveni) | Deadline: Saraswati Puja",
+            "Focus on why Avva cried during the wedding week and why she touched her granddaughter's feet."
         ),
         en(
-            7, "Lesson 7: The Cat (Andrew Barton Paterson)",
-            "Why the Cat Prefers Staying in the Old House", LOW,
-            "cat old house, tenants, backyard, a b paterson",
-            "Unlike humans who move eagerly to new houses, a cat knows every nook, roof, and rival in its neighbourhood. Therefore, when a family shifts, the cat often chooses to stay back and give the new tenants the privilege of feeding it.",
-            "Key line: 'A cat has really more character than most human beings.'",
-            "Read the tea-table episode carefully for True/False statements."
+            7, "Lesson 7: How I Taught My Grandmother to Read (Sudha Murty)",
+            "Theme: Literacy Knows No Age & Respect for Teachers", MEDIUM,
+            "avva literacy, dassara, kannada alphabet, teacher respect, sudha murty",
+            "Krishtakka proves that age is no barrier to learning when supported by strong determination and hard work. Her act of touching the twelve-year-old narrator's feet affirms the timeless Indian tradition of respecting one's guru.",
+            "Key Quote: 'I am touching the feet of a teacher, not my granddaughter.'",
+            "Key 2-mark question: What did the narrator gift Avva on Saraswati Puja day?"
         ),
 
-        // Lesson 8
+        // Lesson 8 [2028 Syllabus]
         en(
-            8, "Lesson 8: The Snail (William Cowper)",
-            "Self-Contained Life & Security Inside the Shell", MEDIUM,
-            "the snail, william cowper, shell, grass, leaf, horns, self-collecting power, hermit",
-            "William Cowper depicts the snail sticking closely to grass, leaf, fruit, or wall without fear of falling. Inside its shell—its only house and treasure—it hides securely when storms or danger approach. With the slightest touch on its horns, it shrinks instantly with displeased self-collecting power.",
-            "Poet: William Cowper | Theme: Contentment, self-sufficiency, and safety in one's own little world",
-            "Important 2-mark question: How does the snail react when its horns are touched, and why is it well-satisfied?"
+            8, "Lesson 8: Where the Mind is Without Fear (Rabindranath Tagore)",
+            "Vision of an Awakened, Fearless & Rational Nation ('Heaven of Freedom')", VVI,
+            "where the mind is without fear, rabindranath tagore, gitanjali, narrow domestic walls, clear stream of reason, dead habit, heaven of freedom",
+            "In Rabindranath Tagore's iconic prayer from 'Gitanjali' (Song 35), the poet prays to God ('my Father') for an India where people live fearlessly with dignity, knowledge is accessible to all, society is free from 'narrow domestic walls' (caste, creed, language divisions), truth guides speech, and the 'clear stream of reason' overcomes the 'dreary desert sand of dead habit'.",
+            "Poet: Rabindranath Tagore | Source: Gitanjali (Song 35) | Metaphors: Narrow domestic walls, Dead habit",
+            "Memorize meanings of 'narrow domestic walls', 'dreary desert sand of dead habit', and 'heaven of freedom'."
         ),
         en(
-            8, "Lesson 8: The Snail (William Cowper)",
-            "Simile & Poetic Traits of the Snail", LOW,
-            "snail hermit, chattels, self-collecting, william cowper",
-            "Wherever the snail dwells, it dwells alone except itself—having no possessions ('chattels') other than its shell. It teaches quiet contentment and independence.",
-            "Vocabulary: chattels = personal belongings | imminent = about to happen | hermit = solitary dweller",
-            "Revise rhyming words and word meanings for Seen Poetry questions."
+            8, "Lesson 8: Where the Mind is Without Fear (Rabindranath Tagore)",
+            "Poetic Contrasts: Reason vs Dead Habit & Broad Thought", LOW,
+            "stream of reason, tireless striving, perfection, rabindranath tagore",
+            "Tagore contrasts dynamic progress ('tireless striving stretches its arms towards perfection', 'ever-widening thought and action') against stagnation ('dead habit'). Only spiritual and intellectual freedom leads to true nationhood.",
+            "Prayer addressee: 'my Father' (God) | Closing wish: 'let my country awake'",
+            "Very important for Seen Poetry MCQ and 2-mark interpretative questions."
         ),
 
         // Grammar 9-13

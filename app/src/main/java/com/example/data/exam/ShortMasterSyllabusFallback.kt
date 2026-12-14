@@ -44,7 +44,9 @@ object ShortMasterSyllabusFallback {
             "১৭. বাংলা ব্যাকরণ: কারক ও অকারক সম্পর্ক",
             "১৮. বাংলা ব্যাকরণ: সমাস",
             "১৯. বাংলা ব্যাকরণ: বাক্য ও বাক্য পরিবর্তন",
-            "২০. বাংলা ব্যাকরণ: বাচ্য ও বাচ্য পরিবর্তন"
+            "২০. বাংলা ব্যাকরণ: বাচ্য ও বাচ্য পরিবর্তন",
+            "২১. কবিতা: শিবাজী উৎসব (রবীন্দ্রনাথ ঠাকুর) [2028 সিলেবাস]",
+            "২২. নাটক: মেবার পতন (দ্বিজেন্দ্রলাল রায়) [2028 সিলেবাস]"
         )
 
         WbbseSubject.ENGLISH -> listOf(
@@ -54,8 +56,8 @@ object ShortMasterSyllabusFallback {
             "Lesson 4: My Own True Family (Ted Hughes)",
             "Lesson 5: Our Runaway Kite (Lucy Maud Montgomery)",
             "Lesson 6: Sea Fever (John Masefield)",
-            "Lesson 7: The Cat (Andrew Barton Paterson)",
-            "Lesson 8: The Snail (William Cowper)",
+            "Lesson 7: How I Taught My Grandmother to Read (Sudha Murty)",
+            "Lesson 8: Where the Mind is Without Fear (Rabindranath Tagore)",
             "Grammar 1: Tense & Proper Form of Verbs",
             "Grammar 2: Voice Change (Active ↔ Passive)",
             "Grammar 3: Narration (Direct ↔ Indirect Speech)",
@@ -157,7 +159,9 @@ object ShortMasterSyllabusFallback {
             CoreConcept("১৭. বাংলা ব্যাকরণ: কারক ও অকারক সম্পর্ক", "ছয় প্রকার কারক", "কর্তৃ, কর্ম, করণ, নিমিত্ত, অপাদান ও অধিকরণ কারক; সম্বন্ধ ও সম্বোধন অকারক", "৬ প্রকার", listOf("৬", "ছয়", "অকারক")),
             CoreConcept("১৮. বাংলা ব্যাকরণ: সমাস", "সমাসের ব্যাসবাক্য", "সমস্তপদকে বিশ্লেষণ করলে ব্যাসবাক্য বা বিগ্রহবাক্য পাওয়া যায়", "বিগ্রহবাক্য", listOf("বিগ্রহ", "ব্যাসবাক্য")),
             CoreConcept("১৯. বাংলা ব্যাকরণ: বাক্য ও বাক্য পরিবর্তন", "বাক্যের তিন গুণ", "যোগ্যতা, আকাঙ্ক্ষা ও আসত্তি; গঠনগতভাবে সরল, জটিল ও যৌগিক বাক্য", "৩ প্রকার", listOf("যোগ্যতা", "আকাঙ্ক্ষা", "আসত্তি")),
-            CoreConcept("২০. বাংলা ব্যাকরণ: বাচ্য ও বাচ্য পরিবর্তন", "চার প্রকার বাচ্য", "কর্তৃবাচ্য, কর্মবাচ্য, ভাববাচ্য ও কর্মকর্তৃবাচ্য", "৪ প্রকার", listOf("কর্তৃবাচ্য", "কর্মবাচ্য", "ভাববাচ্য"))
+            CoreConcept("২০. বাংলা ব্যাকরণ: বাচ্য ও বাচ্য পরিবর্তন", "চার প্রকার বাচ্য", "কর্তৃবাচ্য, কর্মবাচ্য, ভাববাচ্য ও কর্মকর্তৃবাচ্য", "৪ প্রকার", listOf("কর্তৃবাচ্য", "কর্মবাচ্য", "ভাববাচ্য")),
+            CoreConcept("২১. কবিতা: শিবাজী উৎসব (রবীন্দ্রনাথ ঠাকুর) [2028 সিলেবাস]", "শিবাজী ও গুরু রামদাস", "মারাঠার বীর শিবাজী ও গুরু রামদাসের আদর্শে বঙ্গ-মারাঠার ঐক্য ও ‘জয়তু শিবাজী’ ধ্বনি", "জয়তু শিবাজী", listOf("শিবাজী", "রামদাস")),
+            CoreConcept("২২. নাটক: মেবার পতন (দ্বিজেন্দ্রলাল রায়) [2028 সিলেবাস]", "রাণা অমরসিংহ ও সত্যবতী", "মোগল আক্রমণের বিরুদ্ধে মেবারের সম্মান রক্ষা, স্বদেশপ্রেম ও ৪ নম্বরের নাটক", "দ্বিজেন্দ্রলাল রায়", listOf("অমরসিংহ", "সত্যবতী", "মেবার"))
         )
 
         WbbseSubject.ENGLISH -> listOf(
@@ -167,8 +171,8 @@ object ShortMasterSyllabusFallback {
             CoreConcept("Lesson 4: My Own True Family (Ted Hughes)", "Oakwood Promise", "The poet swore to plant two oak trees whenever one is felled", "Two oak trees", listOf("two", "oak")),
             CoreConcept("Lesson 5: Our Runaway Kite (Lucy Maud Montgomery)", "Big Half Moon Island", "Philippa and Claude patched their kite with Aunt Esther's letter", "Aunt Esther", listOf("esther", "half moon")),
             CoreConcept("Lesson 6: Sea Fever (John Masefield)", "Tall Ship & Star", "Poet longs for lonely sea, sky, tall ship, and a star to steer her by", "John Masefield", listOf("masefield", "star")),
-            CoreConcept("Lesson 7: The Cat (Andrew Barton Paterson)", "True Nature of Cat", "At night the cat is an athlete, acrobat, and grim fighter", "Athlete and fighter", listOf("athlete", "acrobat")),
-            CoreConcept("Lesson 8: The Snail (William Cowper)", "Self-Collecting Power", "The snail sticks close to grass, leaf, fruit, or wall and is his own whole treasure", "William Cowper", listOf("cowper", "shell")),
+            CoreConcept("Lesson 7: How I Taught My Grandmother to Read (Sudha Murty)", "Krishtakka & Kashi Yatre", "62-year-old Krishtakka learned the Kannada alphabet by Dassara to read Triveni's Kashi Yatre in Karmaveera", "Kashi Yatre", listOf("kashi yatre", "karmaveera")),
+            CoreConcept("Lesson 8: Where the Mind is Without Fear (Rabindranath Tagore)", "Heaven of Freedom (Gitanjali #35)", "Tagore prays for fearless knowledge, unity beyond narrow domestic walls, and the clear stream of reason", "Rabindranath Tagore", listOf("reason", "fear")),
             CoreConcept("Grammar 1: Tense & Proper Form of Verbs", "Past Perfect Rule", "Before + Past Indefinite takes Past Perfect (had + V3)", "had + V3", listOf("had", "past perfect")),
             CoreConcept("Grammar 2: Voice Change (Active ↔ Passive)", "Passive Structure", "Object + be-verb + V3 + by/to + Subject", "be + V3", listOf("passive", "v3")),
             CoreConcept("Grammar 3: Narration (Direct ↔ Indirect Speech)", "Universal Truth Rule", "Universal truths keep their original present tense in indirect speech", "No tense change", listOf("present", "unchanged")),

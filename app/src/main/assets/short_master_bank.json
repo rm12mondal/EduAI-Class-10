@@ -26,7 +26,9 @@
         "১৭. বাংলা ব্যাকরণ: কারক ও অকারক সম্পর্ক",
         "১৮. বাংলা ব্যাকরণ: সমাস",
         "১৯. বাংলা ব্যাকরণ: বাক্য ও বাক্য পরিবর্তন",
-        "২০. বাংলা ব্যাকরণ: বাচ্য ও বাচ্য পরিবর্তন"
+        "২০. বাংলা ব্যাকরণ: বাচ্য ও বাচ্য পরিবর্তন",
+        "২১. কবিতা: শিবাজী উৎসব (রবীন্দ্রনাথ ঠাকুর) [2028 সিলেবাস]",
+        "২২. নাটক: মেবার পতন (দ্বিজেন্দ্রলাল রায়) [2028 সিলেবাস]"
       ],
       "mcq": [
         {
@@ -508,6 +510,36 @@
           "exp": "একটি প্রধান খণ্ডবাক্য ও এক বা একাধিক অপ্রধান খণ্ডবাক্য সাপেক্ষ অব্যয় দিয়ে যুক্ত হলে জটিল বাক্য হয়।",
           "subject": "বাংলা",
           "type": "MCQ"
+        },
+        {
+          "id": "sm_bng_m33",
+          "chapter": "২১. কবিতা: শিবাজী উৎসব (রবীন্দ্রনাথ ঠাকুর) [2028 সিলেবাস]",
+          "q": "‘শিবাজী উৎসব’ [2028 সিলেবাস] কবিতাটি কার রচনা?",
+          "options": [
+            "কাজী নজরুল ইসলাম",
+            "রবীন্দ্রনাথ ঠাকুর",
+            "শঙ্খ ঘোষ",
+            "জয় গোস্বামী"
+          ],
+          "ans": 1,
+          "exp": "রবীন্দ্রনাথ ঠাকুরের ‘শিবাজী উৎসব’ কবিতায় ছত্রপতি শিবাজী ও গুরু রামদাসের আদর্শ এবং বঙ্গ-মারাঠার ঐক্যের কথা বলা হয়েছে।",
+          "subject": "বাংলা",
+          "type": "MCQ"
+        },
+        {
+          "id": "sm_bng_m34",
+          "chapter": "২২. নাটক: মেবার পতন (দ্বিজেন্দ্রলাল রায়) [2028 সিলেবাস]",
+          "q": "‘মেবার পতন’ [2028 সিলেবাস] নাটকের রচয়িতা কে?",
+          "options": [
+            "শচীন্দ্রনাথ সেনগুপ্ত",
+            "দ্বিজেন্দ্রলাল রায়",
+            "মাইকেল মধুসূদন দত্ত",
+            "গিরিশচন্দ্র ঘোষ"
+          ],
+          "ans": 1,
+          "exp": "২০২৮ মাধ্যমিক সিলেবাসে সংযোজিত ‘মেবার পতন’ নাটকটির রচয়িতা দ্বিজেন্দ্রলাল রায় (পূর্ণমান ৪ নম্বর)।",
+          "subject": "বাংলা",
+          "type": "MCQ"
         }
       ],
       "saq": [
@@ -790,6 +822,31 @@
           "exp": "এই তিনটি শর্ত পূরণ না হলে পদসমষ্টি সার্থক বাক্য হয় না।",
           "subject": "বাংলা",
           "type": "SAQ"
+        },
+        {
+          "id": "sm_bng_s22",
+          "chapter": "২১. কবিতা: শিবাজী উৎসব (রবীন্দ্রনাথ ঠাকুর) [2028 সিলেবাস]",
+          "q": "‘শিবাজী উৎসব’ কবিতায় শিবাজীর গুরুর নাম কী ছিল?",
+          "ans": "গুরু রামদাস।",
+          "keywords": [
+            "রামদাস"
+          ],
+          "exp": "গুরু রামদাসের গৈরিক পতাকা ও ত্যাগের আদর্শে শিবাজী এক ধর্মরাজ্য গড়ার স্বপ্ন দেখেছিলেন।",
+          "subject": "বাংলা",
+          "type": "SAQ"
+        },
+        {
+          "id": "sm_bng_s23",
+          "chapter": "২২. নাটক: মেবার পতন (দ্বিজেন্দ্রলাল রায়) [2028 সিলেবাস]",
+          "q": "‘মেবার পতন’ নাটকে মেবারের রাণা কে ছিলেন?",
+          "ans": "রাণা অমরসিংহ (রাণা প্রতাপের পুত্র)।",
+          "keywords": [
+            "অমরসিংহ",
+            "অমর"
+          ],
+          "exp": "রাণা প্রতাপ-পরবর্তী মেবারে রাণা অমরসিংহ ও দেশপ্রেমিক চরিত্রগুলির সংঘাত এই নাটকে চিত্রিত।",
+          "subject": "বাংলা",
+          "type": "SAQ"
         }
       ],
       "subject": "বাংলা",
@@ -808,8 +865,8 @@
         "Lesson 4: My Own True Family (Ted Hughes)",
         "Lesson 5: Our Runaway Kite (Lucy Maud Montgomery)",
         "Lesson 6: Sea Fever (John Masefield)",
-        "Lesson 7: The Cat (Andrew Barton Paterson)",
-        "Lesson 8: The Snail (William Cowper)",
+        "Lesson 7: How I Taught My Grandmother to Read (Sudha Murty)",
+        "Lesson 8: Where the Mind is Without Fear (Rabindranath Tagore)",
         "Grammar 1: Tense & Proper Form of Verbs",
         "Grammar 2: Voice Change (Active ↔ Passive)",
         "Grammar 3: Narration (Direct ↔ Indirect Speech)",
@@ -972,7 +1029,7 @@
           "chapter": "Lesson 6: Sea Fever (John Masefield)",
           "q": "The poem 'Sea Fever' is written by —",
           "options": [
-            "William Cowper",
+            "Rabindranath Tagore",
             "John Masefield",
             "Ted Hughes",
             "Lucy Maud Montgomery"
@@ -984,31 +1041,31 @@
         },
         {
           "id": "sm_eng_m12",
-          "chapter": "Lesson 7: The Cat (Andrew Barton Paterson)",
-          "q": "Andrew Barton Paterson says that the cat is really —",
+          "chapter": "Lesson 7: How I Taught My Grandmother to Read (Sudha Murty)",
+          "q": "Sudha Murty's grandmother Krishtakka eagerly listened to which serial novel?",
           "options": [
-            "lazy and dull",
-            "an athlete, an acrobat and a grim fighter",
-            "afraid of guests",
-            "only fond of mice"
+            "Malgudi Days",
+            "Kashi Yatre by Triveni",
+            "Gitanjali",
+            "Big Half Moon"
           ],
           "ans": 1,
-          "exp": "When the family sits for tea, the cat displays his true clever, athletic nature.",
+          "exp": "Every Wednesday, the narrator read aloud Triveni's 'Kashi Yatre' from Karmaveera magazine.",
           "subject": "ইংরেজি",
           "type": "MCQ"
         },
         {
           "id": "sm_eng_m13",
-          "chapter": "Lesson 8: The Snail (William Cowper)",
-          "q": "Where does the snail stick close?",
+          "chapter": "Lesson 8: Where the Mind is Without Fear (Rabindranath Tagore)",
+          "q": "In 'Where the Mind is Without Fear', what breaks the world into fragments?",
           "options": [
-            "Grass, leaf, fruit or wall",
-            "Only on sand",
-            "Inside water",
-            "On a tree top"
+            "A clear stream of reason",
+            "Narrow domestic walls",
+            "Tireless striving",
+            "Free knowledge"
           ],
-          "ans": 0,
-          "exp": "William Cowper writes: 'To grass, or leaf, or fruit, or wall, the snail sticks close.'",
+          "ans": 1,
+          "exp": "Tagore writes: 'Where the world has not been broken up into fragments by narrow domestic walls.'",
           "subject": "ইংরেজি",
           "type": "MCQ"
         },
@@ -1149,31 +1206,31 @@
         },
         {
           "id": "sm_eng_m23",
-          "chapter": "Lesson 7: The Cat (Andrew Barton Paterson)",
-          "q": "When the cat walks across the backyard at night, he becomes —",
+          "chapter": "Lesson 7: How I Taught My Grandmother to Read (Sudha Murty)",
+          "q": "By which festival did Krishtakka set her deadline to learn the Kannada alphabet?",
           "options": [
-            "afraid of dogs",
-            "a gallant fighter and king of his territory",
-            "sleepy",
-            "hungry"
+            "Diwali",
+            "Saraswati Puja / Dassara",
+            "Pongal",
+            "Holi"
           ],
           "ans": 1,
-          "exp": "At night the cat drops his domestic mask and becomes a fierce, proud adventurer.",
+          "exp": "She worked tirelessly and read 'Kashi Yatre' herself on Saraswati Puja day during Dassara.",
           "subject": "ইংরেজি",
           "type": "MCQ"
         },
         {
           "id": "sm_eng_m24",
-          "chapter": "Lesson 8: The Snail (William Cowper)",
-          "q": "What is the snail's 'whole estate' according to William Cowper?",
+          "chapter": "Lesson 8: Where the Mind is Without Fear (Rabindranath Tagore)",
+          "q": "Whom does Rabindranath Tagore address as 'my Father' in 'Where the Mind is Without Fear'?",
           "options": [
-            "The garden wall",
-            "Himself alone",
-            "A green leaf",
-            "The orchard"
+            "His own father Debendranath",
+            "God / The Almighty",
+            "The King",
+            "A teacher"
           ],
           "ans": 1,
-          "exp": "'Well satisfied to be his own whole treasure' — the snail is self-sufficient.",
+          "exp": "'Into that heaven of freedom, my Father, let my country awake' is a prayer to God.",
           "subject": "ইংরেজি",
           "type": "MCQ"
         },
@@ -1331,28 +1388,33 @@
         },
         {
           "id": "sm_eng_s08",
-          "chapter": "Lesson 7: The Cat (Andrew Barton Paterson)",
-          "q": "How does the cat get his share of food from a guest?",
-          "ans": "By rubbing against the guest's legs and scratching gently if ignored.",
+          "chapter": "Lesson 7: How I Taught My Grandmother to Read (Sudha Murty)",
+          "q": "Why did Krishtakka gift the narrator a frock material on Dassara?",
+          "ans": "As a token of gratitude (guru dakshina) to her granddaughter who taught her to read Kannada.",
           "keywords": [
-            "legs",
-            "scratch",
-            "rub"
+            "teacher",
+            "guru",
+            "gratitude",
+            "frock",
+            "read"
           ],
-          "exp": "The cat rakes his claws gently through the guest's leg if given something dull.",
+          "exp": "Krishtakka respected her young granddaughter as her teacher.",
           "subject": "ইংরেজি",
           "type": "SAQ"
         },
         {
           "id": "sm_eng_s09",
-          "chapter": "Lesson 8: The Snail (William Cowper)",
-          "q": "What does the snail do at the slightest touch on its horns?",
-          "ans": "It shrinks into its house with much displeasure.",
+          "chapter": "Lesson 8: Where the Mind is Without Fear (Rabindranath Tagore)",
+          "q": "What does 'dreary desert sand of dead habit' symbolize in Tagore's poem?",
+          "ans": "Outdated customs, blind superstitions, and lifeless traditions that block rational progress.",
           "keywords": [
-            "shrink",
-            "house"
+            "superstition",
+            "custom",
+            "tradition",
+            "habit",
+            "reason"
           ],
-          "exp": "Its self-collecting power makes it withdraw instantly into its shell.",
+          "exp": "Tagore prays that clear reason should not lose its way in dead, outdated habits.",
           "subject": "ইংরেজি",
           "type": "SAQ"
         },

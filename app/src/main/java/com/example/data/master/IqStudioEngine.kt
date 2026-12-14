@@ -322,11 +322,12 @@ object IqStudioEngine {
         val chNum = IqStudioBlueprint.getChapterNumber(subject, chapterFilter)
         return when (subject) {
             WbbseSubject.BENGALI -> when (chNum) {
-                in 1..12 -> listOf(WbbseExamCategory.BENGALI_LITERATURE)
+                in 1..12, 19 -> listOf(WbbseExamCategory.BENGALI_LITERATURE)
                 13 -> listOf(WbbseExamCategory.BENGALI_KONI)
                 in 14..16 -> listOf(WbbseExamCategory.BENGALI_GRAMMAR)
                 17 -> listOf(WbbseExamCategory.BENGALI_BONGANUBAD, WbbseExamCategory.BENGALI_WRITING)
                 18 -> listOf(WbbseExamCategory.BENGALI_WRITING)
+                20 -> listOf(WbbseExamCategory.BENGALI_SIRAJ)
                 else -> allForSubj
             }
             WbbseSubject.ENGLISH -> when (chNum) {
@@ -401,7 +402,7 @@ object IqStudioEngine {
                     modelAnswer = noteSummary.take(220),
                     keyTerms = listOf(cleanName)
                 )
-                if (chNum in 1..12) {
+                if (chNum in 1..12 || chNum == 19) {
                     out += IqBoardQuestion(
                         id = "synth_bn_3m_${chNum ?: 0}",
                         number = 0,
@@ -424,6 +425,19 @@ object IqStudioEngine {
                         modelAnswer = noteSummary,
                         diagramTip = ruleTip?.diagramOrUnderlineTip ?: "উৎস, মূল বিশ্লেষণ ও উপসংহার পয়েন্ট আকারে লেখো।",
                         keyTerms = listOf(cleanName)
+                    )
+                } else if (chNum == 20) {
+                    out += IqBoardQuestion(
+                        id = "synth_bn_4m_mewar",
+                        number = 0,
+                        format = IqBoardQuestionFormat.LAQ,
+                        subject = subject,
+                        chapter = chapterTitle,
+                        marks = 4,
+                        prompt = "নাটক প্রশ্ন (strictly ৪ নম্বর — ১২৫ শব্দ): ‘মেবার পতন’ [2028 সিলেবাস] নাট্যাংশে রাণা অমরসিংহ বা সত্যবতীর চরিত্র ও স্বদেশপ্রেম বিশ্লেষণ করো।",
+                        modelAnswer = noteSummary,
+                        diagramTip = ruleTip?.diagramOrUnderlineTip ?: "দ্বিজেন্দ্রলাল রায়ের ‘মেবার পতন’ উৎস উল্লেখ করে ১২৫ শব্দে মূল চরিত্র ও স্বদেশপ্রেম লেখো।",
+                        keyTerms = listOf("মেবার পতন", "অমরসিংহ", "সত্যবতী")
                     )
                 }
             }

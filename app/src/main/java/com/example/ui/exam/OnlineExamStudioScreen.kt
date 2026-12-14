@@ -441,7 +441,7 @@ private fun OnlineExamSubjectSelectionView(
                         )
                     }
                     Text(
-                        text = "সাহিত্য, প্রবন্ধ, সিরাজদ্দৌলা (৪), কোনি (৫), বঙ্গানুবাদ (৪), বাংলা-ইংরেজি রাইটিং (১০), Seen/Unseen/Grammar/Vocab সহ ১৬টি WBBSE বিভাগ থেকেই ১০–১২০টি নতুন প্রশ্ন!",
+                        text = "সাহিত্য (শিবাজী উৎসব [2028]), প্রবন্ধ, মেবার পতন [2028] / সিরাজ (৪), কোনি (৫), বঙ্গানুবাদ (৪), রাইটিং (১০), Seen/Unseen/Grammar/Vocab সহ ১৬টি WBBSE বিভাগ থেকেই ১০–১২০টি নতুন প্রশ্ন!",
                         style = MaterialTheme.typography.bodySmall,
                         color = Color(0xFFE2E8F0)
                     )

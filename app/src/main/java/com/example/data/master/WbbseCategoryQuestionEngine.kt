@@ -902,17 +902,23 @@ object WbbseCategoryQuestionEngine {
     private fun getCategoryChapters(category: WbbseExamCategory): List<String> = when (category) {
         WbbseExamCategory.BENGALI_LITERATURE -> listOf(
             "জ্ঞানচক্ষু", "বহুরূপী", "পথের দাবী", "অদল-বদল", "নদীর বিদ্রোহ",
-            "অসুখী একজন", "আয় আরো বেঁধে বেঁধে থাকি", "আফ্রিকা", "অভিষেক", "প্রলয়োল্লাস", "সিন্ধুতীরে", "অস্ত্রের বিরুদ্ধে গান"
+            "অসুখী একজন", "আয় আরো বেঁধে বেঁধে থাকি", "আফ্রিকা", "কবিতা: শিবাজী উৎসব [2028 সিলেবাস]", "অভিষেক", "প্রলয়োল্লাস", "সিন্ধুতীরে", "অস্ত্রের বিরুদ্ধে গান"
         )
         WbbseExamCategory.BENGALI_PRABANDHA -> listOf("হারিয়ে যাওয়া কালি কলম", "বাংলা ভাষায় বিজ্ঞান")
-        WbbseExamCategory.BENGALI_SIRAJ -> listOf("সিরাজদ্দৌলা নাটক — চরিত্র ও সংলাপ", "সিরাজ ও ঘসেটি বেগম", "মীরজাফর ও ওয়াটস", "লুৎফা ও পলাশী")
+        WbbseExamCategory.BENGALI_SIRAJ -> listOf(
+            "নাটক: মেবার পতন [2028 সিলেবাস] — অমরসিংহ ও সত্যবতী",
+            "নাটক: মেবার পতন [2028 সিলেবাস] — কল্যাণী ও গোবিন্দসিংহ",
+            "সিরাজদ্দৌলা নাটক — চরিত্র ও সংলাপ",
+            "সিরাজ ও ঘসেটি বেগম",
+            "মীরজাফর ও ওয়াটস"
+        )
         WbbseExamCategory.BENGALI_KONI -> listOf("কোনি ও বারুণীর মেলা", "ক্ষিতীশ সিংহ ও জুপিটার ক্লাব", "প্রজাপতি ও কোনির সংগ্রাম", "মাদ্রাজ ন্যাশনাল চ্যাম্পিয়নশিপ")
         WbbseExamCategory.BENGALI_GRAMMAR -> listOf("কারক ও অকারক সম্পর্ক", "সমাস ও ব্যাসবাক্য", "বাক্য পরিবর্তন", "বাচ্য পরিবর্তন")
         WbbseExamCategory.BENGALI_BONGANUBAD -> listOf("দেশপ্রেম ও শিক্ষা বিষয়ক বঙ্গানুবাদ", "বিজ্ঞান ও চরিত্র গঠন বিষয়ক বঙ্গানুবাদ", "সমাজ ও মানবিকতা বিষয়ক বঙ্গানুবাদ")
         WbbseExamCategory.BENGALI_WRITING -> listOf("কাল্পনিক সংলাপ", "সংবাদ প্রতিবেদন", "প্রবন্ধ রচনা — বিজ্ঞান ও পরিবেশ", "প্রবন্ধ রচনা — ছাত্রজীবন ও সাহিত্য")
         WbbseExamCategory.ENGLISH_SEEN -> listOf(
             "Father's Help", "Fable", "The Passing Away of Bapu", "My Own True Family",
-            "Our Runaway Kite", "Sea Fever", "The Cat", "The Snail"
+            "Our Runaway Kite", "Sea Fever", "How I Taught My Grandmother to Read", "Where the Mind is Without Fear"
         )
         WbbseExamCategory.ENGLISH_UNSEEN -> listOf("Unseen Environment Report", "Unseen Science & Youth News", "Unseen Heritage & Biography Passage")
         WbbseExamCategory.ENGLISH_GRAMMAR -> listOf("Tense & Proper Verbs", "Voice Change", "Narration Change", "Phrasal Verbs", "Joining & Transformation")
@@ -930,16 +936,16 @@ object WbbseCategoryQuestionEngine {
         val text = "$titleOrQ $body".lowercase()
         return when (category) {
             WbbseExamCategory.BENGALI_LITERATURE ->
-                !text.contains("সিরাজ") && !text.contains("কোনি") && !text.contains("কারক") &&
+                !text.contains("সিরাজ") && !text.contains("মেবার পতন") && !text.contains("কোনি") && !text.contains("কারক") &&
                     !text.contains("সমাস") && !text.contains("বঙ্গানুবাদ") && !text.contains("প্রবন্ধ রচনা")
             WbbseExamCategory.BENGALI_PRABANDHA ->
                 text.contains("কালি কলম") || text.contains("শ্রীপান্থ") || text.contains("বিজ্ঞান") || text.contains("রাজশেখর")
-            WbbseExamCategory.BENGALI_SIRAJ -> text.contains("সিরাজ") || text.contains("ঘসেটি") || text.contains("মীরজাফর")
+            WbbseExamCategory.BENGALI_SIRAJ -> text.contains("সিরাজ") || text.contains("ঘসেটি") || text.contains("মীরজাফর") || text.contains("মেবার পতন") || text.contains("অমরসিংহ") || text.contains("সত্যবতী")
             WbbseExamCategory.BENGALI_KONI -> text.contains("কোনি") || text.contains("ক্ষিতীশ") || text.contains("জুপিটার")
             WbbseExamCategory.BENGALI_GRAMMAR -> text.contains("কারক") || text.contains("সমাস") || text.contains("বাক্য") || text.contains("বাচ্য")
             WbbseExamCategory.BENGALI_BONGANUBAD -> text.contains("বঙ্গানুবাদ") || text.contains("বাংলায় অনুবাদ")
             WbbseExamCategory.BENGALI_WRITING -> text.contains("সংলাপ") || text.contains("প্রতিবেদন") || text.contains("প্রবন্ধ") || text.contains("রচনা")
-            WbbseExamCategory.ENGLISH_SEEN -> listOf("father", "fable", "bapu", "family", "kite", "sea fever", "cat", "snail").any { text.contains(it) }
+            WbbseExamCategory.ENGLISH_SEEN -> listOf("father", "fable", "bapu", "family", "kite", "sea fever", "grandmother", "krishtakka", "kashi yatre", "without fear", "heaven of freedom").any { text.contains(it) }
             WbbseExamCategory.ENGLISH_UNSEEN -> text.contains("unseen") || text.contains("supporting statement")
             WbbseExamCategory.ENGLISH_GRAMMAR -> listOf("voice", "narration", "phrasal", "tense", "joining", "preposition").any { text.contains(it) }
             WbbseExamCategory.ENGLISH_VOCABULARY -> text.contains("synonym") || text.contains("vocabulary") || text.contains("nearest in meaning")
@@ -1009,7 +1015,15 @@ object WbbseCategoryQuestionEngine {
             CategorySeed("bl_8", category, WbbseSubject.BENGALI, OnlineExamQuestionType.LAQ, "আয় আরো বেঁধে বেঁধে থাকি", 5,
                 "‘আমাদের ইতিহাস নেই’—শঙ্খ ঘোষের ‘আয় আরো বেঁধে বেঁধে থাকি’ কবিতায় বিপন্ন মানুষের ঐক্যবদ্ধ হওয়ার আহ্বান বিশ্লেষণ করো। (৫ নম্বর)",
                 modelAnswer = "• ভূমিকা: যুদ্ধ ও সাম্রাজ্যবাদের মাঝে সাধারণ মানুষের অসহায়তা তুলে ধরা হয়েছে।\n• অস্তিত্বের সংকট: ‘ডান পাশে ধস, বাঁয়ে গিরিখাদ’ ও ‘মাথায় বোমারু’ অবস্থায় মানুষ গৃহহীন।\n• ঐক্যের ডাক: সব হারিয়েও হাতে হাত রেখে একসঙ্গে বাঁচার ‘বেঁধে বেঁধে থাকা’-ই একমাত্র ভরসা।",
-                keyTerms = listOf("শঙ্খ ঘোষ", "বেঁধে বেঁধে", "ইতিহাস", "ঐক্য"))
+                keyTerms = listOf("শঙ্খ ঘোষ", "বেঁধে বেঁধে", "ইতিহাস", "ঐক্য")),
+            CategorySeed("bl_9", category, WbbseSubject.BENGALI, OnlineExamQuestionType.MCQ, "কবিতা: শিবাজী উৎসব [2028 সিলেবাস]", 1,
+                "‘শিবাজী উৎসব’ [2028 সিলেবাস] কবিতায় ছত্রপতি শিবাজীকে কোন গুরুর আদর্শে দীক্ষিত বলা হয়েছে?",
+                listOf("চাণক্য", "গুরু রামদাস", "গুরু নানক", "শঙ্করাচার্য"), 1, false, "",
+                "গৈরিক-বসন-পরা গুরু রামদাসের আদর্শে শিবাজী ধর্মরাজ্য প্রতিষ্ঠার দীক্ষা নিয়েছিলেন।"),
+            CategorySeed("bl_10", category, WbbseSubject.BENGALI, OnlineExamQuestionType.LAQ, "কবিতা: শিবাজী উৎসব [2028 সিলেবাস]", 5,
+                "‘শিবাজী উৎসব’ [2028 সিলেবাস] কবিতায় রবীন্দ্রনাথ ঠাকুর কীভাবে বঙ্গ ও মারাঠার ঐতিহাসিক ও সাংস্কৃতিক ঐক্যের আহ্বান জানিয়েছেন? (৫ নম্বর)",
+                modelAnswer = "• ভূমিকা: রবীন্দ্রনাথ ঠাকুরের ‘শিবাজী উৎসব’ কবিতায় মারাঠা বীর শিবাজীর আদর্শে অখণ্ড ভারতের মিলনমন্ত্র উচ্চারিত হয়েছে।\n• অতীতের স্মৃতি অতিক্রম: বর্গি আক্রমণের ভয় ভুলে বঙ্গ ও মারাঠার ভ্রাতৃত্ববোধ জাগ্রত করা হয়েছে।\n• গুরু রামদাসের দীক্ষা: ত্যাগ ও ধর্মরাজ্যের আদর্শে ‘জয়তু শিবাজী’ ধ্বনিতে দেশপ্রেমকে প্রাদেশিকতার ঊর্ধ্বে তুলে ধরা হয়েছে।",
+                keyTerms = listOf("রবীন্দ্রনাথ", "গুরু রামদাস", "বঙ্গ", "মারাঠা", "ঐক্য"))
         )
 
         WbbseExamCategory.BENGALI_PRABANDHA -> listOf(
@@ -1087,7 +1101,15 @@ object WbbseCategoryQuestionEngine {
             CategorySeed("bs_9", category, WbbseSubject.BENGALI, OnlineExamQuestionType.LAQ, "সিরাজদ্দৌলা", 4,
                 "‘জাতির সৌভাগ্য-সূর্য আজ অস্তাচলগামী’—মঁসিয়ে লা-র উদ্দেশে সিরাজের এই উক্তির তাৎপর্য ও ঐতিহাসিক প্রেক্ষাপট লেখো। (৪ নম্বর)",
                 modelAnswer = "• প্রসঙ্গ: ইংরেজদের চাপে ফরাসি প্রতিনিধি মঁসিয়ে লা বাংলা ছাড়তে বাধ্য হওয়ার সময় সিরাজ কথাটি বলেন।\n• তাৎপর্য: সিরাজ বুঝতে পেরেছিলেন ফরাসিরা চলে গেলে ইংরেজ ইস্ট ইন্ডিয়া কোম্পানির একচেটিয়া আধিপত্য রোখা অসম্ভব হবে এবং বাংলার স্বাধীনতা অস্তমিত হবে।",
-                keyTerms = listOf("মঁসিয়ে লা", "ফরাসি", "ইংরেজ", "স্বাধীনতা"))
+                keyTerms = listOf("মঁসিয়ে লা", "ফরাসি", "ইংরেজ", "স্বাধীনতা")),
+            CategorySeed("bs_10", category, WbbseSubject.BENGALI, OnlineExamQuestionType.MCQ, "নাটক: মেবার পতন [2028 সিলেবাস]", 1,
+                "‘মেবার পতন’ [2028 সিলেবাস] নাটকের রচয়িতা কে এবং নাটকটি কোন বংশের বীরত্বের ওপর রচিত?",
+                listOf("শচীন্দ্রনাথ সেনগুপ্ত — বাংলা", "দ্বিজেন্দ্রলাল রায় — মেবারের শিশোদিয়া রাজপুত বংশ", "গিরিশচন্দ্র ঘোষ — মারাঠা", "রবীন্দ্রনাথ — বিজয়নগর"), 1, false, "",
+                "দ্বিজেন্দ্রলাল রায়ের ‘মেবার পতন’ মহারাণা প্রতাপ-পরবর্তী রাণা অমরসিংহ ও মেবারের কাহিনি।"),
+            CategorySeed("bs_11", category, WbbseSubject.BENGALI, OnlineExamQuestionType.LAQ, "নাটক: মেবার পতন [2028 সিলেবাস]", 4,
+                "দ্বিজেন্দ্রলাল রায়ের ‘মেবার পতন’ [2028 সিলেবাস] নাট্যাংশ অবলম্বনে রাণা অমরসিংহ অথবা সত্যবতীর চরিত্র ও স্বদেশপ্রেম বিশ্লেষণ করো। (strictly ৪ নম্বর)",
+                modelAnswer = "• ভূমিকা: দ্বিজেন্দ্রলাল রায়ের ‘মেবার পতন’ নাটকে মোগল শক্তির বিরুদ্ধে মেবারের স্বাধীনতা রক্ষার করুণ ও বীরত্বপূর্ণ লড়াই চিত্রিত হয়েছে।\n• চরিত্র বিশ্লেষণ: রাণা অমরসিংহের অন্তর্দ্বন্দ্ব এবং সত্যবতী-কল্যাণীর নির্ভীক আদর্শবাদ পরাধীন জাতির মর্যাদা ও অহিংস ঐক্যের বার্তা বহন করে।\n• উপসংহার: পরাজয়ের মাঝেও আত্মমর্যাদা ও দেশপ্রেমই নাটকটিকে মহিমান্বিত করেছে।",
+                keyTerms = listOf("দ্বিজেন্দ্রলাল", "অমরসিংহ", "সত্যবতী", "স্বাধীনতা", "মেবার"))
         )
 
         WbbseExamCategory.BENGALI_KONI -> listOf(
@@ -1200,10 +1222,18 @@ object WbbseCategoryQuestionEngine {
                 "What threat did the oak trees give to the poet in 'My Own True Family'?",
                 modelAnswer = "The oak trees threatened that if the poet did not swear to plant two oak trees whenever he saw one felled, the black oak bark would wrinkle over him and root him among the oaks where he was born but never grew.",
                 keyTerms = listOf("swear", "plant two", "felled", "wrinkle")),
-            CategorySeed("es_5", category, WbbseSubject.ENGLISH, OnlineExamQuestionType.SAQ, "The Cat", 2,
-                "How does a cat behave differently after evening falls?",
-                modelAnswer = "As evening falls, the cat stretches himself to check his muscles, drops his meek indoor mask, turns into a fierce knightly hunter in the backyard, and moves lithely with silent grace.",
-                keyTerms = listOf("evening", "muscles", "hunter", "backyard"))
+            CategorySeed("es_5", category, WbbseSubject.ENGLISH, OnlineExamQuestionType.MCQ, "How I Taught My Grandmother to Read", 1,
+                "In 'How I Taught My Grandmother to Read', why did Krishtakka touch her granddaughter's feet on Saraswati Puja day?",
+                listOf("As an old family superstition", "Out of respect for her teacher who taught her to read", "To ask for money", "Because she was sick"), 1, false, "",
+                "Krishtakka explained she was touching the feet of a teacher, not her granddaughter, as a mark of respect."),
+            CategorySeed("es_6", category, WbbseSubject.ENGLISH, OnlineExamQuestionType.SAQ, "How I Taught My Grandmother to Read", 2,
+                "Why did Avva feel helpless while her granddaughter was away at a wedding?",
+                modelAnswer = "While her granddaughter was away for a week, the weekly magazine Karmaveera arrived, but being illiterate, Avva could not read the next episode of Triveni's 'Kashi Yatre' herself and was too shy to ask others.",
+                keyTerms = listOf("Karmaveera", "Kashi Yatre", "illiterate", "helpless")),
+            CategorySeed("es_7", category, WbbseSubject.ENGLISH, OnlineExamQuestionType.SAQ, "Where the Mind is Without Fear", 2,
+                "What does Rabindranath Tagore mean by 'narrow domestic walls' and 'dreary desert sand of dead habit'?",
+                modelAnswer = "'Narrow domestic walls' refers to petty divisions of caste, religion, language, and region that break humanity into fragments; 'dreary desert sand of dead habit' refers to lifeless superstitions and outdated customs that block rational thinking.",
+                keyTerms = listOf("divisions", "caste", "superstitions", "reason"))
         )
 
         WbbseExamCategory.ENGLISH_UNSEEN -> listOf(

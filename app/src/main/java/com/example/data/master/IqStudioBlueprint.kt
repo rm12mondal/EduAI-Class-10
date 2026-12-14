@@ -179,7 +179,7 @@ object IqStudioBlueprint {
 
         val allowedFormatsSummary = when (subject) {
             WbbseSubject.BENGALI ->
-                "অনুমোদিত ফরম্যাট: MCQ (১), VSAQ (১), ব্যাখ্যামূলক (৩), সিরাজদ্দৌলা (৪), বঙ্গানুবাদ (৪), গদ্য/পদ্য/কোনি/সংলাপ/প্রতিবেদন (৫), প্রবন্ধ রচনা (১০) • [স্তম্ভ মেলানো ও সত্য/মিথ্যা বাদ]"
+                "অনুমোদিত ফরম্যাট: MCQ (১), VSAQ (১), ব্যাখ্যামূলক (৩), মেবার পতন [2028] / সিরাজদ্দৌলা (৪), বঙ্গানুবাদ (৪), গদ্য/পদ্য (শিবাজী উৎসব [2028] সহ)/কোনি/সংলাপ/প্রতিবেদন (৫), প্রবন্ধ রচনা (১০) • [স্তম্ভ মেলানো ও সত্য/মিথ্যা বাদ]"
             WbbseSubject.ENGLISH ->
                 "Allowed Formats: Seen MCQ/Complete/SAQ, Unseen MCQ, Unseen T/F + Supporting Statement (2m), Unseen SAQ (2m), Grammar (1m), Vocabulary (8m), Writing Skills (10m) • [No Column Match]"
             WbbseSubject.MATHEMATICS ->
@@ -220,8 +220,10 @@ object IqStudioBlueprint {
                 in 14..16 -> "ব্যাকরণ অধ্যায়: কেবল ১ নম্বরের MCQ ও ১ নম্বরের VSAQ"
                 17 -> "বঙ্গানুবাদ (৪ নম্বর) ও সংলাপ/প্রতিবেদন (৫ নম্বর)"
                 18 -> "প্রবন্ধ রচনা (১০ নম্বর) ও নির্মিতি"
+                19 -> "কবিতা: শিবাজী উৎসব [2028 সিলেবাস]: ১, ৩ ও ৫ নম্বর"
+                20 -> "নাটক: মেবার পতন [2028 সিলেবাস]: ১, ২ ও strictly ৪ নম্বর"
                 13 -> "সহায়ক পাঠ ‘কোনি’: ১ নম্বরের প্রশ্ন ও ৫ নম্বরের বড় প্রশ্ন"
-                else -> "গদ্য/পদ্য ১, ৩ ও ৫ নম্বর • সিরাজ/বঙ্গানুবাদ ৪ নম্বর • প্রবন্ধ ১০ নম্বর"
+                else -> "গদ্য/পদ্য (শিবাজী উৎসব সহ) ১, ৩ ও ৫ নম্বর • মেবার পতন/সিরাজ/বঙ্গানুবাদ ৪ নম্বর • প্রবন্ধ ১০ নম্বর"
             }
             WbbseSubject.ENGLISH -> when (chNum) {
                 10 -> "Unseen: MCQ (1) + T/F with Supporting Statement (2) + SAQ (2) + Vocabulary (8)"
@@ -268,7 +270,7 @@ object IqStudioBlueprint {
                     val lower = "${question.chapter} ${question.prompt}".lowercase()
                     val m = when {
                         filterChapterNum in 14..16 -> return null
-                        lower.contains("সিরাজ") || lower.contains("বঙ্গানুবাদ") -> 4
+                        lower.contains("সিরাজ") || lower.contains("মেবার পতন") || filterChapterNum == 20 || lower.contains("বঙ্গানুবাদ") -> 4
                         lower.contains("প্রবন্ধ রচনা") || lower.contains("রচনা করো (কমবেশি ৪০০") || filterChapterNum == 18 -> 10
                         else -> 5
                     }

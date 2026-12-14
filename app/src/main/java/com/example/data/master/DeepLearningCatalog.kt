@@ -16,7 +16,7 @@ object DeepLearningCatalog {
         "সব অধ্যায়",
         "গদ্য ও পদ্য",
         "প্রবন্ধ",
-        "নাটক: সিরাজদ্দৌলা",
+        "নাটক: মেবার পতন ও সিরাজ",
         "সহায়ক পাঠ: কোনি",
         "বাংলা ব্যাকরণ",
         "বঙ্গানুবাদ ও রচনা"
@@ -130,6 +130,20 @@ object DeepLearningCatalog {
             )
         }
 
+        // 19 (from HundredSetRepository): কবিতা: শিবাজী উৎসব [2028 সিলেবাস]
+        base18.getOrNull(18)?.let { shibajiTitle ->
+            items += DeepLearningChapterItem(
+                id = "deep_ben_shibaji",
+                subject = WbbseSubject.BENGALI,
+                sectionLabelBn = "গদ্য ও পদ্য",
+                titleBn = shibajiTitle,
+                subtitleBn = "সাহিত্য সঞ্চয়ন (পদ্য) [2028 সিলেবাস] • রবীন্দ্রনাথ ঠাকুর, কাব্যভাব ও ৫ নম্বরের উত্তর",
+                authenticMarksHintBn = "১, ৩ ও ৫ নম্বর",
+                chapterNumber = 22,
+                chapterMatchKey = "শিবাজী উৎসব"
+            )
+        }
+
         // Explicit Prabandha sub-section (হারিয়ে যাওয়া কালি কলম + বাংলা ভাষায় বিজ্ঞান)
         items += DeepLearningChapterItem(
             id = "deep_ben_prabandha_1",
@@ -152,11 +166,21 @@ object DeepLearningCatalog {
             chapterMatchKey = "বাংলা ভাষায় বিজ্ঞান"
         )
 
-        // Explicit Natak Sirajdoulla sub-section (৪ নম্বর)
+        // Explicit Natak sub-section (মেবার পতন [2028 সিলেবাস] + সিরাজদ্দৌলা — ৪ নম্বর)
+        items += DeepLearningChapterItem(
+            id = "deep_ben_mewar",
+            subject = WbbseSubject.BENGALI,
+            sectionLabelBn = "নাটক: মেবার পতন ও সিরাজ",
+            titleBn = "নাটক: মেবার পতন (দ্বিজেন্দ্রলাল রায়) [2028 সিলেবাস]",
+            subtitleBn = "অমরসিংহ, সত্যবতী, কল্যাণী, গোবিন্দসিংহ, মানসিংহ • strictly ৪ নম্বরের উত্তর",
+            authenticMarksHintBn = "৪ নম্বর (নাটক)",
+            chapterNumber = 23,
+            chapterMatchKey = "মেবার পতন"
+        )
         items += DeepLearningChapterItem(
             id = "deep_ben_siraj",
             subject = WbbseSubject.BENGALI,
-            sectionLabelBn = "নাটক: সিরাজদ্দৌলা",
+            sectionLabelBn = "নাটক: মেবার পতন ও সিরাজ",
             titleBn = "নাটক: সিরাজদ্দৌলা (শচীন্দ্রনাথ সেনগুপ্ত)",
             subtitleBn = "দ্বিতীয় অঙ্কের প্রথম দৃশ্য • সিরাজ, ঘসেটি, মীরজাফর, লুৎফা ও ৪ নম্বরের উত্তর",
             authenticMarksHintBn = "৪ নম্বর (নাটক)",
