@@ -203,6 +203,7 @@ data class EduAiUiState(
     val isHundredSetOpen: Boolean = false,
     val isExamVaultOpen: Boolean = false,
     val isIqStudioOpen: Boolean = false,
+    val isDeepLearningOpen: Boolean = false,
     val universalApiEnabled: Boolean = false,
     val universalApiKey: String = "",
     val universalApiBaseUrl: String = "https://api.openai.com/v1",
@@ -231,7 +232,8 @@ private data class LocalUiNavigationState(
     val errorMessage: String? = null,
     val isHundredSetOpen: Boolean = false,
     val isExamVaultOpen: Boolean = false,
-    val isIqStudioOpen: Boolean = false
+    val isIqStudioOpen: Boolean = false,
+    val isDeepLearningOpen: Boolean = false
 )
 
 private data class FastLearningLocalNav(
@@ -573,6 +575,7 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
             isHundredSetOpen = nav.isHundredSetOpen,
             isExamVaultOpen = nav.isExamVaultOpen,
             isIqStudioOpen = nav.isIqStudioOpen,
+            isDeepLearningOpen = nav.isDeepLearningOpen,
             universalApiEnabled = data.settings.universalApiEnabled,
             universalApiKey = data.settings.universalApiKey,
             universalApiBaseUrl = data.settings.universalApiBaseUrl,
@@ -2470,7 +2473,7 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
         readingLearningController.close()
         tenYearsExamController.close()
         personalAiAssistantController.closeMiniChatWindow()
-        localState.update { it.copy(isIqStudioOpen = false) }
+        localState.update { it.copy(isIqStudioOpen = false, isDeepLearningOpen = false) }
     }
 
     // ==================== Fast Learning Hub & Section Chats ====================
@@ -2966,6 +2969,17 @@ class EduAiViewModel(application: Application) : AndroidViewModel(application) {
 
     fun closeIqStudio() {
         localState.update { it.copy(isIqStudioOpen = false) }
+    }
+
+    fun openDeepLearning() {
+        setDailyPlannerSheetOpen(false)
+        closeMindMap()
+        closeAllOverlaysForShortcut()
+        localState.update { it.copy(isDeepLearningOpen = true) }
+    }
+
+    fun closeDeepLearning() {
+        localState.update { it.copy(isDeepLearningOpen = false) }
     }
 
     fun saveUniversalApiSettings(enabled: Boolean, apiKey: String, baseUrl: String, modelName: String) {

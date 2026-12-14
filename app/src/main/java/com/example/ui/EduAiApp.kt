@@ -71,6 +71,7 @@ import com.example.ui.branding.LocalAppBranding
 import com.example.ui.branding.ResolvedAppBranding
 import com.example.ui.chat.ChatScreen
 import com.example.ui.crafting.CraftingScreen
+import com.example.ui.deeplearning.DeepLearningScreen
 import com.example.ui.exam.ExamScreen
 import com.example.ui.exam.ExamVaultScreen
 import com.example.ui.exam.OnlineExamStudioScreen
@@ -299,7 +300,8 @@ fun EduAiApp(
         tenYearsExamState.isOpen ||
         uiState.isHundredSetOpen ||
         uiState.isExamVaultOpen ||
-        uiState.isIqStudioOpen
+        uiState.isIqStudioOpen ||
+        uiState.isDeepLearningOpen
 
     LaunchedEffect(uiState.errorMessage) {
         val error = uiState.errorMessage
@@ -971,6 +973,21 @@ fun EduAiApp(
                     )
                 }
 
+                uiState.isDeepLearningOpen -> {
+                    DeepLearningScreen(
+                        masterNotes = uiState.masterNotes,
+                        universalApiEnabled = uiState.universalApiEnabled,
+                        universalApiKey = uiState.universalApiKey,
+                        universalApiBaseUrl = uiState.universalApiBaseUrl,
+                        universalApiModelName = uiState.universalApiModelName,
+                        onShowMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } },
+                        onClose = viewModel::closeDeepLearning,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding)
+                    )
+                }
+
                 uiState.isExamVaultOpen -> {
                     ExamVaultScreen(
                         onBack = viewModel::closeExamVault,
@@ -1267,6 +1284,7 @@ private fun IsolatedFloatingDHubHost(
         onShortcutHundredSet = viewModel::openHundredSetWorkspace,
         onShortcutExamVault = viewModel::openExamVault,
         onOpenIqStudio = viewModel::openIqStudio,
+        onOpenDeepLearning = viewModel::openDeepLearning,
         isAnyExternalModalOpen = isAnyExternalModalOpen,
         onTriggerRajTextbookAction = viewModel::handleRajTextbookPageAction,
         personalAssistantState = personalAssistantState,

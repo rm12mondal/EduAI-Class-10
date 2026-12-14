@@ -184,6 +184,7 @@ fun FloatingDActionHub(
     showFloatingD: Boolean = true,
     showFloatingIq: Boolean = true,
     onOpenIqStudio: () -> Unit = {},
+    onOpenDeepLearning: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -509,6 +510,10 @@ fun FloatingDActionHub(
                     RajTextbookReaderSheetCard(
                         maxSheetHeight = dynamicMaxHeight,
                         onClose = { isRajOpen = false },
+                        onOpenDeepLearning = {
+                            isRajOpen = false
+                            onOpenDeepLearning()
+                        },
                         onTriggerPageAction = { payload ->
                             isRajOpen = false
                             onTriggerRajTextbookAction(payload)

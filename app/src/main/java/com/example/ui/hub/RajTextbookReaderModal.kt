@@ -118,6 +118,7 @@ fun RajTextbookReaderSheetCard(
     maxSheetHeight: Dp,
     onClose: () -> Unit,
     onTriggerPageAction: (RajTextbookActionPayload) -> Unit,
+    onOpenDeepLearning: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val textbooks = remember { WbbseOfficialTextbookBank.allTextbooks }
@@ -197,6 +198,7 @@ fun RajTextbookReaderSheetCard(
                 selectedBook == null -> {
                     RajSevenTextbooksGrid(
                         textbooks = textbooks,
+                        onOpenDeepLearning = onOpenDeepLearning,
                         onSelectBook = { book ->
                             selectedBookSubjectId = book.subject.id
                             selectedChapterId = null
@@ -369,6 +371,7 @@ private fun RajSheetTopBar(
 @Composable
 private fun RajSevenTextbooksGrid(
     textbooks: List<WbbseOfficialTextbook>,
+    onOpenDeepLearning: () -> Unit,
     onSelectBook: (WbbseOfficialTextbook) -> Unit
 ) {
     LazyColumn(
@@ -378,6 +381,76 @@ private fun RajSevenTextbooksGrid(
             .fillMaxWidth()
             .testTag("raj_seven_textbooks_list")
     ) {
+        // Prominent Top Card: 📚 ডিপ লার্নিং (পুরো অধ্যায় পড়া ও AI শিক্ষক)
+        item {
+            Card(
+                onClick = onOpenDeepLearning,
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                border = BorderStroke(1.5.dp, Color(0xFFFBBF24)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .minimumInteractiveComponentSize()
+                    .testTag("raj_deep_learning_entry_card")
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            Brush.linearGradient(
+                                listOf(Color(0xFF312E81), Color(0xFF4F46E5), Color(0xFF7C3AED))
+                            )
+                        )
+                        .padding(14.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(46.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Color(0xFFFBBF24).copy(alpha = 0.22f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.AutoAwesome,
+                                contentDescription = null,
+                                tint = Color(0xFFFDE68A),
+                                modifier = Modifier.size(26.dp)
+                            )
+                        }
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            Text(
+                                text = "📚 ডিপ লার্নিং (পুরো অধ্যায় পড়া ও AI শিক্ষক)",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Color.White
+                            )
+                            Text(
+                                text = "৭টি বিষয় (প্রবন্ধ, সিরাজদ্দৌলা, কোনি, ব্যাকরণ, গ্রামার সহ) • গভীর ব্যাখ্যা, চ্যাট, অডিও ও ডায়াগ্রাম • অফলাইন Vault",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color(0xFFFDE68A),
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                            contentDescription = "ডিপ লার্নিং খুলুন",
+                            tint = Color(0xFFFBBF24),
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                }
+            }
+        }
+
         item {
             Surface(
                 color = Color(0xFFF59E0B).copy(alpha = 0.12f),
